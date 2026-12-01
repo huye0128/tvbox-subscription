@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TVBox 订阅聚合器 · 状态看板</title>
+<style>
+:root{--bg:#f7f8fa;--card:#fff;--line:#e5e7eb;--text:#1f2329;--muted:#6b7280;--ok:#16a34a;--okbg:#dcfce7;--dead:#dc2626;--deadbg:#fee2e2;--accent:#2563eb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.6}
+.wrap{max-width:1080px;margin:0 auto;padding:32px 20px 60px}
+h1{font-size:26px;margin:0 0 6px}
+.sub{color:var(--muted);margin-bottom:24px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:28px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.card .n{font-size:30px;font-weight:700;color:var(--accent)}
+.card .l{color:var(--muted);font-size:13px;margin-top:4px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:22px}
+h2{font-size:17px;margin:0 0 14px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;background:#fafafa}
+tr:last-child td{border-bottom:none}
+.badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600}
+.badge.ok{color:var(--ok);background:var(--okbg)}
+.badge.dead{color:var(--dead);background:var(--deadbg)}
+.badge.g{color:#7c3aed;background:#ede9fe}
+.mono,.url{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;word-break:break-all;color:var(--muted)}
+.url{max-width:480px}
+a{color:var(--accent)}
+.note{color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>TVBox 订阅聚合器</h1>
+  <div class="sub">最近更新：2026-12-01 03:54:12 UTC · 每日北京时间 00:00 自动探活去重</div>
+
+  <div class="cards">
+    <div class="card"><div class="n">17 / 17</div><div class="l">上游配置可用</div></div>
+    <div class="card"><div class="n">44 / 104</div><div class="l">视频接口可用</div></div>
+    <div class="card"><div class="n">44</div><div class="l">订阅内置站点</div></div>
+    <div class="card"><div class="n">ok:44, limited:60</div><div class="l">状态分布</div></div>
+  </div>
+
+  <section>
+    <h2>订阅地址</h2>
+    <p class="note">把下面地址填进 TVBox / 影视仓「设置 → 配置地址」，固定不变，配一次即可（替换用户名与仓库名）：</p>
+    <table>
+      <tr><th>用途</th><th>地址</th></tr>
+      <tr><td>多仓聚合</td><td class="mono">https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/multi.json</td></tr>
+      <tr><td>单仓直连</td><td class="mono">https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox.json</td></tr>
+      <tr><td>直播源</td><td class="mono">https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live.json</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>上游配置状态</h2>
+    <table>
+      <tr><th>名称</th><th>状态</th><th>延迟</th><th>地址</th></tr>
+      <tr><td>DXAW(0)</td><td><span class="badge ok">可用</span></td><td>650 ms</td><td class='mono'>https://cdn.jsdelivr.net/gh/dxawi/0@main/0.json</td></tr><tr><td>OK影视(2hacc)</td><td><span class="badge ok">可用</span></td><td>796 ms</td><td class='mono'>https://cdn.jsdelivr.net/gh/2hacc/TVBox@main/oktv.json</td></tr><tr><td>Txtv(0326)</td><td><span class="badge ok">可用</span></td><td>771 ms</td><td class='mono'>https://cdn.jsdelivr.net/gh/txtvv/txtv@main/tvbox/0326.json</td></tr><tr><td>hackyjso(jzy)</td><td><span class="badge ok">可用</span></td><td>958 ms</td><td class='mono'>https://cdn.jsdelivr.net/gh/hackyjso/box@main/jzy.txt</td></tr><tr><td>noimank 多仓</td><td><span class="badge ok">可用</span></td><td>765 ms</td><td class='mono'>https://cdn.jsdelivr.net/gh/noimank/tvbox@main/tvboxmuti.json</td></tr><tr><td>一木多线路</td><td><span class="badge ok">可用</span></td><td>750 ms</td><td class='mono'>https://cdn.jsdelivr.net/gh/xianyuyimu/TVBOX-@main/TVBox/%E4%B8%80%E6%9C%A8%E5%A4%9A%E7%BA%BF%E8%B7%AF.json</td></tr><tr><td>小帅(XC)</td><td><span class="badge ok">可用</span></td><td>775 ms</td><td class='mono'>https://cdn.jsdelivr.net/gh/yoursmile66/TVBox@main/XC.json</td></tr><tr><td>月光宝盒(max)</td><td><span class="badge ok">可用</span></td><td>714 ms</td><td class='mono'>https://cdn.jsdelivr.net/gh/guot55/yg@main/max.json</td></tr><tr><td>歧人知道(fan)</td><td><span class="badge ok">可用</span></td><td>1014 ms</td><td class='mono'>https://cdn.jsdelivr.net/gh/qirenzhidao/tvbox18@main/fan.json</td></tr><tr><td>歧人知道(tvbox)</td><td><span class="badge ok">可用</span></td><td>776 ms</td><td class='mono'>https://cdn.jsdelivr.net/gh/qirenzhidao/tvbox18@main/tvbox.json</td></tr><tr><td>潇洒</td><td><span class="badge ok">可用</span></td><td>812 ms</td><td class='mono'>https://cdn.jsdelivr.net/gh/qist/tvbox@master/xiaosa/api.json</td></tr><tr><td>猫影视(000)</td><td><span class="badge ok">可用</span></td><td>990 ms</td><td class='mono'>https://cdn.jsdelivr.net/gh/maoystv/6@main/000.json</td></tr><tr><td>肥猫(frjbox)</td><td><span class="badge ok">可用</span></td><td>740 ms</td><td class='mono'>https://cdn.jsdelivr.net/gh/kunkka1986/my.img@main/frjbox.json</td></tr><tr><td>饭太硬(fty)</td><td><span class="badge ok">可用</span></td><td>867 ms</td><td class='mono'>https://cdn.jsdelivr.net/gh/qist/tvbox@master/fty.json</td></tr><tr><td>饭太硬(极速jsm)</td><td><span class="badge ok">可用</span></td><td>1281 ms</td><td class='mono'>https://cdn.jsdelivr.net/gh/qist/tvbox@master/jsm.json</td></tr><tr><td>香雅情(XYQ)</td><td><span class="badge ok">可用</span></td><td>817 ms</td><td class='mono'>https://cdn.jsdelivr.net/gh/xyq254245/xyqonlinerule@main/XYQTVBox.json</td></tr><tr><td>高天流云(js)</td><td><span class="badge ok">可用</span></td><td>720 ms</td><td class='mono'>https://cdn.jsdelivr.net/gh/gaotianliuyun/gao@master/js.json</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>可用视频接口（前 300 条，按延迟排序）</h2>
+    <table>
+      <tr><th>名称</th><th>分类</th><th>延迟</th><th>条数</th><th>可搜</th><th>API</th></tr>
+      <tr><td>猫眼</td><td><span class='badge g'>综合</span></td><td>477 ms</td><td>1</td><td>是</td><td class='mono url'>https://api.maoyanapi.top/api.php/provide/vod</td></tr><tr><td>百花</td><td><span class='badge g'>综合</span></td><td>631 ms</td><td>1</td><td>是</td><td class='mono url'>https://bhziyuan.com/api.php/provide/vod</td></tr><tr><td>影视 • 建安</td><td><span class='badge g'>影视</span></td><td>838 ms</td><td>20</td><td>是</td><td class='mono url'>http://154.219.117.232:9981/jacloudapi.php/provide/vod</td></tr><tr><td>影视 • 天涯</td><td><span class='badge g'>影视</span></td><td>916 ms</td><td>20</td><td>否</td><td class='mono url'>http://tyyszy.com/api.php/provide/vod</td></tr><tr><td>影视 • 非凡[直连]</td><td><span class='badge g'>影视</span></td><td>950 ms</td><td>8</td><td>是</td><td class='mono url'>http://ffzy.tv/api.php/provide/vod/</td></tr><tr><td>U酷影视</td><td><span class='badge g'>影视</span></td><td>1096 ms</td><td>3</td><td>是</td><td class='mono url'>https://api.ukuapi88.com/api.php/provide/vod</td></tr><tr><td>清水源</td><td><span class='badge g'>综合</span></td><td>1105 ms</td><td>20</td><td>否</td><td class='mono url'>https://www.xrbsp.com/api/json.php</td></tr><tr><td>魔都</td><td><span class='badge g'>综合</span></td><td>1113 ms</td><td>3</td><td>是</td><td class='mono url'>https://www.mdzyapi.com/api.php/provide/vod</td></tr><tr><td>香系源</td><td><span class='badge g'>综合</span></td><td>1167 ms</td><td>20</td><td>否</td><td class='mono url'>https://www.gdlsp.com/api/json.php</td></tr><tr><td>❤ckzy</td><td><span class='badge g'>综合</span></td><td>1168 ms</td><td>20</td><td>否</td><td class='mono url'>https://ckzy.me/api.php/provide/vod/?ac=list</td></tr><tr><td>❤淘片资源</td><td><span class='badge g'>综合</span></td><td>1192 ms</td><td>2</td><td>是</td><td class='mono url'>https://taopianapi.com/cjapi/mc/vod/json.html</td></tr><tr><td>鸭鸭</td><td><span class='badge g'>综合</span></td><td>1200 ms</td><td>20</td><td>否</td><td class='mono url'>https://cj.yayazy.net/api.php/provide/vod</td></tr><tr><td>❤红牛资源</td><td><span class='badge g'>综合</span></td><td>1236 ms</td><td>8</td><td>是</td><td class='mono url'>https://www.hongniuzy2.com/api.php/provide/vod/</td></tr><tr><td>非凡</td><td><span class='badge g'>综合</span></td><td>1267 ms</td><td>8</td><td>是</td><td class='mono url'>https://ffzy5.tv/api.php/provide/vod</td></tr><tr><td>天涯</td><td><span class='badge g'>综合</span></td><td>1273 ms</td><td>20</td><td>否</td><td class='mono url'>https://tyyszyapi.com/api.php/provide/vod</td></tr><tr><td>无尽</td><td><span class='badge g'>综合</span></td><td>1321 ms</td><td>20</td><td>否</td><td class='mono url'>https://api.wujinapi.me/api.php/provide/vod</td></tr><tr><td>非凡 (api.ffzyapi.com 2)</td><td><span class='badge g'>综合</span></td><td>1459 ms</td><td>8</td><td>是</td><td class='mono url'>https://api.ffzyapi.com/api.php/provide/vod</td></tr><tr><td>最大</td><td><span class='badge g'>综合</span></td><td>1503 ms</td><td>20</td><td>是</td><td class='mono url'>http://zuidazy.me/api.php/provide/vod</td></tr><tr><td>越南</td><td><span class='badge g'>综合</span></td><td>1513 ms</td><td>20</td><td>否</td><td class='mono url'>https://api.vnzyz.com/api.php/provide/vod</td></tr><tr><td>森林</td><td><span class='badge g'>综合</span></td><td>1517 ms</td><td>20</td><td>是</td><td class='mono url'>https://slapibf.com/api.php/provide/vod</td></tr><tr><td>❤闪电资源</td><td><span class='badge g'>综合</span></td><td>1527 ms</td><td>20</td><td>否</td><td class='mono url'>https://sdzyapi.com/api.php/provide/vod/?ac=list</td></tr><tr><td>豪华 (hhzyapi.com 2)</td><td><span class='badge g'>综合</span></td><td>1592 ms</td><td>8</td><td>是</td><td class='mono url'>https://hhzyapi.com/api.php/provide/vod</td></tr><tr><td>最大 (api.zuidapi.com 2)</td><td><span class='badge g'>综合</span></td><td>1630 ms</td><td>20</td><td>是</td><td class='mono url'>https://api.zuidapi.com/api.php/provide/vod</td></tr><tr><td>金鹰</td><td><span class='badge g'>综合</span></td><td>1632 ms</td><td>8</td><td>是</td><td class='mono url'>https://jyzyapi.com/provide/vod</td></tr><tr><td>360 (360zyzz.com 2)</td><td><span class='badge g'>综合</span></td><td>1674 ms</td><td>3</td><td>是</td><td class='mono url'>https://360zyzz.com/api.php/provide/vod</td></tr><tr><td>优质库1080zyk</td><td><span class='badge g'>综合</span></td><td>1691 ms</td><td>20</td><td>是</td><td class='mono url'>https://api.yyzy-tv.vip/inc/api_mac10.php</td></tr><tr><td>极速</td><td><span class='badge g'>综合</span></td><td>1714 ms</td><td>20</td><td>否</td><td class='mono url'>https://jszyapi.com/api.php/provide/vod</td></tr><tr><td>魔都动漫</td><td><span class='badge g'>动漫</span></td><td>1892 ms</td><td>3</td><td>是</td><td class='mono url'>https://caiji.moduapi.cc/api.php/provide/vod</td></tr><tr><td>豪华</td><td><span class='badge g'>综合</span></td><td>1939 ms</td><td>8</td><td>是</td><td class='mono url'>https://haohuazy.com/api.php/provide/vod</td></tr><tr><td>爱奇艺</td><td><span class='badge g'>综合</span></td><td>1981 ms</td><td>2</td><td>是</td><td class='mono url'>https://iqiyizyapi.com/api.php/provide/vod</td></tr><tr><td>番茄</td><td><span class='badge g'>动漫</span></td><td>2011 ms</td><td>3</td><td>是</td><td class='mono url'>https://fqzy.me/api.php/provide/vod</td></tr><tr><td>百度云</td><td><span class='badge g'>综合</span></td><td>2057 ms</td><td>2</td><td>是</td><td class='mono url'>https://api.apibdzy.com/api.php/provide/vod</td></tr><tr><td>速播</td><td><span class='badge g'>综合</span></td><td>2098 ms</td><td>8</td><td>是</td><td class='mono url'>https://subocj.com/api.php/provide/vod</td></tr><tr><td>速播 (suboziyuan.net 2)</td><td><span class='badge g'>综合</span></td><td>2237 ms</td><td>8</td><td>是</td><td class='mono url'>https://www.suboziyuan.net/api.php/provide/vod</td></tr><tr><td>茅台</td><td><span class='badge g'>综合</span></td><td>2305 ms</td><td>20</td><td>否</td><td class='mono url'>https://mtzy5.com/api.php/provide/vod</td></tr><tr><td>金鹰点播</td><td><span class='badge g'>综合</span></td><td>2360 ms</td><td>8</td><td>是</td><td class='mono url'>https://jinyingzy.com/api.php/provide/vod</td></tr><tr><td>茅台 (caiji.maotaizy.cc 2)</td><td><span class='badge g'>综合</span></td><td>2382 ms</td><td>20</td><td>否</td><td class='mono url'>https://caiji.maotaizy.cc/api.php/provide/vod</td></tr><tr><td>360</td><td><span class='badge g'>综合</span></td><td>2540 ms</td><td>3</td><td>是</td><td class='mono url'>https://360zy.com/api.php/provide/vod</td></tr><tr><td>虎牙</td><td><span class='badge g'>综合</span></td><td>2628 ms</td><td>8</td><td>是</td><td class='mono url'>https://huyazy.net/api.php/provide/vod</td></tr><tr><td>红牛</td><td><span class='badge g'>综合</span></td><td>2707 ms</td><td>8</td><td>是</td><td class='mono url'>http://hongniuzy2.com/api.php/provide/vod</td></tr><tr><td>❤光速资源</td><td><span class='badge g'>综合</span></td><td>2854 ms</td><td>20</td><td>否</td><td class='mono url'>https://api.guangsuapi.com/api.php/provide/vod/from/gsm3u8/</td></tr><tr><td>新极品</td><td><span class='badge g'>综合</span></td><td>3321 ms</td><td>5</td><td>是</td><td class='mono url'>https://jipinvip1.com/api.php/provide/vod</td></tr><tr><td>光速</td><td><span class='badge g'>综合</span></td><td>3451 ms</td><td>20</td><td>否</td><td class='mono url'>https://api.guangsuapi.com/api.php/provide/vod</td></tr><tr><td>艾旦</td><td><span class='badge g'>综合</span></td><td>4522 ms</td><td>12</td><td>是</td><td class='mono url'>https://lovedan.net/api.php/provide/vod</td></tr>
+    </table>
+    <p class="note">仅展示探活通过的接口。成人内容默认不纳入订阅。</p>
+  </section>
+</div>
+</body>
+</html>
