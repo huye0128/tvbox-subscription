@@ -89,7 +89,7 @@ a{color:var(--accent)}
 <body>
 <div class="wrap">
   <h1>TVBox 订阅聚合器</h1>
-  <div class="sub">最近更新：%(updated)s · 每日北京时间 12:00 自动探活去重</div>
+  <div class="sub">最近更新：%(updated)s · 每日北京时间 08:00 自动探活去重</div>
 
   <div class="cards">
     <div class="card"><div class="n">%(up_ok)d / %(up_total)d</div><div class="l">上游配置可用</div></div>
