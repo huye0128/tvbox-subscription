@@ -15,8 +15,19 @@
 | jsDelivr CDN 加速（国内推荐） | `https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox.json` |
 | 直播源配置 | `https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/live.json` |
 
-> 国内 raw 直连可能不稳，优先用 jsDelivr 或 gh-proxy 加速：
-> `https://gh-proxy.com/https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/tvbox.json`
+### 国内加速线路（实测，多仓 multi.json 同样适用）
+
+把 `output/tvbox.json` 换成 `output/multi.json` 即为多仓加速地址。按实测速度排序：
+
+| 线路 | 地址模板（以 multi.json 为例） | 实测 | 说明 |
+| --- | --- | --- | --- |
+| **jsDelivr 国内镜像（推荐）** | `https://cdn.jsdmirror.com/gh/huye0128/tvbox-subscription@main/output/multi.json` | 0.23s | 最快，jsDelivr 的国内分发节点 |
+| **jsDelivr 官方** | `https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/multi.json` | 1.31s | 最稳，兼容性最好 |
+| Fastly CDN | `https://fastly.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/multi.json` | 0.78s | 官方备用节点 |
+| gh-proxy | `https://gh-proxy.com/https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/multi.json` | 2.09s | 通用代理，兜底用 |
+| raw 直连 | `https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/multi.json` | 0.35s | 本地快，但国内部分地区不稳 |
+
+> **缓存提醒**：jsDelivr 系（含 jsdmirror / fastly）有 CDN 缓存，每日更新后可能延迟 10-30 分钟才刷新，需要立刻生效就用 raw 直连加时间戳，或等缓存自然过期。实测中 `ghproxy.net`、`raw.gitmirror.com`、`github.moeyy.xyz`、`gh.llkk.cc` 当前不可用，故不列入推荐。
 
 ## 如何查看每日自动结果
 
