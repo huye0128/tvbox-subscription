@@ -18,6 +18,19 @@
 > 国内 raw 直连可能不稳，优先用 jsDelivr 或 gh-proxy 加速：
 > `https://gh-proxy.com/https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/tvbox.json`
 
+## 如何查看每日自动结果
+
+每天北京时间 12:00 自动跑完后，用下面任一方式查看结果：
+
+| 方式 | 地址 | 说明 |
+| --- | --- | --- |
+| **可视化看板（推荐）** | `https://huye0128.github.io/tvbox-subscription/` | 网页看板，显示更新时间、上游/接口可用数、每个源的状态与延迟，随每次自动更新刷新 |
+| **运行历史** | `https://github.com/huye0128/tvbox-subscription/actions/workflows/update.yml` | 看每次任务成功/失败、耗时，点进某次可看详细日志（发现/探活/提交过程） |
+| **原始数据** | `https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/status.json` | 机器可读的统计：更新时间、汇总、每个源状态 |
+| **当前订阅内容** | 上方「订阅地址」表格里的 multi.json / tvbox.json | 直接看最终生效的接口清单 |
+
+> 看板有 1-2 分钟 CDN 缓存；想立刻看最新数据，在 Actions 页面手动点「Run workflow」再刷新看板。
+
 ## 产物说明
 
 | 文件 | 适用客户端 | 说明 |
