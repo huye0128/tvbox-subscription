@@ -682,7 +682,90 @@ def run_probe(sites, workers=16, timeout=6):
     return sites
 
 
-def build_outputs(sites, upstream_status, live_cfg, dry_run=False, upstream_cfg=None):
+def count_live_channels(text):
+    """统计直播列表里的频道数；0 表示该地址不是有效直播列表。
+
+    支持 M3U(#EXTINF)、TXT(#genre# + 频道名,URL) 与 JSON(groups[].channel)。
+    """
+    if not text:
+        return 0
+    m3u = len(re.findall(r"^\s*#EXTINF\b", text, re.I | re.M))
+    if m3u:
+        return m3u
+    if "#genre#" in text or re.search(r"^\s*[^#\s].{0,80},\s*https?://", text, re.I | re.M):
+        n = sum(1 for line in text.splitlines()
+                if line.strip() and not line.lstrip().startswith("#")
+                and (re.search(r",\s*https?://", line, re.I)
+                     or re.search(r"#https?://", line, re.I)))
+        if n:
+            return n
+    try:
+        data = json.loads(text)
+        if isinstance(data, list):
+            return sum(len(g.get("channel") or []) for g in data if isinstance(g, dict))
+        if isinstance(data, dict):
+            groups = data.get("groups")
+            if isinstance(groups, list):
+                return sum(len(g.get("channel") or []) for g in groups if isinstance(g, dict))
+    except Exception:
+        pass
+    return 0
+
+
+def probe_live_sources(live_cfg, timeout=8, workers=8):
+    """实测直播源的 raw 与全部 CDN 镜像，选可用且延迟最低的地址。
+
+    国内电视盒子直连 raw.githubusercontent.com 经常超时，导致客户端频道列表为空；
+    这里优先选用可用的 CDN 镜像，并记录每个候选的频道数与延迟供看板展示。
+
+    返回 (lives, status)：lives 为可直接写入产物的直播源列表，status 为逐源明细。
+    """
+    sources = [s for s in (live_cfg or {}).get("sources", []) if s.get("enabled", True)]
+    if not sources:
+        return [], {}
+
+    def check(src):
+        urls = [("raw", src["url"])]
+        urls += [("cdn%d" % i, m) for i, m in enumerate(src.get("mirrors") or [])]
+        candidates, tried = [], []
+        for label, u in urls:
+            st, body, ms, err = http_get(u, timeout=timeout, limit=6 * 1024 * 1024)
+            ch = count_live_channels(body) if st == 200 else 0
+            tried.append({"url": u, "via": label, "state": "ok" if ch else "dead",
+                          "ms": ms if ch else 0, "channels": ch, "error": err})
+            if ch > 0:
+                candidates.append((ms, label, u, ch))
+        if not candidates:
+            return src, {"state": "dead", "url": src["url"], "channels": 0,
+                         "raw": src["url"], "tried": tried}
+        # CDN 优先（国内可达性远好于 raw），同类按实测延迟排序
+        cdn = [c for c in candidates if c[1].startswith("cdn")]
+        ms, label, url, ch = sorted(cdn or candidates, key=lambda c: (c[0], c[1]))[0]
+        return src, {"state": "ok", "url": url, "via": label, "ms": ms,
+                     "channels": ch, "format": src.get("format", ""),
+                     "raw": src["url"], "tried": tried}
+
+    status = {}
+    with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as ex:
+        futures = [ex.submit(check, s) for s in sources]
+        for f in concurrent.futures.as_completed(futures):
+            src, st = f.result()
+            status[src["name"]] = st
+
+    lives = [{"name": n, "type": 0, "url": st["url"], "playerType": 1}
+             for n, st in status.items() if st.get("state") == "ok"]
+    ok = len(lives)
+    print("  直播源探活: %d/%d 可用, 共 %d 频道" % (
+        ok, len(sources), sum(v.get("channels", 0) for v in status.values())))
+    for n, st in status.items():
+        print("    %-24s %-5s %5d 频道  %s" % (
+            n[:24], st.get("via", "-"), st.get("channels", 0),
+            ("%dms" % st["ms"]) if st.get("ms") else ""))
+    return lives, status
+
+
+def build_outputs(sites, upstream_status, live_cfg, dry_run=False, upstream_cfg=None,
+                  live_status=None):
     print("[3/4] 生成订阅文件...")
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
     # 连续失败次数：与上一期历史对比累计（last-good-wins，连接层失败不额外加倍）
@@ -767,14 +850,24 @@ def build_outputs(sites, upstream_status, live_cfg, dry_run=False, upstream_cfg=
                           "fast_sites": len(fast_sites), "manual_upstreams": len(manual_urls)},
               "status_counts": counts, "status_reasons": reasons, "upstreams": upstream_status,
               "blacklist_suggestions": [{"domain": h, "fails": c} for h, c in suggestions],
+              "live_status": live_status or {},
               "fail_streaks": [{"name": s["name"], "api": s["api"],
                                 "state": s.get("probe", {}).get("state", "unknown"),
                                 "streak": s.get("consecutive_failures", 0)}
                                for s in sites if s.get("consecutive_failures", 0) > 0]}
 
-    lives = [{"name": s["name"], "type": 0, "url": s["url"], "playerType": 1}
-             for s in live_cfg.get("sources", []) if s.get("enabled", True)]
+    if live_status:
+        # 使用探活选路结果（CDN 优先），只保留确实能解析出频道的源
+        lives = [{"name": n, "type": 0, "url": st["url"], "playerType": 1}
+                 for n, st in live_status.items() if st.get("state") == "ok"]
+    else:
+        # 兼容未探活的调用方（单测 / --skip-probe）
+        lives = [{"name": s["name"], "type": 0, "url": s["url"], "playerType": 1}
+                 for s in live_cfg.get("sources", []) if s.get("enabled", True)]
     live_out = {"lives": lives}
+    # 主订阅与快速订阅也内置直播源：只导入 tvbox.json 的客户端同样能看到直播频道
+    tvbox["lives"] = lives
+    tvbox_fast["lives"] = lives
 
     txt = "# TVBox 接口清单 %s\n" % stamp + "".join(
         "%s|%s\n" % (s["name"], s["api"]) for s in ok_sites)
@@ -851,6 +944,13 @@ def main():
     if not args.skip_probe:
         sites = run_probe(sites, args.workers, args.timeout)
 
+    # 直播源单独探活：raw 与全部 CDN 镜像实测后选路，避免盒子直连 raw 超时导致频道为空
+    if not args.skip_probe:
+        print("[2.5/4] 直播源探活选路...")
+        _, live_status = probe_live_sources(live_cfg, args.timeout)
+    else:
+        live_status = {}
+
     # 双轨自托管：把有效上游配置快照归档，防止上游删文件导致全站瘫痪
     if not args.dry_run:
         try:
@@ -860,7 +960,7 @@ def main():
 
     print("[4/4] 写出产物")
     report = build_outputs(sites, upstream_status, live_cfg, args.dry_run,
-                           upstream_cfg=upstream_cfg)
+                           upstream_cfg=upstream_cfg, live_status=live_status)
 
     # 生成静态状态看板（失败不影响订阅产物）
     if not args.dry_run:

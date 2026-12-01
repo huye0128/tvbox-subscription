@@ -55,6 +55,7 @@ def repo_urls(slug, branch):
         "multi": raw % "multi.json",
         "tvbox": cdn % "tvbox.json",
         "live": raw % "live.json",
+        "live_cdn": cdn % "live.json",
         "multi_manual": raw % "multi-manual.json",
         "fast": cdn % "tvbox-fast.json",
         "slug": slug,
@@ -85,9 +86,10 @@ def main():
     if urls:
         multi_url, tvbox_url, live_url = urls["multi"], urls["tvbox"], urls["live"]
         manual_url, fast_url = urls["multi_manual"], urls["fast"]
+        live_cdn_url = urls["live_cdn"]
         repo_note = "地址固定不变，配一次即可（当前仓库：%s）" % esc(urls["slug"])
     else:
-        multi_url = tvbox_url = live_url = "未检测到仓库地址"
+        multi_url = tvbox_url = live_url = live_cdn_url = "未检测到仓库地址"
         manual_url = fast_url = "未检测到仓库地址"
         repo_note = "未能识别仓库地址：请设置 GITHUB_REPOSITORY 环境变量或配置 git remote origin"
 
@@ -111,6 +113,23 @@ def main():
                         % streak_rows)
     else:
         streak_block = ""
+
+    # 直播源探活选路明细：频道数为 0 的源不会写入订阅
+    live_status = status.get("live_status", {})
+    if live_status:
+        live_rows = "".join(
+            "<tr><td>%s</td><td><span class='badge %s'>%s</span></td><td>%d</td>"
+            "<td>%s</td><td class='mono url'>%s</td></tr>" %
+            (esc(n), "ok" if v.get("state") == "ok" else "dead",
+             "可用" if v.get("state") == "ok" else "失效",
+             v.get("channels", 0), esc(v.get("via", "-")), esc(v.get("url", "")))
+            for n, v in live_status.items())
+        live_block = ("<section><h2>直播源选路（raw / CDN 实测）</h2><table>"
+                      "<tr><th>名称</th><th>状态</th><th>频道数</th><th>线路</th><th>实际使用地址</th></tr>%s</table>"
+                      "<p class='note'>优先选用可用的 CDN 镜像，避免盒子直连 raw.githubusercontent.com 超时导致频道列表为空。</p></section>"
+                      % live_rows)
+    else:
+        live_block = ""
 
     up_rows = []
     for name, v in sorted(upstreams.items(), key=lambda kv: (kv[1].get("state") not in ("ok", "cached"), kv[0])):
@@ -190,9 +209,11 @@ a{color:var(--accent)}
       <tr><td>单仓直连</td><td class="mono">%(tvbox_url)s</td></tr>
       <tr><td>快速精选（免登低延迟）</td><td class="mono">%(fast_url)s</td></tr>
       <tr><td>直播源</td><td class="mono">%(live_url)s</td></tr>
+      <tr><td>直播源（CDN 加速，国内推荐）</td><td class="mono">%(live_cdn_url)s</td></tr>
     </table>
   </section>
 
+  %(live_block)s
   %(sugg_block)s
   %(streak_block)s
 
@@ -225,7 +246,9 @@ a{color:var(--accent)}
                            status.get("gatekeeper", {}).get("total", 0)),
         "repo_note": repo_note, "multi_url": esc(multi_url),
         "tvbox_url": esc(tvbox_url), "live_url": esc(live_url),
+        "live_cdn_url": esc(live_cdn_url),
         "manual_url": esc(manual_url), "fast_url": esc(fast_url),
+        "live_block": live_block,
         "sugg_block": sugg_block, "streak_block": streak_block,
         "up_rows": "".join(up_rows) or "<tr><td colspan=4>暂无数据</td></tr>",
         "site_rows": "".join(site_rows) or "<tr><td colspan=6>暂无数据</td></tr>",

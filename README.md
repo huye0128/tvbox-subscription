@@ -13,11 +13,12 @@
 | 痛点 | 本项目的工程解法 |
 | --- | --- |
 | 前排全是需扫码网盘源，老人小孩开箱看不了 | **免登秒播前置**：按 `online > cms > netdisk > other` 分级排序，前 5 席必须免登在线，否则 Gatekeeper 拒绝发布 |
-| 发布前无校验，坏配置直接推给客户端 | **Gatekeeper 17 项硬门禁**：JSON 合法 / 唯一 Key / 零相对路径 / 全 ASCII URL / 无冲突标记 / 根字段完整 / 站点数下限 / 聚搜率下限 / 成人零残留 / 首屏排位 / 快速源子集 / 双轨有效性等，任一失败即中止 |
+| 发布前无校验，坏配置直接推给客户端 | **Gatekeeper 19 项硬门禁**：JSON 合法 / 唯一 Key / 零相对路径 / 全 ASCII URL / 无冲突标记 / 根字段完整 / 站点数下限 / 聚搜率下限 / 成人零残留 / 首屏排位 / 快速源子集 / 双轨有效性 / 直播频道非空等，任一失败即中止 |
 | 上游删文件或外链脚本跑路，全站瘫痪 | **双轨自托管**：20 份有效上游配置快照归档到 `output/snapshots/`，附索引；镜像全部测速后选最低延迟写入多仓 |
 | 接口几天就失效无人维护 | **每日两次巡检**（北京时间 04:25 / 16:25）+ 解析修正 + 成人内容名称/域名/路径三重过滤 |
+| 直播源写死 raw 地址，盒子端频道列表为空 | **直播测速选路**：逐源实测 raw 与全部 CDN 镜像，解析 M3U/TXT/JSON 频道数，优先选用可用 CDN；结果写入 `live.json` 且内置到 `tvbox.json` / `tvbox-fast.json` |
 
-门禁结果写入 `output/status.json` 的 `gatekeeper` 字段，看板实时展示。手动校验：`python scripts/gatekeeper.py`。
+门禁结果写入 `output/status.json` 的 `gatekeeper` 字段，看板实时展示。手动校验：`python scripts/gatekeeper.py`。看板「直播源选路」区块会显示每个源的频道数、命中线路与实际使用地址。
 
 ### 活跃同类仓库机制（每日仍在更新的项目）
 
@@ -50,6 +51,7 @@
 | 快速精选（免登在线 + 低延迟） | `https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox-fast.json` |
 | jsDelivr CDN 加速（国内推荐） | `https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox.json` |
 | 直播源配置 | `https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/live.json` |
+| 直播源 CDN 加速（国内推荐） | `https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live.json` |
 
 ### 国内加速线路（实测，多仓 multi.json 同样适用）
 
@@ -86,7 +88,8 @@
 | `output/multi.json` | 支持多仓的客户端 | 多仓聚合 `urls`，含自动发现源 |
 | `output/multi-manual.json` | 支持多仓的客户端 | 仅手录稳定源，集合不随自动发现漂移 |
 | `output/tvbox-fast.json` | TVBox / 影视仓 | 免登在线 + 延迟 < 1.5s 的快速精选 |
-| `output/live.json` | TVBox 系客户端 | 直播源 `lives` 配置 |
+| `output/live.json` | TVBox 系客户端 | 直播源 `lives` 配置（CDN 选路后地址，同时内置于 `tvbox.json` / `tvbox-fast.json`） |
+| `output/status.json` 的 `live_status` | 内部 / 看板 | 逐源 raw 与 CDN 的延迟、频道数、最终选路 |
 | `output/healthy.json` | 脚本 / 看板 | 仅可用接口，附延迟、条数、可搜标记 |
 | `output/status.json` | 内部 | 探活统计、逐源状态、失败域名建议、连续失败记录 |
 | `output/history/` | 内部 | 最近 8 期历史快照，逐接口连续失败次数 |

@@ -16,6 +16,9 @@
   R8 聚搜率下限（searchable 站点占比）
   R9 成人内容零残留（复用 content_filter）
   R10 首屏排位：前 N 席必须为免登在线源（quality=online）
+  R11 快速源是全集子集 / R12 双轨订阅结构合法
+  R13 直播源有效：能解析出频道、URL 合法且为 ASCII
+  R14 主订阅内置与直播源相同的 lives
 
 用法：
     from gatekeeper import validate_all
@@ -119,6 +122,36 @@ def validate_extras(tvbox, tvbox_fast, multi, multi_manual, rules):
                "精选订阅为空或非绝对URL: %s" % bad[:3] if not ok else "")
 
 
+def validate_live(tvbox, live, status, rules):
+    """R13/R14：直播频道非空且主订阅内置同一份直播列表。
+
+    仅当 status 带 live_status 时启用，兼容尚未探活的旧调用方与单测。
+    """
+    live_status = (status or {}).get("live_status")
+    if not isinstance(live_status, dict) or not live_status:
+        return
+    lives = (live or {}).get("lives", [])
+    bad = [l.get("url", "") for l in lives
+           if not str(l.get("url", "")).startswith(("http://", "https://"))]
+    nonasc = [l.get("url", "") for l in lives
+              if NON_ASCII_RE.search(str(l.get("url", "")))]
+    ok_sources = [v for v in live_status.values() if v.get("state") == "ok"]
+    no_channels = [n for n, v in live_status.items()
+                   if v.get("state") == "ok" and v.get("channels", 0) <= 0]
+    good = bool(lives) and bool(ok_sources) and not bad and not nonasc and not no_channels
+    _check(rules, "R13_LIVE_CHANNELS", good,
+           "直播源为空/URL非法/频道数为0: bad=%s nonasc=%s nochan=%s" %
+           (bad[:2], nonasc[:2], no_channels[:2]) if not good else "")
+
+    tv_lives = (tvbox or {}).get("lives", [])
+    u_live = {l.get("url") for l in lives}
+    u_tv = {l.get("url") for l in tv_lives}
+    same = bool(tv_lives) and u_live == u_tv
+    _check(rules, "R14_TVBOX_LIVES", same,
+           "主订阅未内置相同直播源: live=%d tvbox=%d" % (len(u_live), len(u_tv))
+           if not same else "")
+
+
 def validate_other(multi, healthy, status, live, rules):
     """校验多仓、健康报告、状态报告与直播配置的兼容性。"""
     if isinstance(multi, dict):
@@ -149,6 +182,7 @@ def validate_all(tvbox, multi, healthy, status, live, sites=None,
     validate_tvbox(tvbox, rules, sites=sites)
     validate_other(multi, healthy, status, live, rules)
     validate_extras(tvbox, tvbox_fast, multi, multi_manual, rules)
+    validate_live(tvbox, live, status, rules)
     failures = [r for r in rules if not r["pass"]]
     return not failures, {"rules": rules, "failures": failures,
                           "passed": len(rules) - len(failures), "total": len(rules)}
