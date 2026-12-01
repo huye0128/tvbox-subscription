@@ -41,6 +41,43 @@ OUTPUT_DIR = os.path.join(ROOT, "output")
 from content_filter import is_adult  # noqa: E402  (同目录模块，脚本方式运行时可直接导入)
 
 UA = "tvbox-subscription-discover"
+BLACKLIST_PATH = os.path.join(CONFIG_DIR, "blacklist.json")
+
+
+def load_blacklist():
+    """读取域名黑名单（连续失效被移除的自动上游 + 人工加入）。"""
+    try:
+        with open(BLACKLIST_PATH, "r", encoding="utf-8") as f:
+            return {d.strip().lower().lstrip("www.")
+                    for d in json.load(f).get("domains", []) if d.strip()}
+    except Exception:
+        return set()
+
+
+def url_host(u):
+    try:
+        return urllib.parse.urlparse(u).netloc.lower().lstrip("www.")
+    except Exception:
+        return ""
+
+
+def add_to_blacklist(hosts):
+    """把已失效上游的域名加入黑名单；hosts 为域名集合/列表。返回新增域名数。"""
+    domains = load_blacklist()
+    added = {h.strip().lower().lstrip("www.") for h in hosts
+             if h and h.strip().lower().lstrip("www.") not in domains}
+    if not added:
+        return 0
+    domains |= added
+    payload = {"_comment": "连续失效自动上游域名，自动发现时跳过；人工可增删。",
+               "domains": sorted(domains)}
+    tmp = BLACKLIST_PATH + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    os.replace(tmp, BLACKLIST_PATH)
+    print("  黑名单新增 %d 个域名: %s" % (len(added), ", ".join(sorted(added))))
+    return len(added)
 
 QUERIES = [
     "tvbox in:name,description",
@@ -152,7 +189,7 @@ def fetch_text(url, timeout=10):
         return ""
 
 
-def prune_stale(up_cfg, status_path=None, max_misses=3):
+def prune_stale(up_cfg, status_path=None, max_misses=3, removed_hosts=None):
     """清理连续探活失效的自动发现上游，避免清单只增不减。
 
     规则：
@@ -183,6 +220,10 @@ def prune_stale(up_cfg, status_path=None, max_misses=3):
             misses = int(s.get("misses", 0)) + 1
             if misses >= max_misses:
                 removed.append(s.get("name", ""))
+                if removed_hosts is not None:
+                    host = url_host(s.get("url", ""))
+                    if host:
+                        removed_hosts.add(host)
                 continue
             s["misses"] = misses
             kept.append(s)
@@ -233,7 +274,12 @@ def _run(args):
     up_cfg = json.load(open(up_path, encoding="utf-8"))
 
     # 先清理连续失效的自动上游，再基于清理后的清单去重
-    removed = prune_stale(up_cfg, max_misses=getattr(args, "max_misses", 3))
+    removed_hosts = set()
+    removed = prune_stale(up_cfg, max_misses=getattr(args, "max_misses", 3),
+                          removed_hosts=removed_hosts)
+    if not args.dry_run and removed_hosts:
+        add_to_blacklist(removed_hosts)
+    blacklist = load_blacklist()
 
     def url_key(u):
         """归一化到 (owner/repo, 文件名)，兼容 raw / jsdelivr / blob 各种格式。"""
@@ -263,6 +309,8 @@ def _run(args):
         hit = None
         for raw, name in cands:
             if is_adult(name, raw):
+                continue
+            if url_host(raw) in blacklist:
                 continue
             text = fetch_text(raw)
             if text and valid_body(text):

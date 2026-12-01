@@ -1,0 +1,42 @@
+name: PR Check
+
+# 借鉴 iptv-org/iptv 的 PR 增量校验：配置/脚本变更先过测试 + 门禁再合并。
+# 只监听会影响订阅产物的路径，避免无关 PR 空跑。
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'config/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - '.github/workflows/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Setup Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.11'
+
+      - name: Compile
+        run: python -m py_compile scripts/*.py
+
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Gatekeeper (current outputs)
+        run: python scripts/gatekeeper.py

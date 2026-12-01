@@ -97,6 +97,28 @@ def validate_tvbox(tvbox, rules, sites=None):
                "前 %d 席非免登源: %s" % (TOP_ONLINE_SLOTS, not_online[:3]) if not_online else "")
 
 
+def validate_extras(tvbox, tvbox_fast, multi, multi_manual, rules):
+    """校验新增的双轨/快速订阅：R11 快速源是全集子集，R12 双轨结构合法。"""
+    if tvbox_fast is None and multi_manual is None:
+        return  # 旧调用方（含独立运行）未传入，跳过
+    if tvbox_fast is not None:
+        all_names = {s.get("name") for s in (tvbox or {}).get("sites", [])}
+        fast_sites = (tvbox_fast or {}).get("sites", [])
+        extra = [s.get("name") for s in fast_sites if s.get("name") not in all_names]
+        bad = [s.get("api", "") for s in fast_sites
+               if not str(s.get("api", "")).startswith(("http://", "https://"))]
+        _check(rules, "R11_FAST_SUBSET", not extra and not bad,
+               "快速源越界: %s / 非绝对URL: %s" % (extra[:3], bad[:3]) if (extra or bad) else "")
+    if multi_manual is not None:
+        urls = [u.get("url", "") for u in (multi_manual or {}).get("urls", [])]
+        bad = [u for u in urls if not str(u).startswith(("http://", "https://"))]
+        full_urls = [u.get("url", "") for u in (multi or {}).get("urls", [])]
+        # 全量非空时精选不得为空；全量本身为空（单测/异常场景）不重复报错
+        ok = (not bad) and (bool(urls) or not full_urls)
+        _check(rules, "R12_MANUAL_SUBSET", ok,
+               "精选订阅为空或非绝对URL: %s" % bad[:3] if not ok else "")
+
+
 def validate_other(multi, healthy, status, live, rules):
     """校验多仓、健康报告、状态报告与直播配置的兼容性。"""
     if isinstance(multi, dict):
@@ -120,11 +142,13 @@ def validate_other(multi, healthy, status, live, rules):
         _check(rules, "R6b_STATUS_STRUCTURE", True)
 
 
-def validate_all(tvbox, multi, healthy, status, live, sites=None):
+def validate_all(tvbox, multi, healthy, status, live, sites=None,
+                 tvbox_fast=None, multi_manual=None):
     """返回 (passed, report)。report 包含逐条规则与失败列表。"""
     rules = []
     validate_tvbox(tvbox, rules, sites=sites)
     validate_other(multi, healthy, status, live, rules)
+    validate_extras(tvbox, tvbox_fast, multi, multi_manual, rules)
     failures = [r for r in rules if not r["pass"]]
     return not failures, {"rules": rules, "failures": failures,
                           "passed": len(rules) - len(failures), "total": len(rules)}
@@ -148,6 +172,8 @@ if __name__ == "__main__":
 
     passed, rep = validate_all(
         _load("tvbox.json", {}), _load("multi.json", {}),
-        _load("healthy.json", {}), _load("status.json", {}), _load("live.json", {}))
+        _load("healthy.json", {}), _load("status.json", {}), _load("live.json", {}),
+        tvbox_fast=_load("tvbox-fast.json", None),
+        multi_manual=_load("multi-manual.json", None))
     print(format_report(rep))
     sys.exit(0 if passed else 1)

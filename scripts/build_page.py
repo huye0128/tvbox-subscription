@@ -55,6 +55,8 @@ def repo_urls(slug, branch):
         "multi": raw % "multi.json",
         "tvbox": cdn % "tvbox.json",
         "live": raw % "live.json",
+        "multi_manual": raw % "multi-manual.json",
+        "fast": cdn % "tvbox-fast.json",
         "slug": slug,
     }
 
@@ -82,10 +84,33 @@ def main():
     urls = repo_urls(repo_slug(), repo_branch())
     if urls:
         multi_url, tvbox_url, live_url = urls["multi"], urls["tvbox"], urls["live"]
+        manual_url, fast_url = urls["multi_manual"], urls["fast"]
         repo_note = "地址固定不变，配一次即可（当前仓库：%s）" % esc(urls["slug"])
     else:
         multi_url = tvbox_url = live_url = "未检测到仓库地址"
+        manual_url = fast_url = "未检测到仓库地址"
         repo_note = "未能识别仓库地址：请设置 GITHUB_REPOSITORY 环境变量或配置 git remote origin"
+
+    # 失败域名建议 + 连续失败统计
+    suggestions = status.get("blacklist_suggestions", [])
+    if suggestions:
+        sugg_html = "".join("<li class='mono'>%s · 连续/累计失败 %d 次</li>" %
+                            (esc(x.get("domain", "")), x.get("fails", 0)) for x in suggestions)
+        sugg_block = "<h3>失败域名建议（可人工加入 config/blacklist.json）</h3><ul>%s</ul>" % sugg_html
+    else:
+        sugg_block = ""
+    streak_sites = status.get("fail_streaks", [])
+    if streak_sites:
+        streak_rows = "".join(
+            "<tr><td>%s</td><td><span class='badge dead'>%s</span></td><td>%d</td><td class='mono url'>%s</td></tr>" %
+            (esc(x.get("name", "")), esc(x.get("state", "")), x.get("streak", 0), esc(x.get("api", "")))
+            for x in streak_sites[:100])
+        streak_block = ("<section><h2>连续失败接口（历史追溯）</h2><table>"
+                        "<tr><th>名称</th><th>状态</th><th>连续次数</th><th>API</th></tr>%s</table>"
+                        "<p class='note'>连接层失败沿用上次结论（last-good-wins），连续 N 次失败可能是源已失效。</p></section>"
+                        % streak_rows)
+    else:
+        streak_block = ""
 
     up_rows = []
     for name, v in sorted(upstreams.items(), key=lambda kv: (kv[1].get("state") not in ("ok", "cached"), kv[0])):
@@ -160,11 +185,16 @@ a{color:var(--accent)}
     <p class="note">把下面地址填进 TVBox / 影视仓「设置 → 配置地址」，%(repo_note)s。</p>
     <table>
       <tr><th>用途</th><th>地址</th></tr>
-      <tr><td>多仓聚合</td><td class="mono">%(multi_url)s</td></tr>
+      <tr><td>多仓聚合（含自动发现）</td><td class="mono">%(multi_url)s</td></tr>
+      <tr><td>多仓精选（仅手录稳定源）</td><td class="mono">%(manual_url)s</td></tr>
       <tr><td>单仓直连</td><td class="mono">%(tvbox_url)s</td></tr>
+      <tr><td>快速精选（免登低延迟）</td><td class="mono">%(fast_url)s</td></tr>
       <tr><td>直播源</td><td class="mono">%(live_url)s</td></tr>
     </table>
   </section>
+
+  %(sugg_block)s
+  %(streak_block)s
 
   <section>
     <h2>上游配置状态</h2>
@@ -195,6 +225,8 @@ a{color:var(--accent)}
                            status.get("gatekeeper", {}).get("total", 0)),
         "repo_note": repo_note, "multi_url": esc(multi_url),
         "tvbox_url": esc(tvbox_url), "live_url": esc(live_url),
+        "manual_url": esc(manual_url), "fast_url": esc(fast_url),
+        "sugg_block": sugg_block, "streak_block": streak_block,
         "up_rows": "".join(up_rows) or "<tr><td colspan=4>暂无数据</td></tr>",
         "site_rows": "".join(site_rows) or "<tr><td colspan=6>暂无数据</td></tr>",
     }

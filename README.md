@@ -13,11 +13,22 @@
 | 痛点 | 本项目的工程解法 |
 | --- | --- |
 | 前排全是需扫码网盘源，老人小孩开箱看不了 | **免登秒播前置**：按 `online > cms > netdisk > other` 分级排序，前 5 席必须免登在线，否则 Gatekeeper 拒绝发布 |
-| 发布前无校验，坏配置直接推给客户端 | **Gatekeeper 15 项硬门禁**：JSON 合法 / 唯一 Key / 零相对路径 / 全 ASCII URL / 无冲突标记 / 根字段完整 / 站点数下限 / 聚搜率下限 / 成人零残留 / 首屏排位等，任一失败即中止 |
+| 发布前无校验，坏配置直接推给客户端 | **Gatekeeper 17 项硬门禁**：JSON 合法 / 唯一 Key / 零相对路径 / 全 ASCII URL / 无冲突标记 / 根字段完整 / 站点数下限 / 聚搜率下限 / 成人零残留 / 首屏排位 / 快速源子集 / 双轨有效性等，任一失败即中止 |
 | 上游删文件或外链脚本跑路，全站瘫痪 | **双轨自托管**：20 份有效上游配置快照归档到 `output/snapshots/`，附索引；镜像全部测速后选最低延迟写入多仓 |
 | 接口几天就失效无人维护 | **每日两次巡检**（北京时间 04:25 / 16:25）+ 解析修正 + 成人内容名称/域名/路径三重过滤 |
 
 门禁结果写入 `output/status.json` 的 `gatekeeper` 字段，看板实时展示。手动校验：`python scripts/gatekeeper.py`。
+
+### 活跃同类仓库机制（每日仍在更新的项目）
+
+调研 246 个近 4 个月活跃的 TVBox 仓库，从 `juhe-subhub`、`lhw828/tvbox-sources`、
+`maccms-source-checker`、`looomix`、`hebijunge`、`yuanzl77/IPTV` 等同类项目中提炼：
+
+- **双轨订阅**：`multi.json`（全量，含自动发现）+ `multi-manual.json`（仅手录稳定源，不受自动发现漂移影响）。
+- **快速精选**：`tvbox-fast.json` 只收免登在线源且延迟 < 1.5s；广告/落地页分发源自动降权（`adgated`），不进快速源。
+- **历史追溯**：`output/history/YYYY-MM-DD.json` 保留最近 8 期，逐接口记录连续失败次数（`fail_streaks`）；连接层失败沿用上次结论（last-good-wins），恢复可用即清零。
+- **自动黑名单**：自动上游连续失效被移除时，其域名写入 `config/blacklist.json`，后续发现直接跳过；运行后也输出频繁失败域名建议供人工拉黑。
+- **PR 增量校验**：配置/脚本变更的 PR 先跑编译、单测和门禁再合并；workflow 的 action 固定到 commit hash，防供应链投毒。
 
 ### 稳定性机制（高星仓库共性做法）
 
@@ -34,7 +45,9 @@
 | 用途 | 地址 |
 | --- | --- |
 | 多仓聚合（推荐，一次加载全部上游配置） | `https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/multi.json` |
+| 多仓精选（仅手录稳定源，集合不漂移） | `https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/multi-manual.json` |
 | 单仓直连（已探活去重的接口，直接内置 sites） | `https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/tvbox.json` |
+| 快速精选（免登在线 + 低延迟） | `https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox-fast.json` |
 | jsDelivr CDN 加速（国内推荐） | `https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox.json` |
 | 直播源配置 | `https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/live.json` |
 
@@ -70,10 +83,13 @@
 | 文件 | 适用客户端 | 说明 |
 | --- | --- | --- |
 | `output/tvbox.json` | TVBox / 影视仓 / FongMi | 单仓配置，内置探活通过的 `sites` |
-| `output/multi.json` | 支持多仓的客户端 | 多仓聚合 `urls`，一次加载全部上游 |
+| `output/multi.json` | 支持多仓的客户端 | 多仓聚合 `urls`，含自动发现源 |
+| `output/multi-manual.json` | 支持多仓的客户端 | 仅手录稳定源，集合不随自动发现漂移 |
+| `output/tvbox-fast.json` | TVBox / 影视仓 | 免登在线 + 延迟 < 1.5s 的快速精选 |
 | `output/live.json` | TVBox 系客户端 | 直播源 `lives` 配置 |
 | `output/healthy.json` | 脚本 / 看板 | 仅可用接口，附延迟、条数、可搜标记 |
-| `output/status.json` | 内部 | 探活统计与逐源状态 |
+| `output/status.json` | 内部 | 探活统计、逐源状态、失败域名建议、连续失败记录 |
+| `output/history/` | 内部 | 最近 8 期历史快照，逐接口连续失败次数 |
 | `output/sources.txt` | 支持「名称\|API」的客户端 | 纯文本接口清单 |
 
 ## 工作原理

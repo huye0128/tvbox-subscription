@@ -48,6 +48,7 @@ OUTPUT_DIR = os.path.join(ROOT, "output")
 SNAPSHOT_DIR = os.path.join(OUTPUT_DIR, "snapshots")
 
 from content_filter import is_adult  # noqa: E402  (同目录模块，脚本方式运行时可直接导入)
+import history as hist  # noqa: E402  (连续失败/历史快照/广告降权/失败域名建议)
 
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/120.0 Safari/537.36")
@@ -341,10 +342,16 @@ _ONLINE_RE = re.compile(
 
 
 def site_quality(name, api, group=""):
-    """返回 quality 标签：online / cms / netdisk / other。"""
+    """返回 quality 标签：online / cms / adgated / netdisk / other。
+
+    adgated = 广告/落地页分发源：可能延迟低但播放前跳广告，整体后置且不进快速源
+    （借鉴 lhw828/tvbox-sources 的前置广告降权做法）。
+    """
     text = "%s %s %s" % (name or "", api or "", group or "")
     if _NEED_LOGIN_RE.search(text):
         return "netdisk"
+    if hist.is_ad_gated(name, api):
+        return "adgated"
     if _ONLINE_RE.search(name or ""):
         return "online"
     if _CMS_RE.search(api or ""):
@@ -355,7 +362,9 @@ def site_quality(name, api, group=""):
     return "other"
 
 
-QUALITY_ORDER = {"online": 0, "cms": 1, "netdisk": 2, "other": 3}
+QUALITY_ORDER = {"online": 0, "cms": 1, "adgated": 2, "netdisk": 3, "other": 4}
+# 快速精选源：仅免登在线源且延迟低于阈值（借鉴 lhw828 的 tvbox_fast）
+FAST_MAX_MS = 1500
 
 
 def guess_group(name):
@@ -673,11 +682,13 @@ def run_probe(sites, workers=16, timeout=6):
     return sites
 
 
-def build_outputs(sites, upstream_status, live_cfg, dry_run=False):
+def build_outputs(sites, upstream_status, live_cfg, dry_run=False, upstream_cfg=None):
     print("[3/4] 生成订阅文件...")
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+    # 连续失败次数：与上一期历史对比累计（last-good-wins，连接层失败不额外加倍）
+    hist.build_fail_streaks(sites, hist.load_last_history(OUTPUT_DIR))
     ok_sites = [s for s in sites if s.get("probe", {}).get("state") == "ok"]
-    # 首屏排位：免登在线优先，其次 CMS 采集，网盘/需授权靠后；同级按延迟
+    # 首屏排位：免登在线优先，其次 CMS 采集，广告/网盘/需授权靠后；同级按延迟
     for s in ok_sites:
         s["quality"] = site_quality(s["name"], s["api"], s.get("group", ""))
     ok_sites.sort(key=lambda s: (QUALITY_ORDER.get(s["quality"], 9),
@@ -711,14 +722,31 @@ def build_outputs(sites, upstream_status, live_cfg, dry_run=False):
              "flags": ["youku", "qq", "iqiyi", "qiyi", "letv", "sohu", "tudou",
                        "pptv", "mgtv", "wasu", "bilibili"], "version": "1.0"}
 
+    # 双轨多仓：全量聚合 + 人工精选（只含 origin!=auto 的手录/高质上游）
+    # 借鉴 juhe-subhub：自动发现源会随上游变动漂移，提供不含自动发现源的稳定集合。
     multi_urls = [{"url": st["url"], "name": name} for name, st in upstream_status.items()
                   if st["state"] in ("ok", "cached")]
     multi = {"urls": multi_urls}
+    manual_names = set()
+    for s in (upstream_cfg or {}).get("sources", []):
+        if s.get("origin") != "auto" and s.get("enabled", True):
+            manual_names.add(s.get("name", ""))
+    manual_urls = [u for u in multi_urls if u["name"] in manual_names]
+    # 手录源全失效时回退到全量，避免精选订阅为空
+    multi_manual = {"urls": manual_urls or list(multi_urls)}
+
+    # 快速精选：免登在线 + 低延迟 + 无广告落地页
+    fast_sites = [s for s in ok_sites
+                  if s["quality"] == "online" and s["probe"].get("ms", 99999) <= FAST_MAX_MS]
+    tvbox_fast = {"spider": "", "sites": [dict(x) for x in tvbox_sites
+                                          if x["name"] in {s["name"] for s in fast_sites}],
+                  "lives": [], "parses": [], "flags": tvbox["flags"], "version": "1.0"}
 
     healthy = {"updated": stamp, "total": len(ok_sites),
                "sites": [{"name": s["name"], "api": s["api"], "group": s.get("group", "综合"),
                           "latency_ms": s["probe"].get("ms", 0), "vods": s["probe"].get("vods", 0),
-                          "searchable": bool(s["probe"].get("searchable")), "origin": s["origin"]}
+                          "searchable": bool(s["probe"].get("searchable")), "origin": s["origin"],
+                          "consecutive_failures": s.get("consecutive_failures", 0)}
                          for s in ok_sites]}
 
     counts, reasons = {}, {}
@@ -730,12 +758,19 @@ def build_outputs(sites, upstream_status, live_cfg, dry_run=False):
         if st != "ok" and probe.get("reason"):
             r = probe["reason"]
             reasons[r] = reasons.get(r, 0) + 1
+    suggestions = hist.failure_domain_suggestions(sites)
     report = {"updated": stamp,
               "summary": {"upstream_total": len(upstream_status),
                           "upstream_ok": sum(1 for v in upstream_status.values()
                                              if v["state"] in ("ok", "cached")),
-                          "interfaces_total": len(sites), "interfaces_ok": len(ok_sites)},
-              "status_counts": counts, "status_reasons": reasons, "upstreams": upstream_status}
+                          "interfaces_total": len(sites), "interfaces_ok": len(ok_sites),
+                          "fast_sites": len(fast_sites), "manual_upstreams": len(manual_urls)},
+              "status_counts": counts, "status_reasons": reasons, "upstreams": upstream_status,
+              "blacklist_suggestions": [{"domain": h, "fails": c} for h, c in suggestions],
+              "fail_streaks": [{"name": s["name"], "api": s["api"],
+                                "state": s.get("probe", {}).get("state", "unknown"),
+                                "streak": s.get("consecutive_failures", 0)}
+                               for s in sites if s.get("consecutive_failures", 0) > 0]}
 
     lives = [{"name": s["name"], "type": 0, "url": s["url"], "playerType": 1}
              for s in live_cfg.get("sources", []) if s.get("enabled", True)]
@@ -747,12 +782,17 @@ def build_outputs(sites, upstream_status, live_cfg, dry_run=False):
     # Gatekeeper 硬门禁：任一规则失败即中止发布，避免坏配置推送给客户端
     import gatekeeper
     passed, gate_report = gatekeeper.validate_all(
-        tvbox, multi, healthy, report, live_out, sites=ok_sites)
+        tvbox, multi, healthy, report, live_out, sites=ok_sites,
+        tvbox_fast=tvbox_fast, multi_manual=multi_manual)
     print(gatekeeper.format_report(gate_report))
     report["gatekeeper"] = gate_report
     if not passed:
         raise RuntimeError("Gatekeeper 门禁未通过，拒绝发布: %s" %
                            [f["rule"] for f in gate_report["failures"]])
+
+    if suggestions:
+        print("  失败域名建议(可加入黑名单): %s" %
+              ", ".join("%s(%d)" % (h, c) for h, c in suggestions[:5]))
 
     if dry_run:
         print("  [dry-run] 跳过写文件")
@@ -760,10 +800,13 @@ def build_outputs(sites, upstream_status, live_cfg, dry_run=False):
 
     atomic_write_json(os.path.join(OUTPUT_DIR, "tvbox.json"), tvbox)
     atomic_write_json(os.path.join(OUTPUT_DIR, "multi.json"), multi)
+    atomic_write_json(os.path.join(OUTPUT_DIR, "multi-manual.json"), multi_manual)
+    atomic_write_json(os.path.join(OUTPUT_DIR, "tvbox-fast.json"), tvbox_fast)
     atomic_write_json(os.path.join(OUTPUT_DIR, "healthy.json"), healthy)
     atomic_write_json(os.path.join(OUTPUT_DIR, "status.json"), report)
     atomic_write_json(os.path.join(OUTPUT_DIR, "live.json"), live_out)
     atomic_write_text(os.path.join(OUTPUT_DIR, "sources.txt"), txt)
+    hist.write_history(OUTPUT_DIR, report, sites)
     return report
 
 
@@ -816,7 +859,8 @@ def main():
             print("  [warn] 快照归档失败: %s" % e)
 
     print("[4/4] 写出产物")
-    report = build_outputs(sites, upstream_status, live_cfg, args.dry_run)
+    report = build_outputs(sites, upstream_status, live_cfg, args.dry_run,
+                           upstream_cfg=upstream_cfg)
 
     # 生成静态状态看板（失败不影响订阅产物）
     if not args.dry_run:
