@@ -1,3 +1,5 @@
+![订阅状态](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fhuye0128%2Ftvbox-subscription%2Fmain%2Foutput%2Fshield.json)
+
 # TVBox 订阅聚合器
 
 聚合 GitHub 上 star 排名靠前的 TVBox 相关项目的公开视频接口，每日自动探活、去重、分类，生成 TVBox / 影视仓 / FongMi 可直接导入的订阅，**多仓聚合，地址固定不变，配一次即可**。
@@ -16,6 +18,14 @@
 | 接口几天就失效无人维护 | **每日两次巡检**（北京时间 04:25 / 16:25）+ 解析修正 + 成人内容名称/域名/路径三重过滤 |
 
 门禁结果写入 `output/status.json` 的 `gatekeeper` 字段，看板实时展示。手动校验：`python scripts/gatekeeper.py`。
+
+### 稳定性机制（高星仓库共性做法）
+
+- **智能重试**：仅对超时/DNS/连接/TLS 等瞬态错误退避重试 2 次；HTTP 4xx/5xx 确定性失败直接跳过，不做无谓等待。
+- **缓存回退**：上游与镜像全部抓取失败时，沿用 `output/snapshots/` 里的上次成功配置（状态标记 `缓存`），不会让整个源消失。
+- **中文域名 Punycode**：URL 中的中文域名自动转 `xn--` 形式，避免 DNS 解析失败。
+- **状态徽章**：`output/shield.json` 供 shields.io 读取，README 顶部实时显示源可用数与接口数。
+- **配置变更自动刷新**：推送 `config/`、`scripts/` 或 workflow 文件会触发一次更新；自动提交只改 `output/`，不会造成循环触发。
 
 ## 订阅地址（把下面任意一个填进 TVBox「设置 → 配置地址」）
 

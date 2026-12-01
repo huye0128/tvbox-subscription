@@ -88,9 +88,13 @@ def main():
         repo_note = "未能识别仓库地址：请设置 GITHUB_REPOSITORY 环境变量或配置 git remote origin"
 
     up_rows = []
-    for name, v in sorted(upstreams.items(), key=lambda kv: (kv[1].get("state") != "ok", kv[0])):
-        ok = v.get("state") == "ok"
-        badge = '<span class="badge ok">可用</span>' if ok else '<span class="badge dead">失效</span>'
+    for name, v in sorted(upstreams.items(), key=lambda kv: (kv[1].get("state") not in ("ok", "cached"), kv[0])):
+        state = v.get("state")
+        ok = state in ("ok", "cached")
+        if state == "cached":
+            badge = '<span class="badge warn">缓存</span>'
+        else:
+            badge = '<span class="badge ok">可用</span>' if ok else '<span class="badge dead">失效</span>'
         up_rows.append(
             "<tr><td>%s</td><td>%s</td><td>%s</td><td class='mono'>%s</td></tr>" % (
                 esc(name), badge, esc(v.get("ms", 0)) + " ms" if ok else "—",
@@ -131,6 +135,7 @@ tr:last-child td{border-bottom:none}
 .badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600}
 .badge.ok{color:var(--ok);background:var(--okbg)}
 .badge.dead{color:var(--dead);background:var(--deadbg)}
+.badge.warn{color:#b45309;background:#fef3c7}
 .badge.g{color:#7c3aed;background:#ede9fe}
 .mono,.url{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;word-break:break-all;color:var(--muted)}
 .url{max-width:480px}
@@ -193,6 +198,23 @@ a{color:var(--accent)}
         "up_rows": "".join(up_rows) or "<tr><td colspan=4>暂无数据</td></tr>",
         "site_rows": "".join(site_rows) or "<tr><td colspan=6>暂无数据</td></tr>",
     }
+
+    # shields.io 状态徽章数据（高星仓库标配，README 可直接引用）
+    up_ok = s.get("upstream_ok", 0)
+    up_total = s.get("upstream_total", 0)
+    if_ok = s.get("interfaces_ok", 0)
+    shield = {
+        "schemaVersion": 1,
+        "label": "订阅状态",
+        "message": "%d/%d 源 · %d 接口" % (up_ok, up_total, if_ok),
+        "color": "brightgreen" if up_ok >= up_total * 0.8 else
+                 ("orange" if up_ok >= up_total * 0.5 else "red"),
+    }
+    shield_path = os.path.join(OUT, "shield.json")
+    with open(shield_path, "w", encoding="utf-8") as f:
+        json.dump(shield, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    print("written:", os.path.relpath(shield_path, ROOT))
 
     # 同时写两份：output/ 内供仓库内查看，根目录供 GitHub Pages 发布
     for path in (os.path.join(OUT, "index.html"), os.path.join(ROOT, "index.html")):

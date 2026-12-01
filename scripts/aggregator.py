@@ -45,6 +45,7 @@ import urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONFIG_DIR = os.path.join(ROOT, "config")
 OUTPUT_DIR = os.path.join(ROOT, "output")
+SNAPSHOT_DIR = os.path.join(OUTPUT_DIR, "snapshots")
 
 from content_filter import is_adult  # noqa: E402  (同目录模块，脚本方式运行时可直接导入)
 
@@ -79,8 +80,25 @@ def ssl_context_for(url):
 # --------------------------------------------------------------------------- #
 # 网络工具
 # --------------------------------------------------------------------------- #
-def http_get(url, timeout=8, limit=4 * 1024 * 1024):
-    """返回 (status, text, elapsed_ms, error)。异常不抛出。"""
+def punycode_url(url):
+    """把 URL 中的中文域名转成 Punycode，避免 DNS 解析失败（高星仓库共性做法）。"""
+    try:
+        u = urllib.parse.urlsplit(url)
+        if not u.hostname or u.hostname.isascii():
+            return url
+        host = u.hostname.encode("idna").decode("ascii")
+        netloc = host
+        if u.port:
+            netloc += ":%d" % u.port
+        if u.username:
+            netloc = u.username + ((":" + u.password) if u.password else "") + "@" + netloc
+        return urllib.parse.urlunsplit((u.scheme, netloc, u.path, u.query, u.fragment))
+    except Exception:
+        return url
+
+
+def _http_get_once(url, timeout, limit):
+    """单次请求，返回 (status, text, elapsed_ms, error)。"""
     start = time.time()
     try:
         req = urllib.request.Request(url, headers={
@@ -97,6 +115,28 @@ def http_get(url, timeout=8, limit=4 * 1024 * 1024):
         return e.code, "", int((time.time() - start) * 1000), "http_%d" % e.code
     except Exception as e:
         return 0, "", 0, classify_net_error(e)
+
+
+# 瞬态错误才重试；4xx/5xx 等确定性失败直接跳过（Lightconer/iptv-api 共性做法）
+RETRYABLE_ERRORS = {"timeout", "dns", "conn", "tls"}
+
+
+def http_get(url, timeout=8, limit=4 * 1024 * 1024, retries=2):
+    """带智能重试的 GET。返回 (status, text, elapsed_ms, error)。
+
+    仅对 timeout/dns/conn/tls 等瞬态错误退避重试；HTTP 4xx/5xx 不重试。
+    """
+    url = punycode_url(url)
+    for attempt in range(retries + 1):
+        status, text, ms, err = _http_get_once(url, timeout, limit)
+        if status and status < 400:
+            return status, text, ms, err
+        if attempt >= retries or (status and status >= 400):
+            break
+        if err not in RETRYABLE_ERRORS:
+            break
+        time.sleep(min(0.3 * (2 ** attempt), 1.5))
+    return status, text, ms, err
 
 
 def classify_net_error(err):
@@ -529,6 +569,10 @@ def check_upstreams(cfg, workers=10, timeout=8, collect_apis=True):
             if mst == 200 and mb.strip() and valid_config_body(mb):
                 candidates.append((mms, m, mb))
         if not candidates:
+            # 缓存回退：源站与镜像全失败时，沿用上次成功快照（高星仓库共性做法）
+            cached = load_snapshot(src["name"])
+            if cached:
+                return src, "cached", 0, raw, raw, cached
             return src, "dead", 0, raw, raw, ""
         candidates.sort(key=lambda x: x[0])
         _, chosen, body_out = candidates[0]
@@ -538,21 +582,37 @@ def check_upstreams(cfg, workers=10, timeout=8, collect_apis=True):
         futs = [ex.submit(check_one, s) for s in sources]
         for fut in concurrent.futures.as_completed(futs):
             src, st, ms, raw, used, body = fut.result()
-            status[src["name"]] = {"state": st, "ms": ms, "url": used if st == "ok" else src["url"],
+            status[src["name"]] = {"state": st, "ms": ms,
+                                   "url": used if st in ("ok", "cached") else src["url"],
                                    "raw": raw, "upstream": src.get("upstream", ""),
                                    "mirror_count": len(src.get("mirrors") or []),
                                    "snapshot": "snapshots/%s.json" % re.sub(
                                        r"[^a-zA-Z0-9._-]", "_", src["name"])[:80]}
-            if st == "ok":
+            if st in ("ok", "cached"):
                 extra = extract_cms_apis(body, src["name"]) if collect_apis else []
                 api_pool.extend(extra)
-                print("  %-20s ok  %4dms  +%d 接口" % (src["name"], ms, len(extra)))
+                tag = "cached" if st == "cached" else "ok"
+                print("  %-20s %-6s %4dms  +%d 接口" % (src["name"], tag, ms, len(extra)))
             else:
                 print("  %-20s DEAD (源站失效或内容无效)" % src["name"])
     return status, api_pool
 
 
-SNAPSHOT_DIR = os.path.join(OUTPUT_DIR, "snapshots")
+def snapshot_path(name):
+    return os.path.join(SNAPSHOT_DIR, re.sub(r"[^a-zA-Z0-9._-]", "_", name)[:80] + ".json")
+
+
+def load_snapshot(name):
+    """读取上次成功的上游配置快照；不存在或内容无效则返回空串。"""
+    path = snapshot_path(name)
+    if not os.path.exists(path):
+        return ""
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            body = f.read()
+        return body if body.strip() and valid_config_body(body) else ""
+    except Exception:
+        return ""
 
 
 def save_snapshots(upstream_cfg, upstream_status, timeout=8):
@@ -565,7 +625,7 @@ def save_snapshots(upstream_cfg, upstream_status, timeout=8):
     sources = {s["name"]: s for s in upstream_cfg.get("sources", [])}
     index, saved = [], 0
     for name, st in upstream_status.items():
-        if st.get("state") != "ok":
+        if st.get("state") not in ("ok", "cached"):
             continue
         src = sources.get(name, {})
         urls = [st.get("url", "")] + list(src.get("mirrors") or [])
@@ -652,7 +712,7 @@ def build_outputs(sites, upstream_status, live_cfg, dry_run=False):
                        "pptv", "mgtv", "wasu", "bilibili"], "version": "1.0"}
 
     multi_urls = [{"url": st["url"], "name": name} for name, st in upstream_status.items()
-                  if st["state"] == "ok"]
+                  if st["state"] in ("ok", "cached")]
     multi = {"urls": multi_urls}
 
     healthy = {"updated": stamp, "total": len(ok_sites),
@@ -672,7 +732,8 @@ def build_outputs(sites, upstream_status, live_cfg, dry_run=False):
             reasons[r] = reasons.get(r, 0) + 1
     report = {"updated": stamp,
               "summary": {"upstream_total": len(upstream_status),
-                          "upstream_ok": sum(1 for v in upstream_status.values() if v["state"] == "ok"),
+                          "upstream_ok": sum(1 for v in upstream_status.values()
+                                             if v["state"] in ("ok", "cached")),
                           "interfaces_total": len(sites), "interfaces_ok": len(ok_sites)},
               "status_counts": counts, "status_reasons": reasons, "upstreams": upstream_status}
 

@@ -176,7 +176,7 @@ def prune_stale(up_cfg, status_path=None, max_misses=3):
             continue
         st = status.get(s.get("name", ""), {})
         state = st.get("state")
-        if state == "ok":
+        if state in ("ok", "cached"):
             s.pop("misses", None)
             kept.append(s)
         elif state == "dead":
