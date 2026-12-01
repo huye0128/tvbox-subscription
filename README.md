@@ -31,7 +31,7 @@
 
 ## 工作原理
 
-1. **采集**：`config/upstreams.json` 收录高星项目的配置地址（饭太硬、OK影视、高天流云、歧人知道、noimank 等多仓源），优先走 jsDelivr CDN 镜像探活可达性。
+1. **采集**：`config/upstreams.json` 收录高星项目的配置地址（饭太硬、OK影视、高天流云、noimank 等多仓源）。先用 raw 直连确认源站真实存在，再校验内容是否为有效配置体（JSON 配置键 / 接口行），CDN 缓存残留的 HTML、重定向页、图片一律判失效并剔除；确认有效后才挑选可用的 jsDelivr 加速镜像写入多仓。**因此失效上游不会进入 `multi.json`**。
 2. **提取**：`config/api_seeds.json` 是真实 CMS API 种子清单；同时从各上游配置里递归解析出 `api.php/provide/vod` 类接口，自动跳过需要 jar 的 Spider（type 3/4）站点。
 3. **探活**：对每个接口按真实 CMS 请求形态（`wd=关键词&ac=detail`、`ac=detail&pg=1` 等）逐条验证，只有返回「含名称且带可播放链接的 VOD 列表」才算可用。网络层失败（DNS/TLS/超时）只判「未验证」不判死，避免误杀。**成人内容默认过滤**。
 4. **去重**：以规范化地址（scheme + host + path，忽略探测参数）为键去重，按延迟排序。

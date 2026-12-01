@@ -373,34 +373,91 @@ def atomic_write_text(path, text):
     print("  written:", os.path.relpath(path, ROOT))
 
 
+def valid_config_body(body):
+    """判断一段响应是否为有效 TVBox 配置，而非 CDN 缓存的 HTML/图片/重定向页。
+
+    jsDelivr 在源站删除文件后仍会返回旧的缓存页（HTML 重定向、甚至图片），
+    仅看 HTTP 200 会把失效源误判为可用。这里要求内容必须是可解析的 JSON
+    配置体（含 sites/urls/api_site/lives 等字段）或含接口行的纯文本。
+    """
+    text = body.lstrip("\ufeff").strip()
+    if not text:
+        return False
+    # HTML / 图片 / 重定向页一律无效（CDN 缓存残留）
+    if text[0] in "<\ufffd" or text[:4].lower() in ("<htm", "<!do", "\xff\xd8\xff\xe0"):
+        return False
+    if text[0] in "{[":
+        # 先尝试标准解析
+        parsed = None
+        try:
+            parsed = json.loads(text)
+        except Exception:
+            # TVBox 配置常带 // 注释，标准解析器会失败；剥离行注释后重试
+            import re as _re
+            stripped = _re.sub(r"^\s*//.*$", "", text, flags=_re.M)
+            stripped = _re.sub(r"(?<!:)\s*//[^\n]*$", "", stripped, flags=_re.M)
+            try:
+                parsed = json.loads(stripped)
+            except Exception:
+                parsed = None
+        if parsed is not None:
+            if isinstance(parsed, list):
+                return len(parsed) > 0
+            if isinstance(parsed, dict):
+                return any(k in parsed for k in
+                           ("sites", "urls", "api_site", "lives", "spider", "adblock"))
+            return False
+        # 解析不了但确实是 JSON 形态且含配置键 -> 仍视为有效（宽容处理注释等变体）
+        import re as _re
+        return bool(_re.search(r'"(sites|urls|api_site|lives|spider|adblock)"\s*:', text))
+    # 纯文本清单：至少有一行形似 "名称|http..." 或 http 接口
+    lines = [ln.strip() for ln in text.splitlines() if ln.strip() and not ln.strip().startswith("#")]
+    return any(("http" in ln and ("|" in ln or "," in ln or "/api" in ln)) for ln in lines[:50])
+
+
 def check_upstreams(cfg, workers=10, timeout=8, collect_apis=True):
-    """探活上游配置地址（用于多仓聚合），并顺带提取其中的 CMS API。"""
+    """探活上游配置地址（用于多仓聚合），并顺带提取其中的 CMS API。
+
+    优先 raw 直连验证真实性（避免 CDN 缓存假象），确认有效后再挑选一个
+    可用的加速镜像写入多仓配置。
+    """
     sources = [s for s in cfg.get("sources", []) if s.get("enabled", True)]
     print("[1/4] 检查 %d 个上游配置地址..." % len(sources))
     status, api_pool = {}, []
 
     def check_one(src):
-        urls = list(src.get("mirrors") or []) + [src["url"]]
-        body = ""
-        used = urls[0] if urls else ""
-        for u in urls:
-            st, b, ms, err = http_get(normalize_feed_url(u), timeout=timeout)
-            if st == 200 and b.strip():
-                return src, "ok", ms, used, b, u
-        return src, "dead", 0, used, "", used
+        raw = src["url"]
+        mirrors = list(src.get("mirrors") or [])
+        # 先用 raw 直连确认源站真实存在且内容有效
+        st, b, ms, err = http_get(normalize_feed_url(raw), timeout=timeout)
+        if st == 200 and b.strip() and valid_config_body(b):
+            # 源站有效：优先选一个可用的 CDN 镜像写入多仓
+            chosen, body_out = raw, b
+            for m in mirrors:
+                mst, mb, _, _ = http_get(normalize_feed_url(m), timeout=timeout)
+                if mst == 200 and mb.strip() and valid_config_body(mb):
+                    chosen, body_out = m, mb
+                    break
+            return src, "ok", ms, raw, chosen, body_out
+        # raw 不可达/无效时，再尝试镜像（防止个别源只有 CDN 可用）
+        for m in mirrors:
+            mst, mb, mms, _ = http_get(normalize_feed_url(m), timeout=timeout)
+            if mst == 200 and mb.strip() and valid_config_body(mb):
+                return src, "ok", mms, m, m, mb
+        return src, "dead", 0, raw, raw, ""
 
     with concurrent.futures.ThreadPoolExecutor(workers) as ex:
         futs = [ex.submit(check_one, s) for s in sources]
         for fut in concurrent.futures.as_completed(futs):
-            src, st, ms, used, body, real = fut.result()
-            status[src["name"]] = {"state": st, "ms": ms, "url": real if st == "ok" else src["url"],
-                                   "upstream": src.get("upstream", "")}
+            src, st, ms, raw, used, body = fut.result()
+            status[src["name"]] = {"state": st, "ms": ms, "url": used if st == "ok" else src["url"],
+                                   "raw": raw, "upstream": src.get("upstream", "")}
             if st == "ok":
                 extra = extract_cms_apis(body, src["name"]) if collect_apis else []
                 api_pool.extend(extra)
                 print("  %-20s ok  %4dms  +%d 接口" % (src["name"], ms, len(extra)))
             else:
-                print("  %-20s DEAD" % src["name"])
+                print("  %-20s DEAD (源站失效或内容无效)" % src["name"])
     return status, api_pool
 
 
