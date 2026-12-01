@@ -1,50 +1,92 @@
 {
-  "updated": "2026-12-01 07:28:05 UTC",
+  "updated": "2026-12-01 07:29:54 UTC",
   "summary": {
-    "upstream_total": 20,
-    "upstream_ok": 17,
-    "interfaces_total": 107,
-    "interfaces_ok": 40
+    "upstream_total": 23,
+    "upstream_ok": 20,
+    "interfaces_total": 124,
+    "interfaces_ok": 76
   },
   "status_counts": {
-    "ok": 40,
-    "limited": 67
+    "ok": 76,
+    "limited": 48
   },
   "upstreams": {
+    "OK影视(2hacc)": {
+      "state": "ok",
+      "ms": 23,
+      "url": "https://cdn.jsdelivr.net/gh/2hacc/TVBox@main/oktv.json",
+      "raw": "https://raw.githubusercontent.com/2hacc/TVBox/main/oktv.json",
+      "upstream": "https://github.com/2hacc/TVBox"
+    },
+    "高天流云(js)": {
+      "state": "ok",
+      "ms": 29,
+      "url": "https://cdn.jsdelivr.net/gh/gaotianliuyun/gao@master/js.json",
+      "raw": "https://raw.githubusercontent.com/gaotianliuyun/gao/master/js.json",
+      "upstream": "https://github.com/gaotianliuyun/gao"
+    },
+    "[自动]tvbox-0821": {
+      "state": "ok",
+      "ms": 24,
+      "url": "https://cdn.jsdelivr.net/gh/qist/tvbox@master/0821.json",
+      "raw": "https://raw.githubusercontent.com/qist/tvbox/master/0821.json",
+      "upstream": "https://github.com/qist/tvbox"
+    },
     "[自动]gao-0707": {
       "state": "ok",
-      "ms": 1897,
+      "ms": 25,
       "url": "https://cdn.jsdelivr.net/gh/gaotianliuyun/gao@master/0707.json",
       "raw": "https://raw.githubusercontent.com/gaotianliuyun/gao/master/0707.json",
       "upstream": "https://github.com/gaotianliuyun/gao"
     },
+    "饭太硬(fty)": {
+      "state": "ok",
+      "ms": 95,
+      "url": "https://cdn.jsdelivr.net/gh/qist/tvbox@master/fty.json",
+      "raw": "https://raw.githubusercontent.com/qist/tvbox/master/fty.json",
+      "upstream": "https://github.com/qist/tvbox"
+    },
     "[自动]tvbox-0825": {
       "state": "ok",
-      "ms": 443,
+      "ms": 109,
       "url": "https://cdn.jsdelivr.net/gh/qist/tvbox@master/0825.json",
       "raw": "https://raw.githubusercontent.com/qist/tvbox/master/0825.json",
       "upstream": "https://github.com/qist/tvbox"
     },
-    "Txtv(0326)": {
+    "潇洒": {
       "state": "ok",
-      "ms": 3766,
-      "url": "https://cdn.jsdelivr.net/gh/txtvv/txtv@main/tvbox/0326.json",
-      "raw": "https://raw.githubusercontent.com/txtvv/txtv/main/tvbox/0326.json",
-      "upstream": "https://github.com/txtvv/txtv"
+      "ms": 84,
+      "url": "https://cdn.jsdelivr.net/gh/qist/tvbox@master/xiaosa/api.json",
+      "raw": "https://raw.githubusercontent.com/qist/tvbox/master/xiaosa/api.json",
+      "upstream": "https://github.com/qist/tvbox"
+    },
+    "饭太硬(极速jsm)": {
+      "state": "ok",
+      "ms": 77,
+      "url": "https://cdn.jsdelivr.net/gh/qist/tvbox@master/jsm.json",
+      "raw": "https://raw.githubusercontent.com/qist/tvbox/master/jsm.json",
+      "upstream": "https://github.com/qist/tvbox"
+    },
+    "香雅情(XYQ)": {
+      "state": "ok",
+      "ms": 70,
+      "url": "https://cdn.jsdelivr.net/gh/xyq254245/xyqonlinerule@main/XYQTVBox.json",
+      "raw": "https://raw.githubusercontent.com/xyq254245/xyqonlinerule/main/XYQTVBox.json",
+      "upstream": "https://github.com/xyq254245/xyqonlinerule"
     },
     "歧人知道(tvbox)": {
       "state": "ok",
-      "ms": 7970,
+      "ms": 125,
       "url": "https://cdn.jsdelivr.net/gh/qirenzhidao/tvbox18@main/tvbox.json",
       "raw": "https://raw.githubusercontent.com/qirenzhidao/tvbox18/main/tvbox.json",
       "upstream": "https://github.com/qirenzhidao/tvbox18"
     },
-    "OK影视(2hacc)": {
-      "state": "ok",
-      "ms": 7682,
-      "url": "https://cdn.jsdelivr.net/gh/2hacc/TVBox@main/oktv.json",
-      "raw": "https://raw.githubusercontent.com/2hacc/TVBox/main/oktv.json",
-      "upstream": "https://github.com/2hacc/TVBox"
+    "小帅(XC)": {
+      "state": "dead",
+      "ms": 0,
+      "url": "https://raw.githubusercontent.com/yoursmile66/TVBox/main/XC.json",
+      "raw": "https://raw.githubusercontent.com/yoursmile66/TVBox/main/XC.json",
+      "upstream": "https://github.com/yoursmile66/TVBox"
     },
     "歧人知道(fan)": {
       "state": "dead",
@@ -55,94 +97,52 @@
     },
     "猫影视(000)": {
       "state": "ok",
-      "ms": 4247,
+      "ms": 85,
       "url": "https://cdn.jsdelivr.net/gh/maoystv/6@main/000.json",
       "raw": "https://raw.githubusercontent.com/maoystv/6/main/000.json",
       "upstream": "https://github.com/maoystv/6"
     },
-    "[自动]files-m": {
-      "state": "ok",
-      "ms": 5122,
-      "url": "https://cdn.jsdelivr.net/gh/cyao2q/files@master/m.json",
-      "raw": "https://raw.githubusercontent.com/cyao2q/files/master/m.json",
-      "upstream": "https://github.com/cyao2q/files"
-    },
-    "饭太硬(极速jsm)": {
-      "state": "ok",
-      "ms": 7962,
-      "url": "https://cdn.jsdelivr.net/gh/qist/tvbox@master/jsm.json",
-      "raw": "https://raw.githubusercontent.com/qist/tvbox/master/jsm.json",
-      "upstream": "https://github.com/qist/tvbox"
-    },
-    "潇洒": {
-      "state": "ok",
-      "ms": 801,
-      "url": "https://cdn.jsdelivr.net/gh/qist/tvbox@master/xiaosa/api.json",
-      "raw": "https://cdn.jsdelivr.net/gh/qist/tvbox@master/xiaosa/api.json",
-      "upstream": "https://github.com/qist/tvbox"
-    },
     "月光宝盒(max)": {
       "state": "ok",
-      "ms": 792,
+      "ms": 107,
       "url": "https://cdn.jsdelivr.net/gh/guot55/yg@main/max.json",
-      "raw": "https://cdn.jsdelivr.net/gh/guot55/yg@main/max.json",
+      "raw": "https://raw.githubusercontent.com/guot55/yg/main/max.json",
       "upstream": "https://github.com/guot55/yg"
-    },
-    "饭太硬(fty)": {
-      "state": "ok",
-      "ms": 856,
-      "url": "https://cdn.jsdelivr.net/gh/qist/tvbox@master/fty.json",
-      "raw": "https://cdn.jsdelivr.net/gh/qist/tvbox@master/fty.json",
-      "upstream": "https://github.com/qist/tvbox"
     },
     "DXAW(0)": {
       "state": "ok",
-      "ms": 916,
+      "ms": 121,
       "url": "https://cdn.jsdelivr.net/gh/dxawi/0@main/0.json",
-      "raw": "https://cdn.jsdelivr.net/gh/dxawi/0@main/0.json",
+      "raw": "https://raw.githubusercontent.com/dxawi/0/main/0.json",
       "upstream": "https://github.com/dxawi/0"
-    },
-    "高天流云(js)": {
-      "state": "ok",
-      "ms": 932,
-      "url": "https://cdn.jsdelivr.net/gh/gaotianliuyun/gao@master/js.json",
-      "raw": "https://cdn.jsdelivr.net/gh/gaotianliuyun/gao@master/js.json",
-      "upstream": "https://github.com/gaotianliuyun/gao"
-    },
-    "小帅(XC)": {
-      "state": "dead",
-      "ms": 0,
-      "url": "https://raw.githubusercontent.com/yoursmile66/TVBox/main/XC.json",
-      "raw": "https://raw.githubusercontent.com/yoursmile66/TVBox/main/XC.json",
-      "upstream": "https://github.com/yoursmile66/TVBox"
-    },
-    "一木多线路": {
-      "state": "ok",
-      "ms": 499,
-      "url": "https://cdn.jsdelivr.net/gh/xianyuyimu/TVBOX-@main/TVBox/%E4%B8%80%E6%9C%A8%E5%A4%9A%E7%BA%BF%E8%B7%AF.json",
-      "raw": "https://raw.githubusercontent.com/xianyuyimu/TVBOX-/main/TVBox/%E4%B8%80%E6%9C%A8%E5%A4%9A%E7%BA%BF%E8%B7%AF.json",
-      "upstream": "https://github.com/xianyuyimu/TVBOX-"
     },
     "肥猫(frjbox)": {
       "state": "ok",
-      "ms": 358,
+      "ms": 115,
       "url": "https://cdn.jsdelivr.net/gh/kunkka1986/my.img@main/frjbox.json",
       "raw": "https://raw.githubusercontent.com/kunkka1986/my.img/main/frjbox.json",
       "upstream": "https://github.com/kunkka1986/my.img"
     },
-    "noimank 多仓": {
+    "[自动]files-m": {
       "state": "ok",
-      "ms": 162,
-      "url": "https://cdn.jsdelivr.net/gh/noimank/tvbox@main/tvboxmuti.json",
-      "raw": "https://raw.githubusercontent.com/noimank/tvbox/main/tvboxmuti.json",
-      "upstream": "https://github.com/noimank/tvbox"
+      "ms": 27,
+      "url": "https://cdn.jsdelivr.net/gh/cyao2q/files@master/m.json",
+      "raw": "https://raw.githubusercontent.com/cyao2q/files/master/m.json",
+      "upstream": "https://github.com/cyao2q/files"
     },
-    "香雅情(XYQ)": {
+    "Txtv(0326)": {
       "state": "ok",
-      "ms": 9566,
-      "url": "https://cdn.jsdelivr.net/gh/xyq254245/xyqonlinerule@main/XYQTVBox.json",
-      "raw": "https://raw.githubusercontent.com/xyq254245/xyqonlinerule/main/XYQTVBox.json",
-      "upstream": "https://github.com/xyq254245/xyqonlinerule"
+      "ms": 112,
+      "url": "https://cdn.jsdelivr.net/gh/txtvv/txtv@main/tvbox/0326.json",
+      "raw": "https://raw.githubusercontent.com/txtvv/txtv/main/tvbox/0326.json",
+      "upstream": "https://github.com/txtvv/txtv"
+    },
+    "[自动]KatelyaTV-config.example": {
+      "state": "ok",
+      "ms": 24,
+      "url": "https://cdn.jsdelivr.net/gh/katelya77/KatelyaTV@main/config.example.json",
+      "raw": "https://raw.githubusercontent.com/katelya77/KatelyaTV/main/config.example.json",
+      "upstream": "https://github.com/katelya77/KatelyaTV"
     },
     "hackyjso(jzy)": {
       "state": "dead",
@@ -150,6 +150,27 @@
       "url": "https://raw.githubusercontent.com/hackyjso/box/main/jzy.txt",
       "raw": "https://raw.githubusercontent.com/hackyjso/box/main/jzy.txt",
       "upstream": "https://github.com/hackyjso/box"
+    },
+    "noimank 多仓": {
+      "state": "ok",
+      "ms": 21,
+      "url": "https://cdn.jsdelivr.net/gh/noimank/tvbox@main/tvboxmuti.json",
+      "raw": "https://raw.githubusercontent.com/noimank/tvbox/main/tvboxmuti.json",
+      "upstream": "https://github.com/noimank/tvbox"
+    },
+    "一木多线路": {
+      "state": "ok",
+      "ms": 120,
+      "url": "https://cdn.jsdelivr.net/gh/xianyuyimu/TVBOX-@main/TVBox/%E4%B8%80%E6%9C%A8%E5%A4%9A%E7%BA%BF%E8%B7%AF.json",
+      "raw": "https://raw.githubusercontent.com/xianyuyimu/TVBOX-/main/TVBox/%E4%B8%80%E6%9C%A8%E5%A4%9A%E7%BA%BF%E8%B7%AF.json",
+      "upstream": "https://github.com/xianyuyimu/TVBOX-"
+    },
+    "[自动]Tomorrow-caiji": {
+      "state": "ok",
+      "ms": 26,
+      "url": "https://cdn.jsdelivr.net/gh/tushen6/Tomorrow@master/caiji.json",
+      "raw": "https://raw.githubusercontent.com/tushen6/Tomorrow/master/caiji.json",
+      "upstream": "https://github.com/tushen6/Tomorrow"
     }
   }
 }

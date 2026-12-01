@@ -15,6 +15,18 @@
       "discovered": "2026-12-01"
     },
     {
+      "name": "[自动]tvbox-0821",
+      "url": "https://raw.githubusercontent.com/qist/tvbox/master/0821.json",
+      "mirrors": [
+        "https://cdn.jsdelivr.net/gh/qist/tvbox@master/0821.json"
+      ],
+      "upstream": "https://github.com/qist/tvbox",
+      "stars": 13463,
+      "origin": "auto",
+      "enabled": true,
+      "discovered": "2026-12-01"
+    },
+    {
       "name": "[自动]gao-0707",
       "url": "https://raw.githubusercontent.com/gaotianliuyun/gao/master/0707.json",
       "mirrors": [
@@ -34,6 +46,30 @@
       ],
       "upstream": "https://github.com/cyao2q/files",
       "stars": 3203,
+      "origin": "auto",
+      "enabled": true,
+      "discovered": "2026-12-01"
+    },
+    {
+      "name": "[自动]KatelyaTV-config.example",
+      "url": "https://raw.githubusercontent.com/katelya77/KatelyaTV/main/config.example.json",
+      "mirrors": [
+        "https://cdn.jsdelivr.net/gh/katelya77/KatelyaTV@main/config.example.json"
+      ],
+      "upstream": "https://github.com/katelya77/KatelyaTV",
+      "stars": 2866,
+      "origin": "auto",
+      "enabled": true,
+      "discovered": "2026-12-01"
+    },
+    {
+      "name": "[自动]Tomorrow-caiji",
+      "url": "https://raw.githubusercontent.com/tushen6/Tomorrow/master/caiji.json",
+      "mirrors": [
+        "https://cdn.jsdelivr.net/gh/tushen6/Tomorrow@master/caiji.json"
+      ],
+      "upstream": "https://github.com/tushen6/Tomorrow",
+      "stars": 2341,
       "origin": "auto",
       "enabled": true,
       "discovered": "2026-12-01"
