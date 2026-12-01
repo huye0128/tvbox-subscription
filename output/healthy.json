@@ -1,129 +1,21 @@
 {
-  "updated": "2026-12-01 03:54:12 UTC",
-  "total": 44,
+  "updated": "2026-12-01 04:12:18 UTC",
+  "total": 65,
   "sites": [
     {
-      "name": "猫眼",
-      "api": "https://api.maoyanapi.top/api.php/provide/vod",
+      "name": "索尼 (suoniapi.com 2)",
+      "api": "https://suoniapi.com/api.php/provide/vod",
       "group": "综合",
-      "latency_ms": 477,
-      "vods": 1,
-      "searchable": true,
-      "origin": "seed"
-    },
-    {
-      "name": "百花",
-      "api": "https://bhziyuan.com/api.php/provide/vod",
-      "group": "综合",
-      "latency_ms": 631,
-      "vods": 1,
-      "searchable": true,
-      "origin": "seed"
-    },
-    {
-      "name": "影视 • 建安",
-      "api": "http://154.219.117.232:9981/jacloudapi.php/provide/vod",
-      "group": "影视",
-      "latency_ms": 838,
-      "vods": 20,
-      "searchable": true,
-      "origin": "饭太硬(极速jsm)"
-    },
-    {
-      "name": "影视 • 天涯",
-      "api": "http://tyyszy.com/api.php/provide/vod",
-      "group": "影视",
-      "latency_ms": 916,
-      "vods": 20,
-      "searchable": false,
-      "origin": "饭太硬(极速jsm)"
-    },
-    {
-      "name": "影视 • 非凡[直连]",
-      "api": "http://ffzy.tv/api.php/provide/vod/",
-      "group": "影视",
-      "latency_ms": 950,
-      "vods": 8,
-      "searchable": true,
-      "origin": "饭太硬(极速jsm)"
-    },
-    {
-      "name": "U酷影视",
-      "api": "https://api.ukuapi88.com/api.php/provide/vod",
-      "group": "影视",
-      "latency_ms": 1096,
-      "vods": 3,
-      "searchable": true,
-      "origin": "seed"
-    },
-    {
-      "name": "清水源",
-      "api": "https://www.xrbsp.com/api/json.php",
-      "group": "综合",
-      "latency_ms": 1105,
+      "latency_ms": 38,
       "vods": 20,
       "searchable": false,
       "origin": "seed"
     },
     {
-      "name": "魔都",
-      "api": "https://www.mdzyapi.com/api.php/provide/vod",
+      "name": "金鹰",
+      "api": "https://jyzyapi.com/provide/vod",
       "group": "综合",
-      "latency_ms": 1113,
-      "vods": 3,
-      "searchable": true,
-      "origin": "seed"
-    },
-    {
-      "name": "香系源",
-      "api": "https://www.gdlsp.com/api/json.php",
-      "group": "综合",
-      "latency_ms": 1167,
-      "vods": 20,
-      "searchable": false,
-      "origin": "seed"
-    },
-    {
-      "name": "❤ckzy",
-      "api": "https://ckzy.me/api.php/provide/vod/?ac=list",
-      "group": "综合",
-      "latency_ms": 1168,
-      "vods": 20,
-      "searchable": false,
-      "origin": "🚀1-心魔在线"
-    },
-    {
-      "name": "❤淘片资源",
-      "api": "https://taopianapi.com/cjapi/mc/vod/json.html",
-      "group": "综合",
-      "latency_ms": 1192,
-      "vods": 2,
-      "searchable": true,
-      "origin": "🚀1-心魔在线"
-    },
-    {
-      "name": "鸭鸭",
-      "api": "https://cj.yayazy.net/api.php/provide/vod",
-      "group": "综合",
-      "latency_ms": 1200,
-      "vods": 20,
-      "searchable": false,
-      "origin": "seed"
-    },
-    {
-      "name": "❤红牛资源",
-      "api": "https://www.hongniuzy2.com/api.php/provide/vod/",
-      "group": "综合",
-      "latency_ms": 1236,
-      "vods": 8,
-      "searchable": true,
-      "origin": "🚀1-心魔在线"
-    },
-    {
-      "name": "非凡",
-      "api": "https://ffzy5.tv/api.php/provide/vod",
-      "group": "综合",
-      "latency_ms": 1267,
+      "latency_ms": 138,
       "vods": 8,
       "searchable": true,
       "origin": "seed"
@@ -132,35 +24,89 @@
       "name": "天涯",
       "api": "https://tyyszyapi.com/api.php/provide/vod",
       "group": "综合",
-      "latency_ms": 1273,
+      "latency_ms": 162,
       "vods": 20,
       "searchable": false,
       "origin": "seed"
     },
     {
-      "name": "无尽",
-      "api": "https://api.wujinapi.me/api.php/provide/vod",
+      "name": "❤新浪资源",
+      "api": "https://api.xinlangapi.com/xinlangapi.php/provide//vod/",
       "group": "综合",
-      "latency_ms": 1321,
+      "latency_ms": 177,
+      "vods": 8,
+      "searchable": true,
+      "origin": "🚀1-心魔在线"
+    },
+    {
+      "name": "森林",
+      "api": "https://slapibf.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 183,
       "vods": 20,
-      "searchable": false,
+      "searchable": true,
       "origin": "seed"
     },
     {
-      "name": "非凡 (api.ffzyapi.com 2)",
-      "api": "https://api.ffzyapi.com/api.php/provide/vod",
+      "name": "影视 • 天涯",
+      "api": "http://tyyszy.com/api.php/provide/vod",
+      "group": "影视",
+      "latency_ms": 206,
+      "vods": 20,
+      "searchable": false,
+      "origin": "饭太硬(极速jsm)"
+    },
+    {
+      "name": "极速",
+      "api": "https://jszyapi.com/api.php/provide/vod",
       "group": "综合",
-      "latency_ms": 1459,
+      "latency_ms": 219,
       "vods": 8,
       "searchable": true,
       "origin": "seed"
     },
     {
-      "name": "最大",
-      "api": "http://zuidazy.me/api.php/provide/vod",
+      "name": "索尼",
+      "api": "https://suonizy.net/api.php/provide/vod",
       "group": "综合",
-      "latency_ms": 1503,
+      "latency_ms": 243,
       "vods": 20,
+      "searchable": false,
+      "origin": "seed"
+    },
+    {
+      "name": "❤ckzy",
+      "api": "https://ckzy.me/api.php/provide/vod/?ac=list",
+      "group": "综合",
+      "latency_ms": 249,
+      "vods": 20,
+      "searchable": false,
+      "origin": "🚀1-心魔在线"
+    },
+    {
+      "name": "❤红牛资源",
+      "api": "https://www.hongniuzy2.com/api.php/provide/vod/",
+      "group": "综合",
+      "latency_ms": 249,
+      "vods": 8,
+      "searchable": true,
+      "origin": "🚀1-心魔在线"
+    },
+    {
+      "name": "红牛",
+      "api": "http://hongniuzy2.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 259,
+      "vods": 8,
+      "searchable": true,
+      "origin": "seed"
+    },
+    {
+      "name": "豪华 (hhzyapi.com 2)",
+      "api": "https://hhzyapi.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 295,
+      "vods": 8,
       "searchable": true,
       "origin": "seed"
     },
@@ -168,79 +114,34 @@
       "name": "越南",
       "api": "https://api.vnzyz.com/api.php/provide/vod",
       "group": "综合",
-      "latency_ms": 1513,
+      "latency_ms": 311,
       "vods": 20,
       "searchable": false,
-      "origin": "seed"
-    },
-    {
-      "name": "森林",
-      "api": "https://slapibf.com/api.php/provide/vod",
-      "group": "综合",
-      "latency_ms": 1517,
-      "vods": 20,
-      "searchable": true,
       "origin": "seed"
     },
     {
       "name": "❤闪电资源",
       "api": "https://sdzyapi.com/api.php/provide/vod/?ac=list",
       "group": "综合",
-      "latency_ms": 1527,
+      "latency_ms": 321,
       "vods": 20,
       "searchable": false,
       "origin": "🚀1-心魔在线"
     },
     {
-      "name": "豪华 (hhzyapi.com 2)",
-      "api": "https://hhzyapi.com/api.php/provide/vod",
+      "name": "牛牛",
+      "api": "https://api.niuniuzy.me/api.php/provide/vod",
       "group": "综合",
-      "latency_ms": 1592,
-      "vods": 8,
-      "searchable": true,
-      "origin": "seed"
-    },
-    {
-      "name": "最大 (api.zuidapi.com 2)",
-      "api": "https://api.zuidapi.com/api.php/provide/vod",
-      "group": "综合",
-      "latency_ms": 1630,
+      "latency_ms": 331,
       "vods": 20,
-      "searchable": true,
+      "searchable": false,
       "origin": "seed"
     },
     {
-      "name": "金鹰",
-      "api": "https://jyzyapi.com/provide/vod",
+      "name": "鸭鸭",
+      "api": "https://cj.yayazy.net/api.php/provide/vod",
       "group": "综合",
-      "latency_ms": 1632,
-      "vods": 8,
-      "searchable": true,
-      "origin": "seed"
-    },
-    {
-      "name": "360 (360zyzz.com 2)",
-      "api": "https://360zyzz.com/api.php/provide/vod",
-      "group": "综合",
-      "latency_ms": 1674,
-      "vods": 3,
-      "searchable": true,
-      "origin": "seed"
-    },
-    {
-      "name": "优质库1080zyk",
-      "api": "https://api.yyzy-tv.vip/inc/api_mac10.php",
-      "group": "综合",
-      "latency_ms": 1691,
-      "vods": 20,
-      "searchable": true,
-      "origin": "seed"
-    },
-    {
-      "name": "极速",
-      "api": "https://jszyapi.com/api.php/provide/vod",
-      "group": "综合",
-      "latency_ms": 1714,
+      "latency_ms": 331,
       "vods": 20,
       "searchable": false,
       "origin": "seed"
@@ -249,25 +150,331 @@
       "name": "魔都动漫",
       "api": "https://caiji.moduapi.cc/api.php/provide/vod",
       "group": "动漫",
-      "latency_ms": 1892,
+      "latency_ms": 346,
       "vods": 3,
       "searchable": true,
       "origin": "seed"
     },
     {
-      "name": "豪华",
-      "api": "https://haohuazy.com/api.php/provide/vod",
+      "name": "闪电 (xsd.sdzyapi.com 2)",
+      "api": "https://xsd.sdzyapi.com/api.php/provide/vod",
       "group": "综合",
-      "latency_ms": 1939,
+      "latency_ms": 348,
+      "vods": 20,
+      "searchable": false,
+      "origin": "seed"
+    },
+    {
+      "name": "❤光速资源",
+      "api": "https://api.guangsuapi.com/api.php/provide/vod/from/gsm3u8/",
+      "group": "综合",
+      "latency_ms": 349,
+      "vods": 8,
+      "searchable": true,
+      "origin": "🚀1-心魔在线"
+    },
+    {
+      "name": "光速",
+      "api": "https://api.guangsuapi.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 349,
       "vods": 8,
       "searchable": true,
       "origin": "seed"
     },
     {
-      "name": "爱奇艺",
-      "api": "https://iqiyizyapi.com/api.php/provide/vod",
+      "name": "快车 (caiji.kuaichezy.org 2)",
+      "api": "https://caiji.kuaichezy.org/api.php/provide/vod",
       "group": "综合",
-      "latency_ms": 1981,
+      "latency_ms": 353,
+      "vods": 20,
+      "searchable": false,
+      "origin": "seed"
+    },
+    {
+      "name": "影视 • 尤酷[直连]",
+      "api": "https://api.ukuapi.com/api.php/provide/vod/?ac=list",
+      "group": "影视",
+      "latency_ms": 362,
+      "vods": 3,
+      "searchable": true,
+      "origin": "饭太硬(极速jsm)"
+    },
+    {
+      "name": "樱花",
+      "api": "https://m3u8.apiyhzy.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 363,
+      "vods": 20,
+      "searchable": false,
+      "origin": "seed"
+    },
+    {
+      "name": "最大 (api.zuidapi.com 2)",
+      "api": "https://api.zuidapi.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 371,
+      "vods": 20,
+      "searchable": true,
+      "origin": "seed"
+    },
+    {
+      "name": "U酷影视",
+      "api": "https://api.ukuapi88.com/api.php/provide/vod",
+      "group": "影视",
+      "latency_ms": 386,
+      "vods": 3,
+      "searchable": true,
+      "origin": "seed"
+    },
+    {
+      "name": "新浪 (api.xinlangapi.com 2)",
+      "api": "https://api.xinlangapi.com/xinlangapi.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 400,
+      "vods": 8,
+      "searchable": true,
+      "origin": "seed"
+    },
+    {
+      "name": "非凡",
+      "api": "https://ffzy5.tv/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 413,
+      "vods": 8,
+      "searchable": true,
+      "origin": "seed"
+    },
+    {
+      "name": "清水源",
+      "api": "https://www.xrbsp.com/api/json.php",
+      "group": "综合",
+      "latency_ms": 437,
+      "vods": 20,
+      "searchable": false,
+      "origin": "seed"
+    },
+    {
+      "name": "虎牙",
+      "api": "https://huyazy.net/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 447,
+      "vods": 8,
+      "searchable": true,
+      "origin": "seed"
+    },
+    {
+      "name": "最大",
+      "api": "http://zuidazy.me/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 463,
+      "vods": 20,
+      "searchable": true,
+      "origin": "seed"
+    },
+    {
+      "name": "香系源",
+      "api": "https://www.gdlsp.com/api/json.php",
+      "group": "综合",
+      "latency_ms": 480,
+      "vods": 20,
+      "searchable": false,
+      "origin": "seed"
+    },
+    {
+      "name": "❤优质资源",
+      "api": "https://api.1080zyku.com/inc/api_mac10.php?ac=list",
+      "group": "综合",
+      "latency_ms": 489,
+      "vods": 20,
+      "searchable": true,
+      "origin": "🚀1-心魔在线"
+    },
+    {
+      "name": "魔都",
+      "api": "https://www.mdzyapi.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 494,
+      "vods": 3,
+      "searchable": true,
+      "origin": "seed"
+    },
+    {
+      "name": "速播 (suboziyuan.net 2)",
+      "api": "https://www.suboziyuan.net/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 512,
+      "vods": 8,
+      "searchable": true,
+      "origin": "seed"
+    },
+    {
+      "name": "金鹰点播",
+      "api": "https://jinyingzy.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 546,
+      "vods": 8,
+      "searchable": true,
+      "origin": "seed"
+    },
+    {
+      "name": "❤淘片资源",
+      "api": "https://taopianapi.com/cjapi/mc/vod/json.html",
+      "group": "综合",
+      "latency_ms": 568,
+      "vods": 2,
+      "searchable": true,
+      "origin": "🚀1-心魔在线"
+    },
+    {
+      "name": "电影天堂",
+      "api": "http://caiji.dyttzyapi.com/api.php/provide/vod",
+      "group": "影视",
+      "latency_ms": 582,
+      "vods": 7,
+      "searchable": true,
+      "origin": "seed"
+    },
+    {
+      "name": "速播 (subocaiji.com 2)",
+      "api": "https://subocaiji.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 609,
+      "vods": 8,
+      "searchable": true,
+      "origin": "seed"
+    },
+    {
+      "name": "优质库1080zyk",
+      "api": "https://api.yyzy-tv.vip/inc/api_mac10.php",
+      "group": "综合",
+      "latency_ms": 619,
+      "vods": 20,
+      "searchable": true,
+      "origin": "seed"
+    },
+    {
+      "name": "IK",
+      "api": "https://ikunzyapi.com/api.php/provide/vod/from/ikm3u8/",
+      "group": "综合",
+      "latency_ms": 635,
+      "vods": 3,
+      "searchable": true,
+      "origin": "🌱dxawi线路"
+    },
+    {
+      "name": "❤ikun资源",
+      "api": "https://ikunzyapi.com/api.php/provide/vod/from/ikm3u8/at/json",
+      "group": "综合",
+      "latency_ms": 656,
+      "vods": 3,
+      "searchable": true,
+      "origin": "🚀1-心魔在线"
+    },
+    {
+      "name": "速播",
+      "api": "https://subocj.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 786,
+      "vods": 8,
+      "searchable": true,
+      "origin": "seed"
+    },
+    {
+      "name": "猫眼",
+      "api": "https://api.maoyanapi.top/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 794,
+      "vods": 1,
+      "searchable": true,
+      "origin": "seed"
+    },
+    {
+      "name": "百花",
+      "api": "https://bhziyuan.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 834,
+      "vods": 1,
+      "searchable": true,
+      "origin": "seed"
+    },
+    {
+      "name": "360 (360zyzz.com 2)",
+      "api": "https://360zyzz.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 890,
+      "vods": 3,
+      "searchable": true,
+      "origin": "seed"
+    },
+    {
+      "name": "暴风",
+      "api": "https://bfzyapi.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 963,
+      "vods": 20,
+      "searchable": true,
+      "origin": "seed"
+    },
+    {
+      "name": "爱坤",
+      "api": "https://ikunzyapi.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 969,
+      "vods": 3,
+      "searchable": true,
+      "origin": "seed"
+    },
+    {
+      "name": "无尽",
+      "api": "https://api.wujinapi.me/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 1034,
+      "vods": 9,
+      "searchable": true,
+      "origin": "seed"
+    },
+    {
+      "name": "非凡┃资源",
+      "api": "http://cj.ffzyapi.com/api.php/provide/vod/",
+      "group": "综合",
+      "latency_ms": 1096,
+      "vods": 8,
+      "searchable": true,
+      "origin": "肥猫(frjbox)"
+    },
+    {
+      "name": "新极品",
+      "api": "https://jipinvip1.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 1147,
+      "vods": 5,
+      "searchable": true,
+      "origin": "seed"
+    },
+    {
+      "name": "影视 • 建安",
+      "api": "http://154.219.117.232:9981/jacloudapi.php/provide/vod",
+      "group": "影视",
+      "latency_ms": 1276,
+      "vods": 20,
+      "searchable": true,
+      "origin": "饭太硬(极速jsm)"
+    },
+    {
+      "name": "量子┃资源",
+      "api": "http://cj.lziapi.com/api.php/provide/vod/",
+      "group": "综合",
+      "latency_ms": 1285,
+      "vods": 20,
+      "searchable": true,
+      "origin": "肥猫(frjbox)"
+    },
+    {
+      "name": "百度云",
+      "api": "https://api.apibdzy.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 1325,
       "vods": 2,
       "searchable": true,
       "origin": "seed"
@@ -276,53 +483,44 @@
       "name": "番茄",
       "api": "https://fqzy.me/api.php/provide/vod",
       "group": "动漫",
-      "latency_ms": 2011,
+      "latency_ms": 1344,
       "vods": 3,
       "searchable": true,
       "origin": "seed"
     },
     {
-      "name": "百度云",
-      "api": "https://api.apibdzy.com/api.php/provide/vod",
-      "group": "综合",
-      "latency_ms": 2057,
-      "vods": 2,
+      "name": "影视 • 非凡[直连]",
+      "api": "http://ffzy.tv/api.php/provide/vod/",
+      "group": "影视",
+      "latency_ms": 1527,
+      "vods": 8,
       "searchable": true,
-      "origin": "seed"
+      "origin": "饭太硬(极速jsm)"
     },
     {
-      "name": "速播",
-      "api": "https://subocj.com/api.php/provide/vod",
+      "name": "非凡 (api.ffzyapi.com 2)",
+      "api": "https://api.ffzyapi.com/api.php/provide/vod",
       "group": "综合",
-      "latency_ms": 2098,
+      "latency_ms": 1566,
       "vods": 8,
       "searchable": true,
       "origin": "seed"
     },
     {
-      "name": "速播 (suboziyuan.net 2)",
-      "api": "https://www.suboziyuan.net/api.php/provide/vod",
+      "name": "360",
+      "api": "https://360zy.com/api.php/provide/vod",
       "group": "综合",
-      "latency_ms": 2237,
-      "vods": 8,
+      "latency_ms": 1765,
+      "vods": 3,
       "searchable": true,
       "origin": "seed"
     },
     {
-      "name": "茅台",
-      "api": "https://mtzy5.com/api.php/provide/vod",
+      "name": "量子",
+      "api": "https://cj.lzcaiji.com/api.php/provide/vod",
       "group": "综合",
-      "latency_ms": 2305,
+      "latency_ms": 1827,
       "vods": 20,
-      "searchable": false,
-      "origin": "seed"
-    },
-    {
-      "name": "金鹰点播",
-      "api": "https://jinyingzy.com/api.php/provide/vod",
-      "group": "综合",
-      "latency_ms": 2360,
-      "vods": 8,
       "searchable": true,
       "origin": "seed"
     },
@@ -330,61 +528,43 @@
       "name": "茅台 (caiji.maotaizy.cc 2)",
       "api": "https://caiji.maotaizy.cc/api.php/provide/vod",
       "group": "综合",
-      "latency_ms": 2382,
+      "latency_ms": 1835,
       "vods": 20,
       "searchable": false,
       "origin": "seed"
     },
     {
-      "name": "360",
-      "api": "https://360zy.com/api.php/provide/vod",
+      "name": "如意 (cj.rycjapi.com 2)",
+      "api": "https://cj.rycjapi.com/api.php/provide/vod",
       "group": "综合",
-      "latency_ms": 2540,
+      "latency_ms": 1929,
       "vods": 3,
       "searchable": true,
       "origin": "seed"
     },
     {
-      "name": "虎牙",
-      "api": "https://huyazy.net/api.php/provide/vod",
+      "name": "豪华",
+      "api": "https://haohuazy.com/api.php/provide/vod",
       "group": "综合",
-      "latency_ms": 2628,
+      "latency_ms": 1930,
       "vods": 8,
       "searchable": true,
       "origin": "seed"
     },
     {
-      "name": "红牛",
-      "api": "http://hongniuzy2.com/api.php/provide/vod",
+      "name": "量子备用",
+      "api": "https://cj.lziapi.com/api.php/provide/vod",
       "group": "综合",
-      "latency_ms": 2707,
-      "vods": 8,
-      "searchable": true,
-      "origin": "seed"
-    },
-    {
-      "name": "❤光速资源",
-      "api": "https://api.guangsuapi.com/api.php/provide/vod/from/gsm3u8/",
-      "group": "综合",
-      "latency_ms": 2854,
+      "latency_ms": 1939,
       "vods": 20,
-      "searchable": false,
-      "origin": "🚀1-心魔在线"
-    },
-    {
-      "name": "新极品",
-      "api": "https://jipinvip1.com/api.php/provide/vod",
-      "group": "综合",
-      "latency_ms": 3321,
-      "vods": 5,
       "searchable": true,
       "origin": "seed"
     },
     {
-      "name": "光速",
-      "api": "https://api.guangsuapi.com/api.php/provide/vod",
+      "name": "茅台",
+      "api": "https://mtzy5.com/api.php/provide/vod",
       "group": "综合",
-      "latency_ms": 3451,
+      "latency_ms": 1962,
       "vods": 20,
       "searchable": false,
       "origin": "seed"
@@ -393,8 +573,17 @@
       "name": "艾旦",
       "api": "https://lovedan.net/api.php/provide/vod",
       "group": "综合",
-      "latency_ms": 4522,
+      "latency_ms": 2475,
       "vods": 12,
+      "searchable": true,
+      "origin": "seed"
+    },
+    {
+      "name": "爱奇艺",
+      "api": "https://iqiyizyapi.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 2608,
+      "vods": 2,
       "searchable": true,
       "origin": "seed"
     }
