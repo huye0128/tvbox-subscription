@@ -5,8 +5,8 @@ name: Daily Update
 
 on:
   schedule:
-    # 每天 16:00 UTC = 北京时间 00:00
-    - cron: '0 16 * * *'
+    # 每天 04:00 UTC = 北京时间 12:00
+    - cron: '0 4 * * *'
   workflow_dispatch:    # 支持在 Actions 页面手动触发
 
 permissions:

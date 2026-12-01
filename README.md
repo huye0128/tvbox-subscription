@@ -54,7 +54,7 @@ python scripts/aggregator.py --workers 24 --timeout 8
 2. 进入 **Actions** 启用工作流（`.github/workflows/update.yml`）。
 3. 首次可在 Actions 页面点 **Run workflow** 手动生成一次。
 4. Settings → Pages：`Deploy from a branch`，选 `main` / `/root`（可选，用于网页版状态页）。
-5. 之后每天北京时间 00:00 自动探活并提交更新，订阅地址始终不变。
+5. 之后每天北京时间 12:00 自动探活并提交更新，订阅地址始终不变。
 
 ## 自定义
 
