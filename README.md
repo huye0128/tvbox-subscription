@@ -43,15 +43,14 @@
 
 部署到你自己的 GitHub 仓库后，把 `huye0128/tvbox-subscription` 替换即可，地址固定不变：
 
-| 用途 | 地址 |
+| 用途 | 地址（CDN 加速，国内推荐） |
 | --- | --- |
-| 多仓聚合（推荐，一次加载全部上游配置） | `https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/multi.json` |
-| 多仓精选（仅手录稳定源，集合不漂移） | `https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/multi-manual.json` |
-| 单仓直连（已探活去重的接口，直接内置 sites） | `https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/tvbox.json` |
+| 多仓聚合（一次加载全部上游配置） | `https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/multi.json` |
+| 多仓精选（仅手录稳定源，集合不漂移） | `https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/multi-manual.json` |
+| 单仓直连（内置 sites + lives） | `https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox.json` |
 | 快速精选（免登在线 + 低延迟） | `https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox-fast.json` |
-| jsDelivr CDN 加速（国内推荐） | `https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox.json` |
-| 直播源配置 | `https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/live.json` |
-| 直播源 CDN 加速（国内推荐） | `https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live.json` |
+| 直播源 | `https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live.json` |
+| 实时无缓存（把上面 CDN 前缀换成 raw 直连） | `https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/<文件名>` |
 
 ### 国内加速线路（实测，多仓 multi.json 同样适用）
 
@@ -66,6 +65,19 @@
 | raw 直连 | `https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/multi.json` | 0.35s | 本地快，但国内部分地区不稳 |
 
 > **缓存提醒**：jsDelivr 系（含 jsdmirror / fastly）有 CDN 缓存，每日更新后可能延迟 10-30 分钟才刷新，需要立刻生效就用 raw 直连加时间戳，或等缓存自然过期。实测中 `ghproxy.net`、`raw.gitmirror.com`、`github.moeyy.xyz`、`gh.llkk.cc` 当前不可用，故不列入推荐。
+
+### 镜像完整性（全链路审计）
+
+已对「配置里配了镜像、但产物没用上」的情况做了一次全链路排查，覆盖三类源与订阅地址本身：
+
+| 对象 | 结论 | 处理 |
+| --- | --- | --- |
+| 直播源 `config/live.json` | 原本只写 raw、丢弃 mirrors | 逐源实测 raw + 全部 CDN，CDN 优先，共 3523 频道 |
+| 上游 `config/upstreams.json` | 原本纯按延迟选路，9 个有镜像的源回退 raw；缓存回退时直接丢镜像 | 改为 CDN 优先；缓存回退仍实测镜像；`ensure_mirrors()` 为 GitHub raw 上游自动推导 jsdelivr 地址 |
+| 种子 `config/api_seeds.json` | 76 条都是互不相同的第三方 CMS 域名，**没有 CDN 镜像可配** | 非缺陷；其冗余来自上游配置重新提取接口 |
+| 订阅地址本身 | 多仓/精选主推地址用 raw，与实测「CDN 更稳」矛盾 | 看板与 README 主推 CDN，同时保留 raw 实时无缓存版 |
+
+`status.json` 的 `mirror_stats` 记录 CDN 选路覆盖率，看板顶部实时展示；**Gatekeeper R15** 要求多仓 CDN 覆盖率 ≥ 50%，防止选路整体回退到 raw。`discover.py` 发现新仓库时 raw 超时也会回退 CDN 再抓一次。
 
 ## 如何查看每日自动结果
 

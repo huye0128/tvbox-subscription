@@ -232,7 +232,7 @@
     {
       "name": "清宁接口索引",
       "url": "https://raw.githubusercontent.com/Zhou-Li-Bin/Tvbox-QingNing/main/README.md",
-      "mirrors": [],
+      "mirrors": ["https://cdn.jsdelivr.net/gh/Zhou-Li-Bin/Tvbox-QingNing@main/README.md"],
       "upstream": "https://github.com/Zhou-Li-Bin/Tvbox-QingNing",
       "enabled": false,
       "note": "索引型仓库，需从 README 提取接口，默认关闭"
@@ -240,7 +240,7 @@
     {
       "name": "TVBoxOSC 示例",
       "url": "https://raw.githubusercontent.com/j4Uq/TVBoxOSC/main/api.json",
-      "mirrors": [],
+      "mirrors": ["https://cdn.jsdelivr.net/gh/j4Uq/TVBoxOSC@main/api.json"],
       "upstream": "https://github.com/j4Uq/TVBoxOSC",
       "enabled": false,
       "note": "客户端仓库，示例配置可能为空，默认关闭"

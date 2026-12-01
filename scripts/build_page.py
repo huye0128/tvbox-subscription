@@ -53,10 +53,12 @@ def repo_urls(slug, branch):
     cdn = "https://cdn.jsdelivr.net/gh/%s@%s/output/%%s" % (slug, branch)
     return {
         "multi": raw % "multi.json",
+        "multi_cdn": cdn % "multi.json",
         "tvbox": cdn % "tvbox.json",
         "live": raw % "live.json",
         "live_cdn": cdn % "live.json",
         "multi_manual": raw % "multi-manual.json",
+        "manual_cdn": cdn % "multi-manual.json",
         "fast": cdn % "tvbox-fast.json",
         "slug": slug,
     }
@@ -87,10 +89,11 @@ def main():
         multi_url, tvbox_url, live_url = urls["multi"], urls["tvbox"], urls["live"]
         manual_url, fast_url = urls["multi_manual"], urls["fast"]
         live_cdn_url = urls["live_cdn"]
+        multi_cdn_url, manual_cdn_url = urls["multi_cdn"], urls["manual_cdn"]
         repo_note = "地址固定不变，配一次即可（当前仓库：%s）" % esc(urls["slug"])
     else:
         multi_url = tvbox_url = live_url = live_cdn_url = "未检测到仓库地址"
-        manual_url = fast_url = "未检测到仓库地址"
+        multi_cdn_url = manual_cdn_url = manual_url = fast_url = "未检测到仓库地址"
         repo_note = "未能识别仓库地址：请设置 GITHUB_REPOSITORY 环境变量或配置 git remote origin"
 
     # 失败域名建议 + 连续失败统计
@@ -139,10 +142,13 @@ def main():
             badge = '<span class="badge warn">缓存</span>'
         else:
             badge = '<span class="badge ok">可用</span>' if ok else '<span class="badge dead">失效</span>'
+        via = v.get("via", "-")
+        via_html = ("<span class='badge ok'>CDN</span>" if via == "cdn"
+                    else "<span class='badge warn'>raw</span>")
         up_rows.append(
-            "<tr><td>%s</td><td>%s</td><td>%s</td><td class='mono'>%s</td></tr>" % (
+            "<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td class='mono'>%s</td></tr>" % (
                 esc(name), badge, esc(v.get("ms", 0)) + " ms" if ok else "—",
-                esc(v.get("url", ""))))
+                via_html, esc(v.get("url", ""))))
 
     site_rows = []
     for it in sites[:300]:
@@ -197,6 +203,7 @@ a{color:var(--accent)}
     <div class="card"><div class="n">%(if_ok)d / %(if_total)d</div><div class="l">视频接口可用</div></div>
     <div class="card"><div class="n">%(sites)d</div><div class="l">订阅内置站点</div></div>
     <div class="card"><div class="n">%(counts)s</div><div class="l">状态分布</div></div>
+    <div class="card"><div class="n">%(mirror_pct)s%%</div><div class="l">上游 CDN 选路</div></div>
   </div>
 
   <section>
@@ -204,13 +211,16 @@ a{color:var(--accent)}
     <p class="note">把下面地址填进 TVBox / 影视仓「设置 → 配置地址」，%(repo_note)s。</p>
     <table>
       <tr><th>用途</th><th>地址</th></tr>
-      <tr><td>多仓聚合（含自动发现）</td><td class="mono">%(multi_url)s</td></tr>
-      <tr><td>多仓精选（仅手录稳定源）</td><td class="mono">%(manual_url)s</td></tr>
-      <tr><td>单仓直连</td><td class="mono">%(tvbox_url)s</td></tr>
-      <tr><td>快速精选（免登低延迟）</td><td class="mono">%(fast_url)s</td></tr>
-      <tr><td>直播源</td><td class="mono">%(live_url)s</td></tr>
-      <tr><td>直播源（CDN 加速，国内推荐）</td><td class="mono">%(live_cdn_url)s</td></tr>
+      <tr><td>多仓聚合 · CDN（推荐）</td><td class="mono">%(multi_cdn_url)s</td></tr>
+      <tr><td>多仓聚合 · raw（实时无缓存）</td><td class="mono">%(multi_url)s</td></tr>
+      <tr><td>多仓精选 · CDN（仅手录稳定源）</td><td class="mono">%(manual_cdn_url)s</td></tr>
+      <tr><td>多仓精选 · raw</td><td class="mono">%(manual_url)s</td></tr>
+      <tr><td>单仓直连 · CDN</td><td class="mono">%(tvbox_url)s</td></tr>
+      <tr><td>快速精选 · CDN（免登低延迟）</td><td class="mono">%(fast_url)s</td></tr>
+      <tr><td>直播源 · CDN（国内推荐）</td><td class="mono">%(live_cdn_url)s</td></tr>
+      <tr><td>直播源 · raw</td><td class="mono">%(live_url)s</td></tr>
     </table>
+    <p class="note">CDN 地址国内可达性更好；raw 地址无缓存、更新即时，适合需要立刻生效的场景。</p>
   </section>
 
   %(live_block)s
@@ -220,7 +230,7 @@ a{color:var(--accent)}
   <section>
     <h2>上游配置状态</h2>
     <table>
-      <tr><th>名称</th><th>状态</th><th>延迟</th><th>地址</th></tr>
+      <tr><th>名称</th><th>状态</th><th>延迟</th><th>线路</th><th>地址</th></tr>
       %(up_rows)s
     </table>
   </section>
@@ -247,10 +257,12 @@ a{color:var(--accent)}
         "repo_note": repo_note, "multi_url": esc(multi_url),
         "tvbox_url": esc(tvbox_url), "live_url": esc(live_url),
         "live_cdn_url": esc(live_cdn_url),
+        "multi_cdn_url": esc(multi_cdn_url), "manual_cdn_url": esc(manual_cdn_url),
         "manual_url": esc(manual_url), "fast_url": esc(fast_url),
         "live_block": live_block,
         "sugg_block": sugg_block, "streak_block": streak_block,
-        "up_rows": "".join(up_rows) or "<tr><td colspan=4>暂无数据</td></tr>",
+        "mirror_pct": int(round(status.get("mirror_stats", {}).get("cdn_ratio", 0) * 100)),
+        "up_rows": "".join(up_rows) or "<tr><td colspan=5>暂无数据</td></tr>",
         "site_rows": "".join(site_rows) or "<tr><td colspan=6>暂无数据</td></tr>",
     }
 

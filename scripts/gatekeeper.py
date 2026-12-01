@@ -19,6 +19,7 @@
   R11 快速源是全集子集 / R12 双轨订阅结构合法
   R13 直播源有效：能解析出频道、URL 合法且为 ASCII
   R14 主订阅内置与直播源相同的 lives
+  R15 多仓地址 CDN 覆盖率下限（防止选路整体回退 raw）
 
 用法：
     from gatekeeper import validate_all
@@ -152,6 +153,30 @@ def validate_live(tvbox, live, status, rules):
            if not same else "")
 
 
+def validate_mirrors(multi, status, rules):
+    """R15：多仓订阅地址的 CDN 覆盖率下限，防止选路整体回退 raw。
+
+    仅当 status 带 mirror_stats 时启用，兼容旧调用方与单测。
+    """
+    stats = (status or {}).get("mirror_stats")
+    if not isinstance(stats, dict) or not stats or not stats.get("with_mirrors"):
+        return  # 无镜像可配的场景（单测/异常）不适用
+    urls = [str(u.get("url", "")) for u in (multi or {}).get("urls", [])]
+    # 只统计 GitHub 托管地址：第三方 CMS/自建域名本来就没有 CDN 镜像可配
+    gh_hints = ("raw.githubusercontent.com", "jsdelivr", "fastly", "gh-proxy",
+                "gitmirror", "jsdmirror", "github.com")
+    gh = [u for u in urls if any(k in u for k in gh_hints)]
+    if not gh:
+        return
+    cdn_hints = ("jsdelivr", "fastly", "gh-proxy", "gitmirror", "jsdmirror")
+    cdn = sum(1 for u in gh if any(k in u for k in cdn_hints))
+    ratio = cdn / len(gh)
+    bad = ratio < 0.5
+    _check(rules, "R15_MIRROR_COVERAGE", not bad,
+           "GitHub 上游 CDN 覆盖率 %.0f%% < 50%%（可能全部回退 raw）" % (ratio * 100)
+           if bad else "")
+
+
 def validate_other(multi, healthy, status, live, rules):
     """校验多仓、健康报告、状态报告与直播配置的兼容性。"""
     if isinstance(multi, dict):
@@ -183,6 +208,7 @@ def validate_all(tvbox, multi, healthy, status, live, sites=None,
     validate_other(multi, healthy, status, live, rules)
     validate_extras(tvbox, tvbox_fast, multi, multi_manual, rules)
     validate_live(tvbox, live, status, rules)
+    validate_mirrors(multi, status, rules)
     failures = [r for r in rules if not r["pass"]]
     return not failures, {"rules": rules, "failures": failures,
                           "passed": len(rules) - len(failures), "total": len(rules)}

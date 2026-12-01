@@ -163,6 +163,35 @@ def normalize_feed_url(raw):
     return raw
 
 
+def ensure_mirrors(src):
+    """为 GitHub raw 上游自动推导 jsdelivr 镜像，防止新增上游忘配造成单点失效。
+
+    返回补全后的镜像列表（不修改传入对象）；非 GitHub 托管地址原样返回。
+    """
+    mirrors = list(src.get("mirrors") or [])
+    raw = src.get("url", "")
+    u = urllib.parse.urlparse(raw)
+    if "raw.githubusercontent.com" not in u.netloc.lower():
+        return mirrors
+    segs = [s for s in u.path.strip("/").split("/") if s]
+    if len(segs) < 4:
+        return mirrors
+    owner, repo, branch = segs[0], segs[1], segs[2]
+    if branch in ("refs", "blob", "raw"):
+        return mirrors
+    cdn = "https://cdn.jsdelivr.net/gh/%s/%s@%s/%s" % (
+        owner, repo, branch, "/".join(segs[3:]))
+    if cdn not in mirrors:
+        mirrors.append(cdn)
+    return mirrors
+
+
+def is_cdn_url(url):
+    """判断是否 CDN/加速镜像地址（用于选路时优先）。"""
+    h = (urllib.parse.urlparse(url).hostname or "").lower()
+    return any(k in h for k in ("jsdelivr", "fastly", "gh-proxy", "gitmirror", "jsdmirror"))
+
+
 # --------------------------------------------------------------------------- #
 # 探活
 # --------------------------------------------------------------------------- #
@@ -565,25 +594,31 @@ def check_upstreams(cfg, workers=10, timeout=8, collect_apis=True):
 
     def check_one(src):
         raw = src["url"]
-        mirrors = list(src.get("mirrors") or [])
+        mirrors = ensure_mirrors(src)
         # 先用 raw 直连确认源站真实存在且内容有效（避免 CDN 缓存假象）
         st, b, ms, err = http_get(normalize_feed_url(raw), timeout=timeout)
         raw_ok = st == 200 and b.strip() and valid_config_body(b)
         candidates = []
         if raw_ok:
             candidates.append((ms, raw, b))
-        # 镜像全部测一遍，按延迟选最优（牛虎"优选最低延迟网盘镜像"思路）
+        # 镜像全部测一遍（含自动推导的 CDN），内容校验后才作为候选
         for m in mirrors:
             mst, mb, mms, _ = http_get(normalize_feed_url(m), timeout=timeout)
             if mst == 200 and mb.strip() and valid_config_body(mb):
                 candidates.append((mms, m, mb))
         if not candidates:
-            # 缓存回退：源站与镜像全失败时，沿用上次成功快照（高星仓库共性做法）
+            # 缓存回退：源站与镜像全失败时，沿用上次成功快照。
+            # 此时仍实测镜像——上游挂了但 CDN 可能还活着，避免把加速地址一起丢掉。
             cached = load_snapshot(src["name"])
             if cached:
+                for m in mirrors:
+                    mst, mb, mms, _ = http_get(normalize_feed_url(m), timeout=timeout)
+                    if mst == 200 and mb.strip() and valid_config_body(mb):
+                        return src, "cached", mms, raw, m, cached
                 return src, "cached", 0, raw, raw, cached
             return src, "dead", 0, raw, raw, ""
-        candidates.sort(key=lambda x: x[0])
+        # CDN 优先：国内盒子直连 raw.githubusercontent.com 常超时；同类按实测延迟排序
+        candidates.sort(key=lambda x: (0 if is_cdn_url(x[1]) else 1, x[0]))
         _, chosen, body_out = candidates[0]
         return src, "ok", candidates[0][0], raw, chosen, body_out
 
@@ -594,7 +629,8 @@ def check_upstreams(cfg, workers=10, timeout=8, collect_apis=True):
             status[src["name"]] = {"state": st, "ms": ms,
                                    "url": used if st in ("ok", "cached") else src["url"],
                                    "raw": raw, "upstream": src.get("upstream", ""),
-                                   "mirror_count": len(src.get("mirrors") or []),
+                                   "via": "cdn" if is_cdn_url(used) else "raw",
+                                   "mirror_count": len(ensure_mirrors(src)),
                                    "snapshot": "snapshots/%s.json" % re.sub(
                                        r"[^a-zA-Z0-9._-]", "_", src["name"])[:80]}
             if st in ("ok", "cached"):
@@ -637,7 +673,7 @@ def save_snapshots(upstream_cfg, upstream_status, timeout=8):
         if st.get("state") not in ("ok", "cached"):
             continue
         src = sources.get(name, {})
-        urls = [st.get("url", "")] + list(src.get("mirrors") or [])
+        urls = [st.get("url", "")] + ensure_mirrors(src)
         body = ""
         for u in urls:
             if not u:
@@ -726,7 +762,7 @@ def probe_live_sources(live_cfg, timeout=8, workers=8):
 
     def check(src):
         urls = [("raw", src["url"])]
-        urls += [("cdn%d" % i, m) for i, m in enumerate(src.get("mirrors") or [])]
+        urls += [("cdn%d" % i, m) for i, m in enumerate(ensure_mirrors(src))]
         candidates, tried = [], []
         for label, u in urls:
             st, body, ms, err = http_get(u, timeout=timeout, limit=6 * 1024 * 1024)
@@ -842,6 +878,12 @@ def build_outputs(sites, upstream_status, live_cfg, dry_run=False, upstream_cfg=
             r = probe["reason"]
             reasons[r] = reasons.get(r, 0) + 1
     suggestions = hist.failure_domain_suggestions(sites)
+    usable_up = [v for v in upstream_status.values() if v.get("state") in ("ok", "cached")]
+    via_cdn = sum(1 for v in usable_up if v.get("via") == "cdn")
+    mirror_stats = {"usable": len(usable_up),
+                    "with_mirrors": sum(1 for v in usable_up if v.get("mirror_count", 0) > 0),
+                    "chosen_cdn": via_cdn, "chosen_raw": len(usable_up) - via_cdn,
+                    "cdn_ratio": round(via_cdn / len(usable_up), 3) if usable_up else 0.0}
     report = {"updated": stamp,
               "summary": {"upstream_total": len(upstream_status),
                           "upstream_ok": sum(1 for v in upstream_status.values()
@@ -851,6 +893,7 @@ def build_outputs(sites, upstream_status, live_cfg, dry_run=False, upstream_cfg=
               "status_counts": counts, "status_reasons": reasons, "upstreams": upstream_status,
               "blacklist_suggestions": [{"domain": h, "fails": c} for h, c in suggestions],
               "live_status": live_status or {},
+              "mirror_stats": mirror_stats,
               "fail_streaks": [{"name": s["name"], "api": s["api"],
                                 "state": s.get("probe", {}).get("state", "unknown"),
                                 "streak": s.get("consecutive_failures", 0)}

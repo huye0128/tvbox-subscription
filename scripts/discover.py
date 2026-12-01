@@ -180,6 +180,15 @@ def repo_candidates(repo, token, max_files, timeout=10):
     return [(u, n) for _, u, n in cands[:max_files]]
 
 
+def cdn_mirror(raw_url, full_name, branch):
+    """把 GitHub raw 地址转成 jsdelivr 地址，用于 raw 不可达时回退发现。"""
+    m = re.search(r"raw\.githubusercontent\.com/[^/]+/[^/]+/[^/]+/(.+)", raw_url)
+    if not m:
+        return ""
+    return "https://cdn.jsdelivr.net/gh/%s@%s/%s" % (
+        full_name, branch or "main", m.group(1).split("?")[0])
+
+
 def fetch_text(url, timeout=10):
     try:
         req = urllib.request.Request(url, headers={"User-Agent": UA})
@@ -313,6 +322,11 @@ def _run(args):
             if url_host(raw) in blacklist:
                 continue
             text = fetch_text(raw)
+            if not (text and valid_body(text)):
+                # raw 在国内网络常超时，回退到同仓库的 CDN 镜像再试一次
+                alt = cdn_mirror(raw, repo["full_name"], repo["default_branch"])
+                if alt:
+                    text = fetch_text(alt)
             if text and valid_body(text):
                 hit = (raw, name)
                 break
