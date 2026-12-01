@@ -1,0 +1,5 @@
+output/
+.state/
+__pycache__/
+*.pyc
+*.tmp

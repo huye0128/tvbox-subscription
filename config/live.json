@@ -1,0 +1,41 @@
+{
+  "_comment": "直播源清单，来自 GitHub 高星 IPTV 项目，探活仅验证地址可达（不验证每条流）。",
+  "updated": "2026-12-01",
+  "sources": [
+    {
+      "name": "iptv-api 聚合(m3u)",
+      "url": "https://raw.githubusercontent.com/Guovin/iptv-api/gd/output/result.m3u",
+      "mirrors": ["https://cdn.jsdelivr.net/gh/Guovin/iptv-api@gd/output/result.m3u"],
+      "format": "m3u",
+      "upstream": "https://github.com/Guovin/iptv-api",
+      "enabled": true,
+      "note": "约 230 分组 / 1600+ 频道，第一个分组为时间戳伪频道，切换到央视频道分组即可"
+    },
+    {
+      "name": "iptv-api 聚合(txt)",
+      "url": "https://raw.githubusercontent.com/Guovin/iptv-api/gd/output/result.txt",
+      "mirrors": ["https://cdn.jsdelivr.net/gh/Guovin/iptv-api@gd/output/result.txt"],
+      "format": "txt",
+      "upstream": "https://github.com/Guovin/iptv-api",
+      "enabled": true
+    },
+    {
+      "name": "YueChan GNTV",
+      "url": "https://raw.githubusercontent.com/YueChan/Live/refs/heads/main/GNTV.m3u",
+      "mirrors": ["https://cdn.jsdelivr.net/gh/YueChan/Live@main/GNTV.m3u"],
+      "format": "m3u",
+      "upstream": "https://github.com/YueChan/Live",
+      "enabled": true,
+      "note": "台湾频道，CloudFront 对大陆 IP 返回 403，仅台湾网络/海外可用"
+    },
+    {
+      "name": "ngo5 IPTV(IPv4)",
+      "url": "https://raw.githubusercontent.com/ngo5/IPTV/main/m3u/ipv4.m3u",
+      "mirrors": ["https://cdn.jsdelivr.net/gh/ngo5/IPTV@main/m3u/ipv4.m3u"],
+      "format": "m3u",
+      "upstream": "https://github.com/ngo5/IPTV",
+      "enabled": true,
+      "note": "中国移动 PLTV 内网流，仅移动宽带可用"
+    }
+  ]
+}
