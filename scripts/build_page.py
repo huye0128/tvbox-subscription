@@ -138,10 +138,11 @@ a{color:var(--accent)}
         "site_rows": "".join(site_rows) or "<tr><td colspan=6>暂无数据</td></tr>",
     }
 
-    path = os.path.join(OUT, "index.html")
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(page)
-    print("written:", os.path.relpath(path, ROOT))
+    # 同时写两份：output/ 内供仓库内查看，根目录供 GitHub Pages 发布
+    for path in (os.path.join(OUT, "index.html"), os.path.join(ROOT, "index.html")):
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(page)
+        print("written:", os.path.relpath(path, ROOT))
 
 
 if __name__ == "__main__":
