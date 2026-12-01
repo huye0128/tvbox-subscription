@@ -30,17 +30,20 @@ jobs:
           python-version: '3.11'
 
       - name: Aggregate & probe
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python scripts/aggregator.py \
             --workers 24 \
             --fetch-workers 12 \
-            --timeout 8
+            --timeout 8 \
+            --discover --min-stars 500 --max-added 3
 
       - name: Commit and push
         run: |
           git config --local user.name "github-actions[bot]"
           git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A output
+          git add -A output config
           if git diff --staged --quiet; then
             echo "no changes, nothing to commit"
             exit 0

@@ -555,12 +555,24 @@ def main():
     ap.add_argument("--timeout", type=int, default=6, help="单次请求超时秒数")
     ap.add_argument("--skip-probe", action="store_true", help="跳过探活")
     ap.add_argument("--dry-run", action="store_true", help="只统计不写文件")
+    ap.add_argument("--discover", action="store_true", help="先按 star 排名自动发现新上游")
+    ap.add_argument("--min-stars", type=int, default=500, help="自动发现最低 star 阈值")
+    ap.add_argument("--max-added", type=int, default=3, help="每次最多新增上游数")
     args = ap.parse_args()
 
     os.makedirs(OUTPUT_DIR, exist_ok=True)
     print("=" * 60)
     print("TVBox 订阅聚合器  %s" % dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S"))
     print("=" * 60)
+
+    # 可选：按 star 排名自动发现并写入新上游（失败不影响主流程）
+    if args.discover and not args.dry_run:
+        try:
+            import discover
+            added = discover.run(min_stars=args.min_stars, max_added=args.max_added)
+            print("  自动发现新增 %d 个上游" % added)
+        except Exception as e:
+            print("  [warn] 自动发现失败: %s" % e)
 
     upstream_cfg = load_json(os.path.join(CONFIG_DIR, "upstreams.json"))
     seeds_cfg = load_json(os.path.join(CONFIG_DIR, "api_seeds.json"))
