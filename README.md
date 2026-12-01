@@ -4,6 +4,19 @@
 
 > 本项目只是配置文本生成与管理工具，只输出供客户端读取的 JSON / TXT，不存储、不缓存、不代理、不分发任何音视频内容。请遵守所在地法律法规，仅用于个人学习与技术交流。
 
+## 工程解法（借鉴牛虎 TVBox）
+
+参考 [`niubihu1/tvbox`](https://github.com/niubihu1/tvbox) 的工程思路，落地了四条核心机制：
+
+| 痛点 | 本项目的工程解法 |
+| --- | --- |
+| 前排全是需扫码网盘源，老人小孩开箱看不了 | **免登秒播前置**：按 `online > cms > netdisk > other` 分级排序，前 5 席必须免登在线，否则 Gatekeeper 拒绝发布 |
+| 发布前无校验，坏配置直接推给客户端 | **Gatekeeper 15 项硬门禁**：JSON 合法 / 唯一 Key / 零相对路径 / 全 ASCII URL / 无冲突标记 / 根字段完整 / 站点数下限 / 聚搜率下限 / 成人零残留 / 首屏排位等，任一失败即中止 |
+| 上游删文件或外链脚本跑路，全站瘫痪 | **双轨自托管**：20 份有效上游配置快照归档到 `output/snapshots/`，附索引；镜像全部测速后选最低延迟写入多仓 |
+| 接口几天就失效无人维护 | **每日两次巡检**（北京时间 04:25 / 16:25）+ 解析修正 + 成人内容名称/域名/路径三重过滤 |
+
+门禁结果写入 `output/status.json` 的 `gatekeeper` 字段，看板实时展示。手动校验：`python scripts/gatekeeper.py`。
+
 ## 订阅地址（把下面任意一个填进 TVBox「设置 → 配置地址」）
 
 部署到你自己的 GitHub 仓库后，把 `huye0128/tvbox-subscription` 替换即可，地址固定不变：
@@ -31,7 +44,7 @@
 
 ## 如何查看每日自动结果
 
-每天北京时间 08:00 自动跑完后，用下面任一方式查看结果：
+每天北京时间 04:25 / 16:25 自动跑完后，用下面任一方式查看结果：
 
 | 方式 | 地址 | 说明 |
 | --- | --- | --- |
@@ -55,10 +68,10 @@
 
 ## 工作原理
 
-1. **自动发现**：每日按 star 排名搜索 GitHub 上的 TVBox 高星仓库（`scripts/discover.py`，多关键词 + star≥500 阈值），读取仓库根目录配置文件，内容校验通过后作为新上游写入 `config/upstreams.json`（标记 `origin=auto`、记录 stars 与发现日期），默认每次最多新增 3 个，自动去重不覆盖手录项。发现依赖 `GITHUB_TOKEN`（Actions 自动注入）。
+1. **自动发现**：每日按 star 排名搜索 GitHub 上的 TVBox 高星仓库（`scripts/discover.py`，多关键词 + star≥500 阈值），读取仓库根目录配置文件，内容校验通过后作为新上游写入 `config/upstreams.json`（标记 `origin=auto`、记录 stars 与发现日期），默认每次最多新增 3 个，自动去重不覆盖手录项。发现依赖 `GITHUB_TOKEN`（Actions 自动注入）。自动上游连续 3 天探活失效会被移除（手录项和手动禁用的条目不受影响），避免清单只增不减；失败次数记在条目的 `misses` 字段，可用 `--max-misses N` 调整阈值。
 2. **采集**：`config/upstreams.json` 收录高星项目的配置地址（含自动发现的）。先用 raw 直连确认源站真实存在，再校验内容是否为有效配置体（JSON 配置键 / 接口行），CDN 缓存残留的 HTML、重定向页、图片一律判失效并剔除；确认有效后才挑选可用的 jsDelivr 加速镜像写入多仓。**因此失效上游不会进入 `multi.json`**。
 3. **提取**：`config/api_seeds.json` 是真实 CMS API 种子清单；同时从各上游配置里递归解析出 `api.php/provide/vod` 类接口，自动跳过需要 jar 的 Spider（type 3/4）站点。
-4. **探活**：对每个接口按真实 CMS 请求形态（`wd=关键词&ac=detail`、`ac=detail&pg=1` 等）逐条验证，只有返回「含名称且带可播放链接的 VOD 列表」才算可用。网络层失败（DNS/TLS/超时）只判「未验证」不判死，避免误杀。**成人内容默认过滤**。
+4. **探活**：对每个接口按真实 CMS 请求形态（`wd=关键词&ac=detail`、`ac=detail&pg=1` 等）逐条验证。判定已收紧：同一条目必须同时有名称与合法 `http(s)://域名/...` 播放地址、返回码须为成功、且至少半数条目有效才算可用；单纯出现 `http` 字样、空列表、HTML 错误页一律不算。网络层失败（DNS/TLS/超时）只判「未验证」不判死。**成人内容默认过滤**（名称与域名/路径双重检查，种子清单也统一过滤，漏网的「黄色仓库 / 湿乐园 / 91-精品」等已拦截）。
 5. **去重**：以规范化地址（scheme + host + path，忽略探测参数）为键去重，按延迟排序。
 6. **生成**：一次产出六种订阅格式，原子写入避免半成品。
 
@@ -73,13 +86,31 @@ python scripts/aggregator.py --workers 24 --timeout 8
 
 仅依赖 Python 3 标准库，无需 `pip install`。
 
+### 测试
+
+```bash
+python -m unittest discover -s tests -v    # 27 项，覆盖过滤/探活判定/去重/清理/看板地址
+```
+
+Daily Update 工作流在生成订阅前会自动跑测试，测试不过不会发布产物。
+
+### HTTPS 证书校验
+
+默认开启证书与主机名校验。若个别源站使用自签名/过期证书导致探活失败，可**显式列出域名**才跳过校验（不推荐）：
+
+```bash
+TVBOX_INSECURE_HOSTS=old.example.com,legacy.example.org python scripts/aggregator.py
+```
+
+看板会根据 `GITHUB_REPOSITORY`（Actions 自动注入）或本地 `git remote origin` 自动生成订阅地址，fork 后无需改代码。
+
 ## 部署到 GitHub（一次性）
 
 1. 新建一个 **Public** 仓库，把本项目文件全部推上去。
 2. 进入 **Actions** 启用工作流（`.github/workflows/update.yml`）。
 3. 首次可在 Actions 页面点 **Run workflow** 手动生成一次。
 4. Settings → Pages：`Deploy from a branch`，选 `main` / `/root`（可选，用于网页版状态页）。
-5. 之后每天北京时间 08:00 自动探活并提交更新，订阅地址始终不变。
+5. 之后每天北京时间 04:25 / 16:25 自动探活并提交更新，订阅地址始终不变。
 
 ## 自定义
 

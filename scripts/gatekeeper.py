@@ -1,0 +1,153 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Gatekeeper：订阅产物发布前的自动化硬门禁。
+
+借鉴牛虎 TVBox 的 10 项 Gatekeeper 思路，结合本仓库"配置文本生成器"的定位，
+选取可在本项目落地的 10 条规则。任一硬规则失败 -> 产物不发布（阻止写入）。
+
+规则：
+  R1 JSON 合法且可解析
+  R2 站点 Key 唯一（零重复 Key）
+  R3 零相对路径（所有 api 必须是绝对 http(s) URL）
+  R4 全 ASCII URL（非 ASCII 必须 Punycode 转义）
+  R5 无 Git 冲突标记残留（<<<<<<< / ======= / >>>>>>>）
+  R6 根字段完整（spider/sites/lives/parses/flags/version）
+  R7 站点数下限（防止探活收紧后产物被清空）
+  R8 聚搜率下限（searchable 站点占比）
+  R9 成人内容零残留（复用 content_filter）
+  R10 首屏排位：前 N 席必须为免登在线源（quality=online）
+
+用法：
+    from gatekeeper import validate_all
+    passed, report = validate_all(tvbox, multi, healthy, status, live, sites)
+    if not passed:
+        raise SystemExit("gatekeeper failed: " + str(report["failures"]))
+"""
+
+import json
+import re
+import sys
+import urllib.parse
+
+sys.path.insert(0, __file__.rsplit("/", 1)[0])
+from content_filter import is_adult  # noqa: E402
+
+MIN_SITES = 10
+MIN_SEARCH_RATIO = 0.3
+TOP_ONLINE_SLOTS = 5
+ROOT_FIELDS = {"spider", "sites", "lives", "parses", "flags", "version"}
+# Git 冲突标记不要求行首（JSON 字符串里可能嵌在值中间）
+CONFLICT_RE = re.compile(r"<<<<<<<|>>>>>>>")
+NON_ASCII_RE = re.compile(r"[^\x00-\x7f]")
+
+
+def _check(rules, name, ok, detail=""):
+    rules.append({"rule": name, "pass": bool(ok), "detail": detail})
+    return bool(ok)
+
+
+def validate_tvbox(tvbox, rules, sites=None):
+    """校验单仓配置（R1/R2/R3/R4/R5/R6/R7/R8/R9/R10 中适用于 tvbox 的部分）。"""
+    if not isinstance(tvbox, dict):
+        _check(rules, "R1_JSON_VALID", False, "tvbox 不是 JSON 对象")
+        return
+    _check(rules, "R1_JSON_VALID", True)
+
+    site_list = tvbox.get("sites", [])
+    keys = [s.get("key") for s in site_list if isinstance(s, dict)]
+    dup = sorted({k for k in keys if keys.count(k) > 1})
+    _check(rules, "R2_UNIQUE_KEY", not dup, "重复 Key: %s" % dup if dup else "")
+
+    apis = [s.get("api", "") for s in site_list if isinstance(s, dict)]
+    rel = [a for a in apis if not str(a).startswith(("http://", "https://"))]
+    _check(rules, "R3_NO_RELATIVE_PATH", not rel, "相对路径: %s" % rel[:3] if rel else "")
+
+    nonasc = [a for a in apis if NON_ASCII_RE.search(str(a))]
+    _check(rules, "R4_ASCII_URL", not nonasc,
+           "非 ASCII URL: %s" % nonasc[:3] if nonasc else "")
+
+    raw = json.dumps(tvbox, ensure_ascii=False)
+    conflict = bool(CONFLICT_RE.search(raw))
+    _check(rules, "R5_NO_CONFLICT_MARKER", not conflict)
+
+    missing = ROOT_FIELDS - set(tvbox.keys())
+    _check(rules, "R6_ROOT_FIELDS", not missing, "缺失字段: %s" % sorted(missing) if missing else "")
+
+    _check(rules, "R7_MIN_SITES", len(site_list) >= MIN_SITES,
+           "站点数 %d < %d" % (len(site_list), MIN_SITES))
+
+    searchable = sum(1 for s in site_list if s.get("searchable"))
+    ratio = searchable / len(site_list) if site_list else 0
+    _check(rules, "R8_SEARCH_RATIO", ratio >= MIN_SEARCH_RATIO,
+           "聚搜率 %.1f%% < %.0f%%" % (ratio * 100, MIN_SEARCH_RATIO * 100))
+
+    adult = [s.get("name") for s in site_list if is_adult(s.get("name", ""), s.get("api", ""))]
+    _check(rules, "R9_NO_ADULT", not adult, "成人源残留: %s" % adult[:3] if adult else "")
+
+    # 优先用内存中的 sites，其次从 tvbox 产物自身读取（独立运行时用）
+    top_sites = sites if sites is not None else site_list
+    top = top_sites[:TOP_ONLINE_SLOTS]
+    unlabeled = [s.get("name") for s in top if not s.get("quality")]
+    if unlabeled:
+        _check(rules, "R10_TOP_ONLINE", False,
+               "前 %d 席缺少 quality 标记（需由新版 aggregator 生成）" % TOP_ONLINE_SLOTS)
+    else:
+        not_online = [s.get("name") for s in top if s.get("quality") != "online"]
+        _check(rules, "R10_TOP_ONLINE", not not_online,
+               "前 %d 席非免登源: %s" % (TOP_ONLINE_SLOTS, not_online[:3]) if not_online else "")
+
+
+def validate_other(multi, healthy, status, live, rules):
+    """校验多仓、健康报告、状态报告与直播配置的兼容性。"""
+    if isinstance(multi, dict):
+        urls = [u.get("url", "") for u in multi.get("urls", [])]
+        bad = [u for u in urls if not str(u).startswith(("http://", "https://"))]
+        _check(rules, "R3b_MULTI_URLS", not bad, "多仓相对路径: %s" % bad[:3] if bad else "")
+        dup = sorted({u for u in urls if urls.count(u) > 1})
+        _check(rules, "R2b_MULTI_NO_DUP", not dup, "多仓重复地址: %s" % dup[:3] if dup else "")
+    if isinstance(live, dict):
+        urls = [l.get("url", "") for l in live.get("lives", [])]
+        bad = [u for u in urls if not str(u).startswith(("http://", "https://"))]
+        _check(rules, "R3c_LIVE_URLS", not bad, "直播相对路径: %s" % bad[:3] if bad else "")
+    if isinstance(healthy, dict):
+        adult = [s.get("name") for s in healthy.get("sites", [])
+                 if is_adult(s.get("name", ""), s.get("api", ""))]
+        _check(rules, "R9b_HEALTHY_NO_ADULT", not adult,
+               "健康报告成人源: %s" % adult[:3] if adult else "")
+    if not isinstance(status, dict) or "summary" not in status:
+        _check(rules, "R6b_STATUS_STRUCTURE", False, "status.json 缺少 summary")
+    else:
+        _check(rules, "R6b_STATUS_STRUCTURE", True)
+
+
+def validate_all(tvbox, multi, healthy, status, live, sites=None):
+    """返回 (passed, report)。report 包含逐条规则与失败列表。"""
+    rules = []
+    validate_tvbox(tvbox, rules, sites=sites)
+    validate_other(multi, healthy, status, live, rules)
+    failures = [r for r in rules if not r["pass"]]
+    return not failures, {"rules": rules, "failures": failures,
+                          "passed": len(rules) - len(failures), "total": len(rules)}
+
+
+def format_report(report):
+    lines = ["Gatekeeper %d/%d 通过" % (report["passed"], report["total"])]
+    for r in report["rules"]:
+        lines.append("  [%s] %s %s" % ("PASS" if r["pass"] else "FAIL",
+                                       r["rule"], r.get("detail", "")))
+    return "\n".join(lines)
+
+
+if __name__ == "__main__":
+    p = sys.argv[1] if len(sys.argv) > 1 else "."
+    import os
+
+    def _load(name, default):
+        f = os.path.join(p, "output", name)
+        return json.load(open(f, encoding="utf-8")) if os.path.exists(f) else default
+
+    passed, rep = validate_all(
+        _load("tvbox.json", {}), _load("multi.json", {}),
+        _load("healthy.json", {}), _load("status.json", {}), _load("live.json", {}))
+    print(format_report(rep))
+    sys.exit(0 if passed else 1)

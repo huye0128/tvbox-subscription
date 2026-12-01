@@ -46,14 +46,34 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONFIG_DIR = os.path.join(ROOT, "config")
 OUTPUT_DIR = os.path.join(ROOT, "output")
 
+from content_filter import is_adult  # noqa: E402  (同目录模块，脚本方式运行时可直接导入)
+
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/120.0 Safari/537.36")
 SEARCH_KEYWORDS = ["庆余年"]
-ADULT_PATTERNS = re.compile(r"成人|nsfw|番号|色情|\bav\b|porn|\.xxx|\bgav\b|麻豆|玉兔", re.I)
 
-_SSL_CTX = ssl.create_default_context()
-_SSL_CTX.check_hostname = False
-_SSL_CTX.verify_mode = ssl.CERT_NONE
+# 默认启用证书校验与主机名校验。仅当确实遇到自签名/过期证书的源站时，
+# 通过环境变量 TVBOX_INSECURE_HOSTS 显式列出域名才跳过校验（逗号分隔）。
+# 例：TVBOX_INSECURE_HOSTS=old.example.com,legacy.example.org python scripts/aggregator.py
+INSECURE_HOSTS = {
+    h.strip().lower() for h in os.environ.get("TVBOX_INSECURE_HOSTS", "").split(",") if h.strip()
+}
+_SSL_CTX = ssl.create_default_context()  # 验证证书 + 验证主机名（安全默认值）
+_INSECURE_SSL_CTX = None
+if INSECURE_HOSTS:
+    _INSECURE_SSL_CTX = ssl._create_unverified_context()
+    _INSECURE_SSL_CTX.check_hostname = False
+
+
+def ssl_context_for(url):
+    """按域名选择 SSL 上下文：默认严格校验，仅白名单域名例外。"""
+    if not INSECURE_HOSTS:
+        return _SSL_CTX
+    try:
+        host = (urllib.parse.urlparse(url).hostname or "").lower()
+    except Exception:
+        host = ""
+    return _INSECURE_SSL_CTX if host in INSECURE_HOSTS else _SSL_CTX
 
 
 # --------------------------------------------------------------------------- #
@@ -68,7 +88,7 @@ def http_get(url, timeout=8, limit=4 * 1024 * 1024):
             "Accept": "application/json, text/plain, application/xml, text/xml, */*",
             "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.5",
         })
-        with urllib.request.urlopen(req, timeout=timeout, context=_SSL_CTX) as resp:
+        with urllib.request.urlopen(req, timeout=timeout, context=ssl_context_for(url)) as resp:
             raw = resp.read(limit)
             status = resp.status
         ms = int((time.time() - start) * 1000)
@@ -154,7 +174,23 @@ def is_keyword_url(target):
         return False
 
 
+# 播放地址必须形如 http(s)://域名/...，单独出现 "http" 字样不算可播放
+_URL_RE = re.compile(r"https?://[^\s\"'<>#]+", re.I)
+
+
+def _has_playable_url(blob):
+    for m in _URL_RE.findall(str(blob or "")):
+        try:
+            host = urllib.parse.urlparse(m).hostname or ""
+        except Exception:
+            continue
+        if "." in host and not host.startswith("."):
+            return True
+    return False
+
+
 def judge_body(text):
+    """严格判定 CMS 响应：同一条目必须同时有名称与合法播放地址，且多数条目有效。"""
     text = text.lstrip("\ufeff").strip()
     if not text:
         return "limited", 0, "empty"
@@ -162,35 +198,58 @@ def judge_body(text):
     if text[0] in "{[":
         try:
             data = json.loads(text)
-            if isinstance(data, dict):
-                lst = data.get("list") or (data.get("data") or {}).get("list") or []
-                items = lst if isinstance(lst, list) else []
-            elif isinstance(data, list):
-                items = data
         except Exception:
             return "limited", 0, "not_api"
-    elif text[0] == "<":
-        names = re.findall(r"<name>(.*?)</name>", text, re.S | re.I)
-        plays = re.findall(r"<(?:play_url|dd)>(.*?)</(?:play_url|dd)>", text, re.S | re.I)
-        if not names:
+        if isinstance(data, dict):
+            # CMS 标准返回 code=1 表示成功；明确失败码直接判无效
+            code = data.get("code")
+            if code is not None and str(code) not in ("1", "200"):
+                return "limited", 0, "api_error"
+            inner = data.get("data")
+            lst = data.get("list") or (inner.get("list") if isinstance(inner, dict) else None)
+            items = lst if isinstance(lst, list) else []
+        elif isinstance(data, list):
+            items = data
+        else:
             return "limited", 0, "not_api"
-        items = [{"vod_name": n, "vod_play_url": "http" if plays else ""} for n in names]
+    elif text[0] == "<":
+        # XML 用解析器逐条对应 name 与 play_url，不再用全局正则拼凑
+        try:
+            import xml.etree.ElementTree as ET
+            root = ET.fromstring(text)
+        except Exception:
+            return "limited", 0, "not_api"
+        for row in root.iter():
+            if row.tag.lower() not in ("row", "item", "vod"):
+                continue
+            d = {}
+            for child in row:
+                d[child.tag.lower()] = (child.text or "").strip()
+            if d:
+                items.append(d)
+        if not items:
+            return "limited", 0, "not_api"
     else:
         return "limited", 0, "not_api"
-    named = playable = 0
+
+    if not items:
+        return "limited", 0, "empty"
+    valid = 0
     for it in items:
         if not isinstance(it, dict):
             continue
-        if str(it.get("vod_name", "")).strip():
-            named += 1
-        blob = (str(it.get("vod_play_url", "")) + str(it.get("vod_down_url", "")) +
-                str(it.get("vod_url", ""))).lower()
-        if "http" in blob:
-            playable += 1
-    if not items or not named:
-        return "limited", len(items), "empty"
-    if not playable:
+        name = str(it.get("vod_name") or it.get("name") or "").strip()
+        if not name:
+            continue
+        blob = (it.get("vod_play_url") or it.get("vod_down_url") or it.get("vod_url")
+                or it.get("play_url") or it.get("down_url") or "")
+        if _has_playable_url(blob):
+            valid += 1
+    if valid == 0:
         return "limited", len(items), "no_playable"
+    # 至少半数条目同时具备名称与合法播放地址，避免用单条脏数据误判整个接口可用
+    if valid * 2 < len(items):
+        return "limited", len(items), "low_quality"
     return "ok", len(items), ""
 
 
@@ -232,6 +291,33 @@ def probe_api(api, timeout=8):
 # --------------------------------------------------------------------------- #
 # 接口提取 / 去重
 # --------------------------------------------------------------------------- #
+# 质量分级：免登在线 > CMS 采集 > 网盘/需授权 > 其他。
+# 借鉴牛虎"前 20 席锁定免扫码即开即播"的思路，让前排优先命中即点即播源。
+_NEED_LOGIN_RE = re.compile(
+    r"阿里|夸克|UC|百度网盘|网盘|配置中心|扫码|登录|授权|VIP|会员", re.I)
+_CMS_RE = re.compile(r"cms|采集|api\.php/provide|vod/json\.html|/api/json\.php", re.I)
+_ONLINE_RE = re.compile(
+    r"在线|免登|秒播|极速|光速|高速|旗舰|直连|无忧|清水|猫眼|360|百花|非凡|最大|天涯", re.I)
+
+
+def site_quality(name, api, group=""):
+    """返回 quality 标签：online / cms / netdisk / other。"""
+    text = "%s %s %s" % (name or "", api or "", group or "")
+    if _NEED_LOGIN_RE.search(text):
+        return "netdisk"
+    if _ONLINE_RE.search(name or ""):
+        return "online"
+    if _CMS_RE.search(api or ""):
+        # 纯 CMS 采集接口默认按在线可用处理（绝大多数无需登录）
+        return "online"
+    if _CMS_RE.search(text):
+        return "cms"
+    return "other"
+
+
+QUALITY_ORDER = {"online": 0, "cms": 1, "netdisk": 2, "other": 3}
+
+
 def guess_group(name):
     n = name or ""
     for pat, g in [(r"动漫|动画|番", "动漫"), (r"综艺", "综艺"), (r"短剧", "短剧"),
@@ -272,7 +358,7 @@ def site_from_item(it, origin):
     if not api.startswith("http") or "/api" not in api and "provide" not in api and "vod" not in api:
         return []
     name = (it.get("name") or it.get("title") or urllib.parse.urlparse(api).netloc).strip()
-    if ADULT_PATTERNS.search(name):
+    if is_adult(name, api):
         return []
     return [{"name": name, "api": api, "origin": origin}]
 
@@ -334,8 +420,11 @@ def extract_cms_apis(text, origin, depth=0, visited=None, max_depth=2):
 
 
 def dedupe_sites(sites):
+    """去重 + 成人内容兜底过滤（种子清单未经 site_from_item，需在此统一拦截）。"""
     seen, out = set(), []
     for s in sites:
+        if is_adult(s.get("name", ""), s.get("api", "")):
+            continue
         key = norm_api_key(s["api"])
         if not key or key in seen:
             continue
@@ -428,30 +517,32 @@ def check_upstreams(cfg, workers=10, timeout=8, collect_apis=True):
     def check_one(src):
         raw = src["url"]
         mirrors = list(src.get("mirrors") or [])
-        # 先用 raw 直连确认源站真实存在且内容有效
+        # 先用 raw 直连确认源站真实存在且内容有效（避免 CDN 缓存假象）
         st, b, ms, err = http_get(normalize_feed_url(raw), timeout=timeout)
-        if st == 200 and b.strip() and valid_config_body(b):
-            # 源站有效：优先选一个可用的 CDN 镜像写入多仓
-            chosen, body_out = raw, b
-            for m in mirrors:
-                mst, mb, _, _ = http_get(normalize_feed_url(m), timeout=timeout)
-                if mst == 200 and mb.strip() and valid_config_body(mb):
-                    chosen, body_out = m, mb
-                    break
-            return src, "ok", ms, raw, chosen, body_out
-        # raw 不可达/无效时，再尝试镜像（防止个别源只有 CDN 可用）
+        raw_ok = st == 200 and b.strip() and valid_config_body(b)
+        candidates = []
+        if raw_ok:
+            candidates.append((ms, raw, b))
+        # 镜像全部测一遍，按延迟选最优（牛虎"优选最低延迟网盘镜像"思路）
         for m in mirrors:
             mst, mb, mms, _ = http_get(normalize_feed_url(m), timeout=timeout)
             if mst == 200 and mb.strip() and valid_config_body(mb):
-                return src, "ok", mms, m, m, mb
-        return src, "dead", 0, raw, raw, ""
+                candidates.append((mms, m, mb))
+        if not candidates:
+            return src, "dead", 0, raw, raw, ""
+        candidates.sort(key=lambda x: x[0])
+        _, chosen, body_out = candidates[0]
+        return src, "ok", candidates[0][0], raw, chosen, body_out
 
     with concurrent.futures.ThreadPoolExecutor(workers) as ex:
         futs = [ex.submit(check_one, s) for s in sources]
         for fut in concurrent.futures.as_completed(futs):
             src, st, ms, raw, used, body = fut.result()
             status[src["name"]] = {"state": st, "ms": ms, "url": used if st == "ok" else src["url"],
-                                   "raw": raw, "upstream": src.get("upstream", "")}
+                                   "raw": raw, "upstream": src.get("upstream", ""),
+                                   "mirror_count": len(src.get("mirrors") or []),
+                                   "snapshot": "snapshots/%s.json" % re.sub(
+                                       r"[^a-zA-Z0-9._-]", "_", src["name"])[:80]}
             if st == "ok":
                 extra = extract_cms_apis(body, src["name"]) if collect_apis else []
                 api_pool.extend(extra)
@@ -459,6 +550,46 @@ def check_upstreams(cfg, workers=10, timeout=8, collect_apis=True):
             else:
                 print("  %-20s DEAD (源站失效或内容无效)" % src["name"])
     return status, api_pool
+
+
+SNAPSHOT_DIR = os.path.join(OUTPUT_DIR, "snapshots")
+
+
+def save_snapshots(upstream_cfg, upstream_status, timeout=8):
+    """把探活通过的上游配置快照归档到本地，消除外部域名单点失效（双轨自托管）。
+
+    快照存到 output/snapshots/<安全文件名>.json，同时记录索引 output/snapshots/index.json。
+    上游删文件时，快照仍可供人工恢复或后续切换基线使用。
+    """
+    os.makedirs(SNAPSHOT_DIR, exist_ok=True)
+    sources = {s["name"]: s for s in upstream_cfg.get("sources", [])}
+    index, saved = [], 0
+    for name, st in upstream_status.items():
+        if st.get("state") != "ok":
+            continue
+        src = sources.get(name, {})
+        urls = [st.get("url", "")] + list(src.get("mirrors") or [])
+        body = ""
+        for u in urls:
+            if not u:
+                continue
+            status, text, _, _ = http_get(normalize_feed_url(u), timeout=timeout)
+            if status == 200 and text.strip() and valid_config_body(text):
+                body = text
+                break
+        if not body:
+            continue
+        safe = re.sub(r"[^a-zA-Z0-9._-]", "_", name)[:80] or "source"
+        path = os.path.join(SNAPSHOT_DIR, safe + ".json")
+        atomic_write_text(path, body)
+        index.append({"name": name, "file": safe + ".json", "source": st.get("url", ""),
+                      "bytes": len(body.encode("utf-8"))})
+        saved += 1
+    atomic_write_json(os.path.join(SNAPSHOT_DIR, "index.json"),
+                      {"updated": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
+                       "count": saved, "items": index})
+    print("  快照归档 %d 份配置到 output/snapshots/" % saved)
+    return saved
 
 
 def run_probe(sites, workers=16, timeout=6):
@@ -486,7 +617,11 @@ def build_outputs(sites, upstream_status, live_cfg, dry_run=False):
     print("[3/4] 生成订阅文件...")
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
     ok_sites = [s for s in sites if s.get("probe", {}).get("state") == "ok"]
-    ok_sites.sort(key=lambda s: (s["probe"].get("ms", 99999), s["name"]))
+    # 首屏排位：免登在线优先，其次 CMS 采集，网盘/需授权靠后；同级按延迟
+    for s in ok_sites:
+        s["quality"] = site_quality(s["name"], s["api"], s.get("group", ""))
+    ok_sites.sort(key=lambda s: (QUALITY_ORDER.get(s["quality"], 9),
+                                 s["probe"].get("ms", 99999), s["name"]))
 
     used, tvbox_sites = set(), []
     for s in ok_sites:
@@ -498,11 +633,19 @@ def build_outputs(sites, upstream_status, live_cfg, dry_run=False):
             key = "%s%d" % (key, i)
         used.add(key)
         sr = s["probe"]
+        # 聚搜放宽：标准 CMS 接口(api.php/provide/vod)默认支持 wd 搜索，
+        # 即使探测时未命中 wd 参数（探测词无结果）也应开启快搜/聚搜。
+        searchable = bool(sr.get("searchable")) or bool(_CMS_RE.search(s["api"]))
+        s["searchable"] = searchable
         tvbox_sites.append({
             "key": key, "name": s["name"], "type": 1, "api": s["api"],
-            "searchable": 1 if sr.get("searchable") else 0,
-            "quickSearch": 1 if sr.get("searchable") else 0,
+            "searchable": 1 if searchable else 0,
+            "quickSearch": 1 if searchable else 0,
+            "changeSource": 1 if searchable else 0,
             "filterable": 1, "ext": "", "group": s.get("group", "综合"),
+            # 质量标签写入产物，便于 gatekeeper 独立运行时校验首屏排位
+            # （TVBox 客户端会忽略未知字段）
+            "quality": s["quality"],
         })
     tvbox = {"spider": "", "sites": tvbox_sites, "lives": [], "parses": [],
              "flags": ["youku", "qq", "iqiyi", "qiyi", "letv", "sohu", "tudou",
@@ -518,15 +661,20 @@ def build_outputs(sites, upstream_status, live_cfg, dry_run=False):
                           "searchable": bool(s["probe"].get("searchable")), "origin": s["origin"]}
                          for s in ok_sites]}
 
-    counts = {}
+    counts, reasons = {}, {}
     for s in sites:
-        st = s.get("probe", {}).get("state", "unknown")
+        probe = s.get("probe", {})
+        st = probe.get("state", "unknown")
         counts[st] = counts.get(st, 0) + 1
+        # 保留失败原因分布，避免所有异常都折叠成 "limited" 无法排查
+        if st != "ok" and probe.get("reason"):
+            r = probe["reason"]
+            reasons[r] = reasons.get(r, 0) + 1
     report = {"updated": stamp,
               "summary": {"upstream_total": len(upstream_status),
                           "upstream_ok": sum(1 for v in upstream_status.values() if v["state"] == "ok"),
                           "interfaces_total": len(sites), "interfaces_ok": len(ok_sites)},
-              "status_counts": counts, "upstreams": upstream_status}
+              "status_counts": counts, "status_reasons": reasons, "upstreams": upstream_status}
 
     lives = [{"name": s["name"], "type": 0, "url": s["url"], "playerType": 1}
              for s in live_cfg.get("sources", []) if s.get("enabled", True)]
@@ -534,6 +682,16 @@ def build_outputs(sites, upstream_status, live_cfg, dry_run=False):
 
     txt = "# TVBox 接口清单 %s\n" % stamp + "".join(
         "%s|%s\n" % (s["name"], s["api"]) for s in ok_sites)
+
+    # Gatekeeper 硬门禁：任一规则失败即中止发布，避免坏配置推送给客户端
+    import gatekeeper
+    passed, gate_report = gatekeeper.validate_all(
+        tvbox, multi, healthy, report, live_out, sites=ok_sites)
+    print(gatekeeper.format_report(gate_report))
+    report["gatekeeper"] = gate_report
+    if not passed:
+        raise RuntimeError("Gatekeeper 门禁未通过，拒绝发布: %s" %
+                           [f["rule"] for f in gate_report["failures"]])
 
     if dry_run:
         print("  [dry-run] 跳过写文件")
@@ -588,6 +746,13 @@ def main():
 
     if not args.skip_probe:
         sites = run_probe(sites, args.workers, args.timeout)
+
+    # 双轨自托管：把有效上游配置快照归档，防止上游删文件导致全站瘫痪
+    if not args.dry_run:
+        try:
+            save_snapshots(upstream_cfg, upstream_status, args.timeout)
+        except Exception as e:
+            print("  [warn] 快照归档失败: %s" % e)
 
     print("[4/4] 写出产物")
     report = build_outputs(sites, upstream_status, live_cfg, args.dry_run)

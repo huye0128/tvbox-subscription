@@ -10,9 +10,53 @@ import datetime as dt
 import html
 import json
 import os
+import re
+import subprocess
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "output")
+
+
+def _git(*args):
+    """读取本地 git 信息，失败时返回空串（环境可能不是 git 仓库）。"""
+    try:
+        return subprocess.check_output(
+            ["git", *args], cwd=ROOT, stderr=subprocess.DEVNULL,
+            text=True, timeout=5).strip()
+    except Exception:
+        return ""
+
+
+def repo_slug():
+    """优先用 Actions 注入的 GITHUB_REPOSITORY，其次从 git remote 推断。"""
+    slug = os.environ.get("GITHUB_REPOSITORY", "").strip()
+    if "/" in slug:
+        return slug
+    remote = _git("remote", "get-url", "origin")
+    m = re.search(r"github\.com[:/]([^/]+/[^/]+?)(?:\.git)?/?$", remote)
+    return m.group(1) if m else ""
+
+
+def repo_branch():
+    branch = os.environ.get("GITHUB_REF_NAME", "").strip()
+    if branch:
+        return branch
+    branch = _git("rev-parse", "--abbrev-ref", "HEAD")
+    return branch if branch and branch != "HEAD" else "main"
+
+
+def repo_urls(slug, branch):
+    """生成当前仓库的订阅地址；无法推断仓库时返回 None 由页面显示占位提示。"""
+    if not slug or "/" not in slug:
+        return None
+    raw = "https://raw.githubusercontent.com/%s/%s/output/%%s" % (slug, branch)
+    cdn = "https://cdn.jsdelivr.net/gh/%s@%s/output/%%s" % (slug, branch)
+    return {
+        "multi": raw % "multi.json",
+        "tvbox": cdn % "tvbox.json",
+        "live": raw % "live.json",
+        "slug": slug,
+    }
 
 
 def load(name, default):
@@ -34,6 +78,14 @@ def main():
     upstreams = status.get("upstreams", {})
     sites = healthy.get("sites", [])
     updated = status.get("updated", dt.datetime.now().strftime("%Y-%m-%d %H:%M UTC"))
+
+    urls = repo_urls(repo_slug(), repo_branch())
+    if urls:
+        multi_url, tvbox_url, live_url = urls["multi"], urls["tvbox"], urls["live"]
+        repo_note = "地址固定不变，配一次即可（当前仓库：%s）" % esc(urls["slug"])
+    else:
+        multi_url = tvbox_url = live_url = "未检测到仓库地址"
+        repo_note = "未能识别仓库地址：请设置 GITHUB_REPOSITORY 环境变量或配置 git remote origin"
 
     up_rows = []
     for name, v in sorted(upstreams.items(), key=lambda kv: (kv[1].get("state") != "ok", kv[0])):
@@ -89,7 +141,7 @@ a{color:var(--accent)}
 <body>
 <div class="wrap">
   <h1>TVBox 订阅聚合器</h1>
-  <div class="sub">最近更新：%(updated)s · 每日北京时间 08:00 自动探活去重</div>
+  <div class="sub">最近更新：%(updated)s · 每日北京时间 04:25 / 16:25 自动探活去重 · Gatekeeper %(gate)s</div>
 
   <div class="cards">
     <div class="card"><div class="n">%(up_ok)d / %(up_total)d</div><div class="l">上游配置可用</div></div>
@@ -100,12 +152,12 @@ a{color:var(--accent)}
 
   <section>
     <h2>订阅地址</h2>
-    <p class="note">把下面地址填进 TVBox / 影视仓「设置 → 配置地址」，固定不变，配一次即可（替换用户名与仓库名）：</p>
+    <p class="note">把下面地址填进 TVBox / 影视仓「设置 → 配置地址」，%(repo_note)s。</p>
     <table>
       <tr><th>用途</th><th>地址</th></tr>
-      <tr><td>多仓聚合</td><td class="mono">https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/multi.json</td></tr>
-      <tr><td>单仓直连</td><td class="mono">https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox.json</td></tr>
-      <tr><td>直播源</td><td class="mono">https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live.json</td></tr>
+      <tr><td>多仓聚合</td><td class="mono">%(multi_url)s</td></tr>
+      <tr><td>单仓直连</td><td class="mono">%(tvbox_url)s</td></tr>
+      <tr><td>直播源</td><td class="mono">%(live_url)s</td></tr>
     </table>
   </section>
 
@@ -134,6 +186,10 @@ a{color:var(--accent)}
         "if_ok": s.get("interfaces_ok", 0), "if_total": s.get("interfaces_total", 0),
         "sites": healthy.get("total", len(sites)),
         "counts": ", ".join("%s:%d" % (k, v) for k, v in status.get("status_counts", {}).items()),
+        "gate": "%d/%d" % (status.get("gatekeeper", {}).get("passed", 0),
+                           status.get("gatekeeper", {}).get("total", 0)),
+        "repo_note": repo_note, "multi_url": esc(multi_url),
+        "tvbox_url": esc(tvbox_url), "live_url": esc(live_url),
         "up_rows": "".join(up_rows) or "<tr><td colspan=4>暂无数据</td></tr>",
         "site_rows": "".join(site_rows) or "<tr><td colspan=6>暂无数据</td></tr>",
     }

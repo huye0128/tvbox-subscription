@@ -36,6 +36,10 @@ import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONFIG_DIR = os.path.join(ROOT, "config")
+OUTPUT_DIR = os.path.join(ROOT, "output")
+
+from content_filter import is_adult  # noqa: E402  (同目录模块，脚本方式运行时可直接导入)
+
 UA = "tvbox-subscription-discover"
 
 QUERIES = [
@@ -43,7 +47,6 @@ QUERIES = [
     "tvbox配置 in:name,description,readme",
     "影视仓 配置 in:name,description,readme",
 ]
-ADULT_PATTERNS = re.compile(r"成人|nsfw|番号|色情|porn|\.xxx|gav|麻豆|玉兔|18\+", re.I)
 # 明显的客户端/工具仓库，通常不含可直接加载的 CMS 配置
 SKIP_REPO = re.compile(r"tvboxosc|freebox|tvapp|android|spider|plugin|launcher| IPTV$", re.I)
 
@@ -104,7 +107,7 @@ def search_repos(token, min_stars, per_query, seen):
             stars = it.get("stargazers_count", 0)
             if stars < min_stars or full in seen:
                 continue
-            if ADULT_PATTERNS.search(full) or SKIP_REPO.search(full):
+            if is_adult(full) or SKIP_REPO.search(full):
                 continue
             seen.add(full)
             found.append({
@@ -149,7 +152,49 @@ def fetch_text(url, timeout=10):
         return ""
 
 
-def run(min_stars=500, per_query=20, max_added=3, max_files=2, dry_run=False):
+def prune_stale(up_cfg, status_path=None, max_misses=3):
+    """清理连续探活失效的自动发现上游，避免清单只增不减。
+
+    规则：
+      - 只处理 origin=auto 且当前 enabled 的条目；手录/手动禁用项永不触碰。
+      - 依据上一次 output/status.json 的逐源状态累计 misses；state=ok 时清零。
+      - 连续 max_misses 次 dead 才移除；无状态记录时不计数（首次加入/文件缺失）。
+    返回被移除的名称列表。
+    """
+    status_path = status_path or os.path.join(OUTPUT_DIR, "status.json")
+    if not os.path.exists(status_path):
+        return []
+    try:
+        with open(status_path, "r", encoding="utf-8") as f:
+            status = json.load(f).get("upstreams", {})
+    except Exception:
+        return []
+    kept, removed = [], []
+    for s in up_cfg.get("sources", []):
+        if s.get("origin") != "auto" or s.get("enabled") is False:
+            kept.append(s)
+            continue
+        st = status.get(s.get("name", ""), {})
+        state = st.get("state")
+        if state == "ok":
+            s.pop("misses", None)
+            kept.append(s)
+        elif state == "dead":
+            misses = int(s.get("misses", 0)) + 1
+            if misses >= max_misses:
+                removed.append(s.get("name", ""))
+                continue
+            s["misses"] = misses
+            kept.append(s)
+        else:
+            kept.append(s)
+    up_cfg["sources"] = kept
+    for name in removed:
+        print("  - 移除失效自动上游: %s (连续 %d 次失效)" % (name, max_misses))
+    return removed
+
+
+def run(min_stars=500, per_query=20, max_added=3, max_files=2, dry_run=False, max_misses=3):
     """供 aggregator 直接调用的接口；返回新增候选数。"""
     class Args:
         pass
@@ -159,6 +204,7 @@ def run(min_stars=500, per_query=20, max_added=3, max_files=2, dry_run=False):
     args.max_added = max_added
     args.max_files = max_files
     args.dry_run = dry_run
+    args.max_misses = max_misses
     return _run(args)
 
 
@@ -168,6 +214,7 @@ def main():
     ap.add_argument("--per-query", type=int, default=20, help="每个关键词取前 N 个仓库")
     ap.add_argument("--max-added", type=int, default=3, help="每次最多新增上游数")
     ap.add_argument("--max-files", type=int, default=2, help="每个仓库最多检查几个 JSON")
+    ap.add_argument("--max-misses", type=int, default=3, help="自动上游连续失效几次后移除")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
     _run(args)
@@ -184,6 +231,10 @@ def _run(args):
 
     up_path = os.path.join(CONFIG_DIR, "upstreams.json")
     up_cfg = json.load(open(up_path, encoding="utf-8"))
+
+    # 先清理连续失效的自动上游，再基于清理后的清单去重
+    removed = prune_stale(up_cfg, max_misses=getattr(args, "max_misses", 3))
+
     def url_key(u):
         """归一化到 (owner/repo, 文件名)，兼容 raw / jsdelivr / blob 各种格式。"""
         m = re.search(r"raw\.githubusercontent\.com/([^/]+/[^/]+)/[^/]+/(.+)", u)
@@ -211,6 +262,8 @@ def _run(args):
         cands = repo_candidates(repo, token, args.max_files)
         hit = None
         for raw, name in cands:
+            if is_adult(name, raw):
+                continue
             text = fetch_text(raw)
             if text and valid_body(text):
                 hit = (raw, name)
@@ -235,9 +288,9 @@ def _run(args):
         if len(candidates) >= args.max_added:
             break
 
-    print("[3/3] 合并候选 (%d 个)..." % len(candidates))
-    if not candidates:
-        print("  本次无新增上游（清单已满或无新配置）")
+    print("[3/3] 合并候选 (%d 个), 清理失效 %d 个..." % (len(candidates), len(removed)))
+    if not candidates and not removed:
+        print("  本次无新增/清理（清单已满或无新配置）")
         return 0
 
     new_sources = up_cfg.get("sources", []) + candidates
