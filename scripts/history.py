@@ -129,7 +129,8 @@ def failure_domain_suggestions(sites):
         if (s.get("probe") or {}).get("state") == "ok":
             continue
         try:
-            host = urllib.parse.urlparse(s.get("api", "")).netloc.lower().lstrip("www.")
+            host = urllib.parse.urlparse(s.get("api", "")).netloc.lower()
+            host = host[4:] if host.startswith("www.") else host
         except Exception:
             continue
         if host:

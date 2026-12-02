@@ -39,24 +39,33 @@ CONFIG_DIR = os.path.join(ROOT, "config")
 OUTPUT_DIR = os.path.join(ROOT, "output")
 
 from content_filter import is_adult  # noqa: E402  (同目录模块，脚本方式运行时可直接导入)
+import repo_info  # noqa: E402  (仓库信息统一来源)
 
 UA = "tvbox-subscription-discover"
 BLACKLIST_PATH = os.path.join(CONFIG_DIR, "blacklist.json")
+
+
+def norm_host(host):
+    """归一化域名：小写、仅去掉开头的 'www.' 前缀。
+
+    不能用 lstrip("www.")——它按字符集剥离，会把 wwweb.com 误削成 eb.com。
+    """
+    h = (host or "").strip().lower()
+    return h[4:] if h.startswith("www.") else h
 
 
 def load_blacklist():
     """读取域名黑名单（连续失效被移除的自动上游 + 人工加入）。"""
     try:
         with open(BLACKLIST_PATH, "r", encoding="utf-8") as f:
-            return {d.strip().lower().lstrip("www.")
-                    for d in json.load(f).get("domains", []) if d.strip()}
+            return {norm_host(d) for d in json.load(f).get("domains", []) if d.strip()}
     except Exception:
         return set()
 
 
 def url_host(u):
     try:
-        return urllib.parse.urlparse(u).netloc.lower().lstrip("www.")
+        return norm_host(urllib.parse.urlparse(u).netloc)
     except Exception:
         return ""
 
@@ -64,27 +73,31 @@ def url_host(u):
 def self_repos(up_cfg):
     """推导「自己」的仓库 full_name，自动发现时跳过，避免把自己加成上游重复一遍。
 
-    来源：config/upstreams.json 里 origin=self 条目的 upstream 字段 +
-    Actions 注入的 GITHUB_REPOSITORY。
+    主要来源是 repo_info.slug()（Actions 环境变量或 git remote）；配置里
+    origin=self 条目的 upstream 作为补充。注意配置里可能仍是 {slug} 占位符
+    （由 aggregator 在运行时展开），这里跳过含占位符的值即可。
     """
     out = set()
+    own = repo_info.slug().strip().lower()
+    if own:
+        out.add(own)
     for s in up_cfg.get("sources", []):
         if s.get("origin") != "self":
             continue
-        m = re.search(r"github\.com/([^/]+/[^/]+)", s.get("upstream", ""))
+        upstream = s.get("upstream", "")
+        if "{" in upstream:  # 占位符未展开，忽略
+            continue
+        m = re.search(r"github\.com/([^/]+/[^/]+)", upstream)
         if m:
             out.add(m.group(1).lower().rstrip("/"))
-    slug = os.environ.get("GITHUB_REPOSITORY", "").strip().lower()
-    if "/" in slug:
-        out.add(slug)
     return out
 
 
 def add_to_blacklist(hosts):
     """把已失效上游的域名加入黑名单；hosts 为域名集合/列表。返回新增域名数。"""
     domains = load_blacklist()
-    added = {h.strip().lower().lstrip("www.") for h in hosts
-             if h and h.strip().lower().lstrip("www.") not in domains}
+    added = {norm_host(h) for h in hosts
+             if h and norm_host(h) and norm_host(h) not in domains}
     if not added:
         return 0
     domains |= added

@@ -28,12 +28,14 @@
         raise SystemExit("gatekeeper failed: " + str(report["failures"]))
 """
 
+from collections import Counter
 import json
+import os
 import re
 import sys
-import urllib.parse
 
-sys.path.insert(0, __file__.rsplit("/", 1)[0])
+# Windows 路径不含 "/"，用 os.path 才能正确定位同目录模块
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from content_filter import is_adult  # noqa: E402
 
 MIN_SITES = 10
@@ -59,7 +61,8 @@ def validate_tvbox(tvbox, rules, sites=None):
 
     site_list = tvbox.get("sites", [])
     keys = [s.get("key") for s in site_list if isinstance(s, dict)]
-    dup = sorted({k for k in keys if keys.count(k) > 1})
+    # 用 Counter 一次计数，避免 list.count 在循环里造成 O(n^2)
+    dup = sorted((k for k, c in Counter(keys).items() if c > 1), key=str)
     _check(rules, "R2_UNIQUE_KEY", not dup, "重复 Key: %s" % dup if dup else "")
 
     apis = [s.get("api", "") for s in site_list if isinstance(s, dict)]
@@ -183,7 +186,7 @@ def validate_other(multi, healthy, status, live, rules):
         urls = [u.get("url", "") for u in multi.get("urls", [])]
         bad = [u for u in urls if not str(u).startswith(("http://", "https://"))]
         _check(rules, "R3b_MULTI_URLS", not bad, "多仓相对路径: %s" % bad[:3] if bad else "")
-        dup = sorted({u for u in urls if urls.count(u) > 1})
+        dup = sorted(k for k, c in Counter(urls).items() if c > 1)
         _check(rules, "R2b_MULTI_NO_DUP", not dup, "多仓重复地址: %s" % dup[:3] if dup else "")
     if isinstance(live, dict):
         urls = [l.get("url", "") for l in live.get("lives", [])]

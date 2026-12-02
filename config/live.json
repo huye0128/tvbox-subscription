@@ -18,13 +18,13 @@
     "_comment": "上游 txt 第一个分组是「🕘️更新时间」时间戳伪分组，TVBox 打开直播默认选中它，看起来像频道为空。净化后第一个分组即为央视频道。频道数不足 min_channels 时跳过净化，回退上游直连。"
   },
   "self_url": {
-    "primary": "https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live.txt",
+    "primary": "https://cdn.jsdelivr.net/gh/{slug}@{branch}/output/live.txt",
     "mirrors": [
-      "https://fastly.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live.txt",
-      "https://cdn.jsdmirror.com/gh/huye0128/tvbox-subscription@main/output/live.txt",
-      "https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/live.txt"
+      "https://fastly.jsdelivr.net/gh/{slug}@{branch}/output/live.txt",
+      "https://cdn.jsdmirror.com/gh/{slug}@{branch}/output/live.txt",
+      "https://raw.githubusercontent.com/{slug}/{branch}/output/live.txt"
     ],
-    "_comment": "primary 用官方 jsDelivr（TVBox 生态事实标准，盒子端可达性最好）。mirrors 会作为独立直播源一并输出，某条线路在你的盒子上不通时，直接在 TVBox 直播源列表里切换下一条即可，不必改配置。"
+    "_comment": "{slug}/{branch} 由 scripts/repo_info.py 在运行时展开（GITHUB_REPOSITORY 或 git remote），fork 后无需改配置。primary 用官方 jsDelivr（TVBox 生态事实标准，盒子端可达性最好）。mirrors 会作为独立直播源一并输出，某条线路在你的盒子上不通时，直接在 TVBox 直播源列表里切换下一条即可，不必改配置。"
   },
   "sources": [
     {

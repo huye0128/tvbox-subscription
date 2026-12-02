@@ -168,9 +168,15 @@ class SelfRepoDiscoverTest(unittest.TestCase):
         with mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": "me/from-env"}):
             self.assertEqual(D.self_repos(cfg), {"me/tvbox", "me/from-env"})
 
-    def test_self_repos_empty_when_no_self_source(self):
-        with mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": ""}):
+    def test_self_repos_empty_when_repo_unknown(self):
+        with mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": ""}), \
+             mock.patch.object(D.repo_info, "slug", return_value=""):
             self.assertEqual(D.self_repos({"sources": []}), set())
+
+    def test_self_repos_ignores_unexpanded_placeholder(self):
+        cfg = {"sources": [{"origin": "self", "upstream": "https://github.com/{slug}"}]}
+        with mock.patch.object(D.repo_info, "slug", return_value="me/real-repo"):
+            self.assertEqual(D.self_repos(cfg), {"me/real-repo"})
 
 
 class ConfigSelfEntryTest(unittest.TestCase):
@@ -186,7 +192,8 @@ class ConfigSelfEntryTest(unittest.TestCase):
         self.assertFalse(e.get("include_in_multi"))
         self.assertFalse(e.get("collect_apis"))
         self.assertGreaterEqual(len(e.get("mirrors", [])), 2)
-        self.assertIn("tvbox-subscription", e.get("upstream", ""))
+        self.assertIn("{slug}", e.get("upstream", ""),
+                       "配置必须使用占位符，fork 后才会自动指向新仓库")
 
 
 if __name__ == "__main__":

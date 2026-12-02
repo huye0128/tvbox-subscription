@@ -36,7 +36,6 @@ import json
 import os
 import re
 import ssl
-import subprocess
 import sys
 import time
 import urllib.error
@@ -50,6 +49,7 @@ SNAPSHOT_DIR = os.path.join(OUTPUT_DIR, "snapshots")
 
 from content_filter import is_adult  # noqa: E402  (同目录模块，脚本方式运行时可直接导入)
 import history as hist  # noqa: E402  (连续失败/历史快照/广告降权/失败域名建议)
+import repo_info  # noqa: E402  (仓库信息推断 + 配置占位符展开，全项目共用)
 
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/120.0 Safari/537.36")
@@ -425,7 +425,8 @@ def guess_group(name):
 
 def stable_id(api):
     h = hashlib.md5(api.encode("utf-8")).hexdigest()[:8]
-    host = urllib.parse.urlparse(api).netloc.lower().lstrip("www.")
+    host = urllib.parse.urlparse(api).netloc.lower()
+    host = host[4:] if host.startswith("www.") else host  # 不能用 lstrip("www.")
     slug = re.sub(r"[^a-z0-9-]", "", host)[:24] or "source"
     return "%s-%s" % (slug, h)
 
@@ -985,26 +986,8 @@ def probe_live_sources(live_cfg, timeout=8, workers=8, dry_run=False):
 
 
 def self_repo():
-    """推断当前仓库 owner/repo 与分支；优先用 Actions 注入的环境变量。"""
-    slug = os.environ.get("GITHUB_REPOSITORY", "").strip()
-    branch = os.environ.get("GITHUB_REF_NAME", "").strip()
-
-    def _git(*args):
-        try:
-            return subprocess.check_output(
-                ["git", *args], cwd=ROOT, stderr=subprocess.DEVNULL,
-                text=True, timeout=5).strip()
-        except Exception:
-            return ""
-
-    if "/" not in slug:
-        m = re.search(r"github\.com[:/]([^/]+/[^/]+?)(?:\.git)?/?$",
-                      _git("remote", "get-url", "origin"))
-        slug = m.group(1) if m else ""
-    if not branch or branch == "HEAD":
-        b = _git("rev-parse", "--abbrev-ref", "HEAD")
-        branch = b if b and b != "HEAD" else "main"
-    return slug, branch
+    """推断当前仓库 owner/repo 与分支（统一委托 repo_info，避免多处重复实现）。"""
+    return repo_info.slug(), repo_info.branch()
 
 
 def build_upstream_card(tvbox, multi, report, stamp):
@@ -1062,6 +1045,8 @@ def build_upstream_card(tvbox, multi, report, stamp):
                                   "极简诊断源，2 分组 40 频道"),
             "live_m3u": feed(cdn + "live.m3u", "m3u", "直播地址",
                              "带 group-title 的 M3U 版本"),
+            "live_mini_m3u": feed(cdn + "live-mini.m3u", "m3u", "直播地址",
+                                 "极简源的 M3U 版本，5 KB，排障首选"),
             "upstream_card": feed(cdn + "upstream.json", "tvbox-upstream-card/1",
                                   "给聚合器读取", "本文件，索引用"),
         },
@@ -1261,9 +1246,14 @@ def main():
         except Exception as e:
             print("  [warn] 自动发现失败: %s" % e)
 
-    upstream_cfg = load_json(os.path.join(CONFIG_DIR, "upstreams.json"))
-    seeds_cfg = load_json(os.path.join(CONFIG_DIR, "api_seeds.json"))
-    live_cfg = load_json(os.path.join(CONFIG_DIR, "live.json"))
+    # 配置里的 {slug}/{branch} 统一展开：fork 本仓库后无需改任何配置文件，
+    # 自托管直播源与自建上游都会自动指向新仓库。
+    upstream_cfg = repo_info.expand_placeholders(
+        load_json(os.path.join(CONFIG_DIR, "upstreams.json")))
+    seeds_cfg = repo_info.expand_placeholders(
+        load_json(os.path.join(CONFIG_DIR, "api_seeds.json")))
+    live_cfg = repo_info.expand_placeholders(
+        load_json(os.path.join(CONFIG_DIR, "live.json")))
 
     upstream_status, extra_apis = check_upstreams(upstream_cfg, args.fetch_workers, args.timeout)
 

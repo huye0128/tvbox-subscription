@@ -3,14 +3,14 @@
   "updated": "2026-12-02",
   "sources": [
     {
-      "name": "[自建]huye0128 聚合订阅",
-      "url": "https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/tvbox.json",
+      "name": "[自建]本仓库聚合订阅",
+      "url": "https://raw.githubusercontent.com/{slug}/{branch}/output/tvbox.json",
       "mirrors": [
-        "https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox.json",
-        "https://fastly.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox.json",
-        "https://cdn.jsdmirror.com/gh/huye0128/tvbox-subscription@main/output/tvbox.json"
+        "https://cdn.jsdelivr.net/gh/{slug}@{branch}/output/tvbox.json",
+        "https://fastly.jsdelivr.net/gh/{slug}@{branch}/output/tvbox.json",
+        "https://cdn.jsdmirror.com/gh/{slug}@{branch}/output/tvbox.json"
       ],
-      "upstream": "https://github.com/huye0128/tvbox-subscription",
+      "upstream": "https://github.com/{slug}",
       "origin": "self",
       "enabled": true,
       "include_in_multi": false,
