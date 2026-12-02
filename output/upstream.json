@@ -2,7 +2,7 @@
   "name": "tvbox-subscription TVBox 聚合订阅",
   "repo": "https://github.com/huye0128/tvbox-subscription",
   "branch": "main",
-  "updated": "2026-12-02 04:09:18 UTC",
+  "updated": "2026-12-02 08:05:52 UTC",
   "schema": "tvbox-upstream-card/1",
   "note": "本文件是上游接入索引，不是 TVBox 配置；请把 feeds 里的地址填进客户端「配置地址 / 直播地址」，不要填本文件。",
   "stats": {
@@ -54,6 +54,12 @@
       "format": "m3u",
       "fill_into": "直播地址",
       "desc": "带 group-title 的 M3U 版本"
+    },
+    "live_mini_m3u": {
+      "url": "https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live-mini.m3u",
+      "format": "m3u",
+      "fill_into": "直播地址",
+      "desc": "极简源的 M3U 版本，5 KB，排障首选"
     },
     "upstream_card": {
       "url": "https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/upstream.json",
