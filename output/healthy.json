@@ -3,8 +3,8 @@
   "total": 52,
   "sites": [
     {
-      "name": "百花",
-      "api": "https://bhziyuan.com/api.php/provide/vod",
+      "name": "X色仓库",
+      "api": "https://hsckzy888.com/api.php/provide/vod",
       "group": "综合",
       "latency_ms": 382,
       "vods": 1,
@@ -183,8 +183,8 @@
       "consecutive_failures": 0
     },
     {
-      "name": "天涯资源",
-      "api": "https://tyyszy.com/api.php/provide/vod",
+      "name": "非凡 (api.ffzyapi.com 2)",
+      "api": "https://api.ffzyapi.com/api.php/provide/vod",
       "group": "综合",
       "latency_ms": 1878,
       "vods": 20,
@@ -308,8 +308,8 @@
       "group": "综合",
       "latency_ms": 2638,
       "vods": 20,
-      "searchable": false,
-      "origin": "[自动]Tomorrow-caiji",
+      "searchable": true,
+      "origin": "seed",
       "consecutive_failures": 0
     },
     {
@@ -388,7 +388,37 @@
       "group": "综合",
       "latency_ms": 4059,
       "vods": 20,
-      "searchable": false,
+      "searchable": true,
+      "origin": "seed",
+      "consecutive_failures": 0
+    },
+    {
+      "name": "如意 (cj.rycjapi.com 2)",
+      "api": "https://cj.rycjapi.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 1861,
+      "vods": 3,
+      "searchable": true,
+      "origin": "seed",
+      "consecutive_failures": 0
+    },
+    {
+      "name": "爱奇艺",
+      "api": "https://iqiyizyapi.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 1938,
+      "vods": 2,
+      "searchable": true,
+      "origin": "seed",
+      "consecutive_failures": 0
+    },
+    {
+      "name": "艾旦",
+      "api": "https://lovedan.net/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 3080,
+      "vods": 12,
+      "searchable": true,
       "origin": "seed",
       "consecutive_failures": 0
     },
@@ -520,6 +550,26 @@
       "vods": 8,
       "searchable": true,
       "origin": "seed",
+      "consecutive_failures": 0
+    },
+    {
+      "name": "神马云",
+      "api": "https://api.1080zyku.com/inc/apijson.php/",
+      "group": "综合",
+      "latency_ms": 211,
+      "vods": 5,
+      "searchable": true,
+      "origin": "[自动]Tomorrow-caiji",
+      "consecutive_failures": 0
+    },
+    {
+      "name": "1080资源",
+      "api": "https://api.1080zyku.com/inc/api_mac10.php",
+      "group": "综合",
+      "latency_ms": 395,
+      "vods": 20,
+      "searchable": true,
+      "origin": "[自动]Tomorrow-caiji",
       "consecutive_failures": 0
     }
   ]

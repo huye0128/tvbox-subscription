@@ -10,8 +10,8 @@
     "manual_upstreams": 14
   },
   "status_counts": {
-    "ok": 52,
-    "limited": 69
+    "ok": 75,
+    "limited": 46
   },
   "fails": {
     "https://360zy.com/api.php/provide/vod": 0,
@@ -578,6 +578,12 @@
     {
       "name": "非凡",
       "api": "http://cj.ffzyapi.com/api.php/provide/vod",
+      "state": "ok",
+      "consecutive_failures": 0
+    },
+    {
+      "name": "海外看",
+      "api": "https://haiwaikan.com/api.php/provide/vod",
       "state": "limited",
       "consecutive_failures": 2
     },
@@ -792,8 +798,14 @@
       "consecutive_failures": 2
     },
     {
-      "name": "❤量子资源2",
+      "name": "量子┃资源",
       "api": "http://cj.lziapi.com/api.php/provide/vod/",
+      "state": "ok",
+      "consecutive_failures": 0
+    },
+    {
+      "name": "快看┃资源",
+      "api": "https://kuaikan-api.com/api.php/provide/vod/from/kuaikan/",
       "state": "limited",
       "consecutive_failures": 2
     },

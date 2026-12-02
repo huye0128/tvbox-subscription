@@ -51,3 +51,5 @@ wujinapi无尽|https://api.wujinapi.cc/api.php/provide/vod
 优质库1080zyk|https://api.yyzy-tv.vip/inc/api_mac10.php
 新极品|https://jipinvip1.com/api.php/provide/vod
 金鹰|https://jyzyapi.com/provide/vod
+神马云|https://api.1080zyku.com/inc/apijson.php/
+1080资源|https://api.1080zyku.com/inc/api_mac10.php

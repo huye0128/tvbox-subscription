@@ -9,8 +9,8 @@
     "manual_upstreams": 14
   },
   "status_counts": {
-    "ok": 52,
-    "limited": 69
+    "ok": 75,
+    "limited": 46
   },
   "status_reasons": {
     "unreachable": 58,
@@ -160,7 +160,7 @@
       "mirror_count": 2,
       "snapshot": "snapshots/OK___2hacc_.json"
     },
-    "月光宝盒(max)": {
+    "香雅情(XYQ)": {
       "state": "ok",
       "ms": 688,
       "url": "https://cdn.jsdelivr.net/gh/guot55/yg@main/max.json",
@@ -253,35 +253,11 @@
   },
   "blacklist_suggestions": [
     {
-      "domain": "cj.ffzyapi.com",
-      "fails": 3
-    },
-    {
-      "domain": "cj.lziapi.com",
-      "fails": 3
-    },
-    {
-      "domain": "ikunzyapi.com",
-      "fails": 3
-    },
-    {
-      "domain": "api.1080zyku.com",
-      "fails": 2
-    },
-    {
-      "domain": "api.xinlangapi.com",
-      "fails": 2
-    },
-    {
       "domain": "caiji.dbzy5.com",
       "fails": 2
     },
     {
       "domain": "kuaikan-api.com",
-      "fails": 2
-    },
-    {
-      "domain": "suoniapi.com",
       "fails": 2
     }
   ],
@@ -626,8 +602,8 @@
       "streak": 2
     },
     {
-      "name": "非凡",
-      "api": "http://cj.ffzyapi.com/api.php/provide/vod",
+      "name": "量子资源",
+      "api": "https://cj.lziapi.com/api.php/provide/vod/at/xml/",
       "state": "limited",
       "streak": 2
     },
@@ -758,20 +734,20 @@
       "streak": 6
     },
     {
-      "name": "IK",
-      "api": "https://ikunzyapi.com/api.php/provide/vod/from/ikm3u8/",
+      "name": "影视 • 索尼[直连]",
+      "api": "https://suoniapi.com/api.php/provide/vod/at/xml/",
       "state": "limited",
       "streak": 2
     },
     {
-      "name": "❤量子资源2",
-      "api": "http://cj.lziapi.com/api.php/provide/vod/",
+      "name": "影视 • 金蝉",
+      "api": "https://zy.jinchancaiji.com/api.php/provide/vod",
       "state": "limited",
       "streak": 2
     },
     {
-      "name": "❤天空资源",
-      "api": "https://m3u8.tiankongapi.com/api.php/provide/vod/from/tkm3u8/?ac=list",
+      "name": "影视 • 小绵阳",
+      "api": "https://vs.okcdn100.top/api.php/provide/vod",
       "state": "limited",
       "streak": 6
     },
@@ -859,7 +835,7 @@
       {
         "rule": "R7_MIN_SITES",
         "pass": true,
-        "detail": "站点数 52 < 10"
+        "detail": "站点数 75 < 10"
       },
       {
         "rule": "R8_SEARCH_RATIO",

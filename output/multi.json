@@ -79,6 +79,22 @@
     {
       "url": "https://cdn.jsdelivr.net/gh/kunkka1986/my.img@main/frjbox.json",
       "name": "肥猫(frjbox)"
+    },
+    {
+      "url": "https://cdn.jsdelivr.net/gh/xianyuyimu/TVBOX-@main/TVBox/%E4%B8%80%E6%9C%A8%E5%A4%9A%E7%BA%BF%E8%B7%AF.json",
+      "name": "一木多线路"
+    },
+    {
+      "url": "https://cdn.jsdelivr.net/gh/noimank/tvbox@main/tvboxmuti.json",
+      "name": "noimank 多仓"
+    },
+    {
+      "url": "https://cdn.jsdelivr.net/gh/maoystv/6@main/000.json",
+      "name": "猫影视(000)"
+    },
+    {
+      "url": "https://cdn.jsdelivr.net/gh/2hacc/TVBox@main/oktv.json",
+      "name": "OK影视(2hacc)"
     }
   ]
 }
