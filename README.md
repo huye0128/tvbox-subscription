@@ -15,7 +15,7 @@
 | 前排全是需扫码网盘源，老人小孩开箱看不了 | **免登秒播前置**：按 `online > cms > netdisk > other` 分级排序，前 5 席必须免登在线，否则 Gatekeeper 拒绝发布 |
 | 发布前无校验，坏配置直接推给客户端 | **Gatekeeper 19 项硬门禁**：JSON 合法 / 唯一 Key / 零相对路径 / 全 ASCII URL / 无冲突标记 / 根字段完整 / 站点数下限 / 聚搜率下限 / 成人零残留 / 首屏排位 / 快速源子集 / 双轨有效性 / 直播频道非空等，任一失败即中止 |
 | 上游删文件或外链脚本跑路，全站瘫痪 | **双轨自托管**：20 份有效上游配置快照归档到 `output/snapshots/`，附索引；镜像全部测速后选最低延迟写入多仓 |
-| 接口几天就失效无人维护 | **每日两次巡检**（北京时间 04:25 / 16:25）+ 解析修正 + 成人内容名称/域名/路径三重过滤 |
+| 接口几天就失效无人维护 | **每日定时巡检**（北京时间 08:00）+ 解析修正 + 成人内容名称/域名/路径三重过滤 |
 | 直播源写死 raw 地址，盒子端频道列表为空 | **直播测速选路**：逐源实测 raw 与全部 CDN 镜像，解析 M3U/TXT/JSON 频道数，优先选用可用 CDN；结果写入 `live.json` 且内置到 `tvbox.json` / `tvbox-fast.json` |
 
 门禁结果写入 `output/status.json` 的 `gatekeeper` 字段，看板实时展示。手动校验：`python scripts/gatekeeper.py`。看板「直播源选路」区块会显示每个源的频道数、命中线路与实际使用地址。
@@ -136,7 +136,7 @@ https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live-mini.m3
 
 ## 如何查看每日自动结果
 
-每天北京时间 04:25 / 16:25 自动跑完后，用下面任一方式查看结果：
+每天北京时间 08:00 自动跑完后，用下面任一方式查看结果：
 
 | 方式 | 地址 | 说明 |
 | --- | --- | --- |
@@ -163,18 +163,83 @@ https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live-mini.m3
 | `output/status.json` 的 `live_status` | 内部 / 看板 | 逐源 raw 与 CDN 的延迟、频道数、最终选路，含净化源记录 |
 | `output/healthy.json` | 脚本 / 看板 | 仅可用接口，附延迟、条数、可搜标记 |
 | `output/status.json` | 内部 | 探活统计、逐源状态、失败域名建议、连续失败记录 |
+| `output/upstream.json` | 其他聚合器 / 人工查阅 | **上游接入卡**：把本仓库当上游引用时该填的全部固定地址与统计，非 TVBox 配置 |
 | `output/history/` | 内部 | 最近 8 期历史快照，逐接口连续失败次数 |
 | `output/sources.txt` | 支持「名称\|API」的客户端 | 纯文本接口清单 |
+
+## 如何把自己变成上游
+
+「上游」在这个系统里就是**一个配置地址**：别人（或别的聚合器）把你的地址填进 TVBox「配置地址」，你就成了上游。下面按从简到繁四条路径，任选其一即可。
+
+### 路径 A：直接把订阅地址给别人（零改动，推荐）
+
+你现在的产物本身已经是合法上游，地址固定不变、每天自动刷新：
+
+| 别人要填的栏目 | 地址 |
+| --- | --- |
+| 配置地址（多仓，推荐） | `https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/multi.json` |
+| 配置地址（单仓） | `https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox.json` |
+| 直播地址（txt） | `https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live.txt` |
+| 直播地址（m3u） | `https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live.m3u` |
+
+`output/upstream.json` 是**上游接入卡**，集中列出上面全部地址、格式、该填哪一栏、以及四条加速线路。别的聚合器读它就能自动接入：
+
+```
+https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/upstream.json
+```
+
+> ⚠️ `upstream.json` 是索引文件，**不是** TVBox 配置，不要把它填进「配置地址」。看板首页也列出了这些地址，可直接复制。
+
+想让其他聚合项目收录你，最有效的是去对方仓库提 Issue / PR，附上「单仓 + 多仓 + 直播」三条地址和一句说明（每日自动探活、地址固定）。多数项目维护的是一份类似 `config/upstreams.json` 的清单。
+
+### 路径 B：让本系统每天把你当上游体检（已内置）
+
+`config/upstreams.json` 里已登记一条 `origin: "self"` 条目，指向自己的 `output/tvbox.json`。它会参与每日探活、出现在看板的状态统计里，但**不会污染订阅内容**：
+
+| 字段 | 当前值 | 作用 |
+| --- | --- | --- |
+| `origin` | `"self"` | 标记为自建上游；自动发现会跳过自己，不会被当成第三方重复收录 |
+| `collect_apis` | `false` | 不从自身配置回灌 CMS 接口 |
+| `include_in_multi` | `false` | 不写进对外 `multi.json` / `multi-manual.json` |
+| `mirrors` | 3 条 CDN | 体检时按实测延迟选路 |
+
+**为什么默认关掉后两项**（这是自己引用自己最容易踩的坑）：
+
+1. **接口回灌闭环**：若把自身 `tvbox.json` 的 `sites` 读回来当种子，一个接口一旦进了产物，下一轮又会从产物里读回来，永远不会被淘汰，接口池只增不减，探活失去意义。
+2. **多仓套娃**：把自己塞进 `multi.json`，客户端打开多仓列表会看到「自己」，选它等于再加载一次当前订阅，没有任何收益。
+
+确实想对外分发本订阅时，把该条目的 `include_in_multi` 改成 `true` 即可（仍建议保持 `collect_apis: false`）。改完推送后，Actions 会自动刷新产物。
+
+### 路径 C：让 GitHub 自动发现收录你
+
+`scripts/discover.py` 每天按 star 排名搜索，条件是：
+
+- `star ≥ 500`（`--min-stars` 可改）；
+- 被 `tvbox` / `tvbox配置` / `影视仓 配置` 等关键词命中（写在仓库 name / description / README 里）；
+- 仓库**根目录**有合法的 JSON 配置文件（含 `sites` / `urls` / `lives` 等键）；
+- 不含成人内容，且不是明显的客户端/工具仓库。
+
+所以要做的是：把仓库设为 Public、补好 description 与 topics（如 `tvbox`、`tvbox-config`、`iptv`）、在根目录放一份配置，并积累 star。**注意**：`discover.py` 会主动排除自己（`self_repos()` 从 `origin=self` 条目和 `GITHUB_REPOSITORY` 推导），所以自己不会被自己发现成第三方源。
+
+### 路径 D：把你自己手里的 CMS 接口加进接口池
+
+如果你有自己的 `api.php/provide/vod` 类接口，直接编辑 `config/api_seeds.json` 的 `sources`：
+
+```json
+{"name": "我的源", "api": "https://your.domain/api.php/provide/vod", "origin": "seed"}
+```
+
+推送后 Actions 下次运行就会把它纳入逐条探活、去重，并写进 `tvbox.json` 的 `sites`。接口必须能被公网访问、返回标准 CMS JSON，且名称/域名不触发成人过滤。
 
 ## 工作原理
 
 1. **自动发现**：每日按 star 排名搜索 GitHub 上的 TVBox 高星仓库（`scripts/discover.py`，多关键词 + star≥500 阈值），读取仓库根目录配置文件，内容校验通过后作为新上游写入 `config/upstreams.json`（标记 `origin=auto`、记录 stars 与发现日期），默认每次最多新增 3 个，自动去重不覆盖手录项。发现依赖 `GITHUB_TOKEN`（Actions 自动注入）。自动上游连续 3 天探活失效会被移除（手录项和手动禁用的条目不受影响），避免清单只增不减；失败次数记在条目的 `misses` 字段，可用 `--max-misses N` 调整阈值。
 2. **采集**：`config/upstreams.json` 收录高星项目的配置地址（含自动发现的）。先用 raw 直连确认源站真实存在，再校验内容是否为有效配置体（JSON 配置键 / 接口行），CDN 缓存残留的 HTML、重定向页、图片一律判失效并剔除；确认有效后才挑选可用的 jsDelivr 加速镜像写入多仓。**因此失效上游不会进入 `multi.json`**。
-3. **提取**：`config/api_seeds.json` 是真实 CMS API 种子清单；同时从各上游配置里递归解析出 `api.php/provide/vod` 类接口，自动跳过需要 jar 的 Spider（type 3/4）站点。
+3. **提取**：`config/api_seeds.json` 是真实 CMS API 种子清单；同时从各上游配置里递归解析出 `api.php/provide/vod` 类接口，自动跳过需要 jar 的 Spider（type 3/4）站点。`origin=self` 的自建上游与 `collect_apis:false` 的条目只参与可达性体检、不回灌接口，避免自引用闭环。
 4. **探活**：对每个接口按真实 CMS 请求形态（`wd=关键词&ac=detail`、`ac=detail&pg=1` 等）逐条验证。判定已收紧：同一条目必须同时有名称与合法 `http(s)://域名/...` 播放地址、返回码须为成功、且至少半数条目有效才算可用；单纯出现 `http` 字样、空列表、HTML 错误页一律不算。网络层失败（DNS/TLS/超时）只判「未验证」不判死。**成人内容默认过滤**（名称与域名/路径双重检查，种子清单也统一过滤，漏网的「黄色仓库 / 湿乐园 / 91-精品」等已拦截）。
 5. **直播处理**：`config/live.json` 逐源实测 raw + 全部 CDN 镜像并校验真实频道数（M3U/TXT/JSON，HTML 缓存页判失效），CDN 优先选路；再把 iptv-api 的 txt 去掉「🕘️更新时间」时间戳伪分组，净化成自托管的 `output/live.txt`（地址固定不变）。`lives` 按「净化源 → 频道数降序」排序后置顶，并统一写入 `live.json` / `tvbox.json` / `tvbox-fast.json`。
 6. **去重**：以规范化地址（scheme + host + path，忽略探测参数）为键去重，按延迟排序。
-7. **生成**：一次产出全部订阅格式与净化直播列表，原子写入避免半成品；发布前由 Gatekeeper 19 项硬门禁校验，任一失败即中止。
+7. **生成**：一次产出全部订阅格式、净化直播列表与上游接入卡，原子写入避免半成品；发布前由 Gatekeeper 20 项硬门禁校验，任一失败即中止。自建上游默认从对外多仓中排除。
 
 ## 本地运行
 
@@ -190,7 +255,7 @@ python scripts/aggregator.py --workers 24 --timeout 8
 ### 测试
 
 ```bash
-python -m unittest discover -s tests -v    # 27 项，覆盖过滤/探活判定/去重/清理/看板地址
+python -m unittest discover -s tests -v    # 89 项，覆盖过滤/探活判定/去重/清理/看板地址/自建上游防闭环
 ```
 
 Daily Update 工作流在生成订阅前会自动跑测试，测试不过不会发布产物。
@@ -211,7 +276,7 @@ TVBOX_INSECURE_HOSTS=old.example.com,legacy.example.org python scripts/aggregato
 2. 进入 **Actions** 启用工作流（`.github/workflows/update.yml`）。
 3. 首次可在 Actions 页面点 **Run workflow** 手动生成一次。
 4. Settings → Pages：`Deploy from a branch`，选 `main` / `/root`（可选，用于网页版状态页）。
-5. 之后每天北京时间 04:25 / 16:25 自动探活并提交更新，订阅地址始终不变。
+5. 之后每天北京时间 08:00 自动探活并提交更新，订阅地址始终不变。
 
 ## 自定义
 

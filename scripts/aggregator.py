@@ -36,6 +36,7 @@ import json
 import os
 import re
 import ssl
+import subprocess
 import sys
 import time
 import urllib.error
@@ -653,7 +654,14 @@ def check_upstreams(cfg, workers=10, timeout=8, collect_apis=True):
                                    "snapshot": "snapshots/%s.json" % re.sub(
                                        r"[^a-zA-Z0-9._-]", "_", src["name"])[:80]}
             if st in ("ok", "cached"):
-                extra = extract_cms_apis(body, src["name"]) if collect_apis else []
+                # 自建上游(origin=self)只做可达性体检，不回灌 CMS 接口。
+                # 否则会把上一轮产物的 sites 读回来当种子，形成「一旦进了产物
+                # 就永远不会被淘汰」的自引用闭环，接口池只增不减。
+                # 单条源也可用 collect_apis:false 单独关闭接口提取。
+                want_apis = (collect_apis
+                             and src.get("collect_apis", True)
+                             and src.get("origin") != "self")
+                extra = extract_cms_apis(body, src["name"]) if want_apis else []
                 api_pool.extend(extra)
                 tag = "cached" if st == "cached" else "ok"
                 print("  %-20s %-6s %4dms  +%d 接口" % (src["name"], tag, ms, len(extra)))
@@ -976,6 +984,92 @@ def probe_live_sources(live_cfg, timeout=8, workers=8, dry_run=False):
     return lives, status
 
 
+def self_repo():
+    """推断当前仓库 owner/repo 与分支；优先用 Actions 注入的环境变量。"""
+    slug = os.environ.get("GITHUB_REPOSITORY", "").strip()
+    branch = os.environ.get("GITHUB_REF_NAME", "").strip()
+
+    def _git(*args):
+        try:
+            return subprocess.check_output(
+                ["git", *args], cwd=ROOT, stderr=subprocess.DEVNULL,
+                text=True, timeout=5).strip()
+        except Exception:
+            return ""
+
+    if "/" not in slug:
+        m = re.search(r"github\.com[:/]([^/]+/[^/]+?)(?:\.git)?/?$",
+                      _git("remote", "get-url", "origin"))
+        slug = m.group(1) if m else ""
+    if not branch or branch == "HEAD":
+        b = _git("rev-parse", "--abbrev-ref", "HEAD")
+        branch = b if b and b != "HEAD" else "main"
+    return slug, branch
+
+
+def build_upstream_card(tvbox, multi, report, stamp):
+    """生成对外发布的「上游接入卡」output/upstream.json。
+
+    这是给别的 TVBox 用户 / 聚合器看的索引文件：说明「把本仓库当上游」时
+    该填哪个固定地址。它不是 TVBox 配置，不要填进客户端的「配置地址」。
+    """
+    slug, branch = self_repo()
+    if not slug:
+        return None
+    raw = "https://raw.githubusercontent.com/%s/%s/output/" % (slug, branch)
+    cdn = "https://cdn.jsdelivr.net/gh/%s@%s/output/" % (slug, branch)
+    fastly = "https://fastly.jsdelivr.net/gh/%s@%s/output/" % (slug, branch)
+    mirror = "https://cdn.jsdmirror.com/gh/%s@%s/output/" % (slug, branch)
+
+    live_channels = 0
+    try:
+        with open(os.path.join(OUTPUT_DIR, "live.txt"), "r", encoding="utf-8") as f:
+            live_channels = count_live_channels(f.read())
+    except Exception:
+        pass
+    site_count = len(tvbox.get("sites", []))
+
+    def feed(url, fmt, where, desc):
+        return {"url": url, "format": fmt, "fill_into": where, "desc": desc}
+
+    return {
+        "name": "%s TVBox 聚合订阅" % slug.split("/")[-1],
+        "repo": "https://github.com/%s" % slug,
+        "branch": branch,
+        "updated": stamp,
+        "schema": "tvbox-upstream-card/1",
+        "note": ("本文件是上游接入索引，不是 TVBox 配置；请把 feeds 里的地址填进"
+                 "客户端「配置地址 / 直播地址」，不要填本文件。"),
+        "stats": {
+            "sites": site_count,
+            "upstreams": len(multi.get("urls", [])),
+            "live_channels": live_channels,
+            "upstream_ok": report["summary"]["upstream_ok"],
+            "interfaces_ok": report["summary"]["interfaces_ok"],
+        },
+        "feeds": {
+            "multi": feed(cdn + "multi.json", "tvbox-multi", "配置地址(多仓)",
+                         "一次加载全部有效上游配置，推荐"),
+            "multi_manual": feed(cdn + "multi-manual.json", "tvbox-multi", "配置地址(多仓)",
+                                 "仅手录稳定源，不受自动发现漂移影响"),
+            "single": feed(cdn + "tvbox.json", "tvbox-single", "配置地址(单仓)",
+                           "已探活去重的 %d 个 CMS 站点，内置直播" % site_count),
+            "fast": feed(cdn + "tvbox-fast.json", "tvbox-single", "配置地址(单仓)",
+                         "免登在线 + 低延迟精选"),
+            "live_txt": feed(cdn + "live.txt", "tvbox-live-txt", "直播地址",
+                             "净化后的 %d 频道 / #genre# 分组" % live_channels),
+            "live_mini_txt": feed(cdn + "live-mini.txt", "tvbox-live-txt", "直播地址",
+                                  "极简诊断源，2 分组 40 频道"),
+            "live_m3u": feed(cdn + "live.m3u", "m3u", "直播地址",
+                             "带 group-title 的 M3U 版本"),
+            "upstream_card": feed(cdn + "upstream.json", "tvbox-upstream-card/1",
+                                  "给聚合器读取", "本文件，索引用"),
+        },
+        "mirrors": {"jsdelivr": cdn, "fastly": fastly,
+                    "jsdmirror": mirror, "raw": raw},
+    }
+
+
 def build_outputs(sites, upstream_status, live_cfg, dry_run=False, upstream_cfg=None,
                   live_status=None):
     print("[3/4] 生成订阅文件...")
@@ -1019,13 +1113,21 @@ def build_outputs(sites, upstream_status, live_cfg, dry_run=False, upstream_cfg=
 
     # 双轨多仓：全量聚合 + 人工精选（只含 origin!=auto 的手录/高质上游）
     # 借鉴 juhe-subhub：自动发现源会随上游变动漂移，提供不含自动发现源的稳定集合。
+    # 自建上游(origin=self)默认不写进对外多仓：它本身就是本订阅的产物，写进去
+    # 只会让客户端在自己的多仓列表里再选一次自己（套娃）。想对外分发本订阅时，
+    # 把该条目的 include_in_multi 置为 true 即可。
+    self_hidden = {s.get("name", "") for s in (upstream_cfg or {}).get("sources", [])
+                    if s.get("origin") == "self" and not s.get("include_in_multi")}
     multi_urls = [{"url": st["url"], "name": name} for name, st in upstream_status.items()
-                  if st["state"] in ("ok", "cached")]
+                  if st["state"] in ("ok", "cached") and name not in self_hidden]
     multi = {"urls": multi_urls}
     manual_names = set()
     for s in (upstream_cfg or {}).get("sources", []):
-        if s.get("origin") != "auto" and s.get("enabled", True):
-            manual_names.add(s.get("name", ""))
+        if s.get("origin") == "auto" or not s.get("enabled", True):
+            continue
+        if s.get("name", "") in self_hidden:
+            continue
+        manual_names.add(s.get("name", ""))
     manual_urls = [u for u in multi_urls if u["name"] in manual_names]
     # 手录源全失效时回退到全量，避免精选订阅为空
     multi_manual = {"urls": manual_urls or list(multi_urls)}
@@ -1124,6 +1226,10 @@ def build_outputs(sites, upstream_status, live_cfg, dry_run=False, upstream_cfg=
     atomic_write_json(os.path.join(OUTPUT_DIR, "healthy.json"), healthy)
     atomic_write_json(os.path.join(OUTPUT_DIR, "status.json"), report)
     atomic_write_json(os.path.join(OUTPUT_DIR, "live.json"), live_out)
+    # 上游接入卡：把本仓库可被别人当作上游引用的固定地址集中发布
+    upstream_card = build_upstream_card(tvbox, multi, report, stamp)
+    if upstream_card:
+        atomic_write_json(os.path.join(OUTPUT_DIR, "upstream.json"), upstream_card)
     atomic_write_text(os.path.join(OUTPUT_DIR, "sources.txt"), txt)
     hist.write_history(OUTPUT_DIR, report, sites)
     return report

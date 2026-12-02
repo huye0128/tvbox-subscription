@@ -1,0 +1,71 @@
+{
+  "name": "tvbox-subscription TVBox 聚合订阅",
+  "repo": "https://github.com/huye0128/tvbox-subscription",
+  "branch": "main",
+  "updated": "2026-12-02 03:11:41 UTC",
+  "schema": "tvbox-upstream-card/1",
+  "note": "本文件是上游接入索引，不是 TVBox 配置；请把 feeds 里的地址填进客户端「配置地址 / 直播地址」，不要填本文件。",
+  "stats": {
+    "sites": 75,
+    "upstreams": 20,
+    "live_channels": 1615,
+    "upstream_ok": 20,
+    "interfaces_ok": 75
+  },
+  "feeds": {
+    "multi": {
+      "url": "https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/multi.json",
+      "format": "tvbox-multi",
+      "fill_into": "配置地址(多仓)",
+      "desc": "一次加载全部有效上游配置，推荐"
+    },
+    "multi_manual": {
+      "url": "https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/multi-manual.json",
+      "format": "tvbox-multi",
+      "fill_into": "配置地址(多仓)",
+      "desc": "仅手录稳定源，不受自动发现漂移影响"
+    },
+    "single": {
+      "url": "https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox.json",
+      "format": "tvbox-single",
+      "fill_into": "配置地址(单仓)",
+      "desc": "已探活去重的 75 个 CMS 站点，内置直播"
+    },
+    "fast": {
+      "url": "https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox-fast.json",
+      "format": "tvbox-single",
+      "fill_into": "配置地址(单仓)",
+      "desc": "免登在线 + 低延迟精选"
+    },
+    "live_txt": {
+      "url": "https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live.txt",
+      "format": "tvbox-live-txt",
+      "fill_into": "直播地址",
+      "desc": "净化后的 1615 频道 / #genre# 分组"
+    },
+    "live_mini_txt": {
+      "url": "https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live-mini.txt",
+      "format": "tvbox-live-txt",
+      "fill_into": "直播地址",
+      "desc": "极简诊断源，2 分组 40 频道"
+    },
+    "live_m3u": {
+      "url": "https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live.m3u",
+      "format": "m3u",
+      "fill_into": "直播地址",
+      "desc": "带 group-title 的 M3U 版本"
+    },
+    "upstream_card": {
+      "url": "https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/upstream.json",
+      "format": "tvbox-upstream-card/1",
+      "fill_into": "给聚合器读取",
+      "desc": "本文件，索引用"
+    }
+  },
+  "mirrors": {
+    "jsdelivr": "https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/",
+    "fastly": "https://fastly.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/",
+    "jsdmirror": "https://cdn.jsdmirror.com/gh/huye0128/tvbox-subscription@main/output/",
+    "raw": "https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/"
+  }
+}

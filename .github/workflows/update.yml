@@ -5,9 +5,8 @@ name: Daily Update
 
 on:
   schedule:
-    # 每天两次巡检：UTC 20:25 / 08:25 = 北京时间 04:25 / 16:25
-    - cron: '25 20 * * *'
-    - cron: '25 8 * * *'
+    # 每天 UTC 00:00 = 北京时间 08:00（GitHub Actions cron 恒按 UTC 解析）
+    - cron: '0 0 * * *'
   workflow_dispatch:    # 支持在 Actions 页面手动触发
   push:                 # 改配置/脚本后自动刷新产物（自动提交只改 output/，不会触发循环）
     paths:

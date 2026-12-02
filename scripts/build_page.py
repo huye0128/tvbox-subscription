@@ -134,6 +134,33 @@ def main():
     else:
         live_block = ""
 
+    # 上游接入卡：把本仓库当上游引用时该填的全部固定地址，便于直接复制给别人
+    card = load("upstream.json", {})
+    feeds = card.get("feeds", {}) if isinstance(card, dict) else {}
+    if feeds:
+        feed_order = ["multi", "multi_manual", "single", "fast",
+                      "live_txt", "live_mini_txt", "live_m3u", "upstream_card"]
+        card_rows = []
+        for key in feed_order:
+            f = feeds.get(key)
+            if not isinstance(f, dict):
+                continue
+            card_rows.append(
+                "<tr><td>%s</td><td>%s</td><td class='mono'>%s</td></tr>" %
+                (esc(f.get("fill_into", "")), esc(f.get("format", "")),
+                 esc(f.get("url", ""))))
+        upstream_block = (
+            "<section><h2>把自己变成上游（对外分发）</h2>"
+            "<p class='note'>别人把下面地址填进客户端即可把你当上游；"
+            "<b>upstream.json 是索引文件，不是 TVBox 配置，不要填进「配置地址」</b>。</p>"
+            "<table><tr><th>填进哪一栏</th><th>格式</th><th>地址</th></tr>%s</table>"
+            "<p class='note'>已登记 <code>origin=self</code> 的自建上游：每天参与可达性体检，"
+            "但不回灌 CMS 接口、不写进对外多仓，避免自引用闭环。想让本订阅出现在多仓列表里，"
+            "把 <code>config/upstreams.json</code> 该条目的 <code>include_in_multi</code> "
+            "改成 true。</p></section>" % "".join(card_rows))
+    else:
+        upstream_block = ""
+
     up_rows = []
     for name, v in sorted(upstreams.items(), key=lambda kv: (kv[1].get("state") not in ("ok", "cached"), kv[0])):
         state = v.get("state")
@@ -196,7 +223,7 @@ a{color:var(--accent)}
 <body>
 <div class="wrap">
   <h1>TVBox 订阅聚合器</h1>
-  <div class="sub">最近更新：%(updated)s · 每日北京时间 04:25 / 16:25 自动探活去重 · Gatekeeper %(gate)s</div>
+  <div class="sub">最近更新：%(updated)s · 每日北京时间 08:00 自动探活去重 · Gatekeeper %(gate)s</div>
 
   <div class="cards">
     <div class="card"><div class="n">%(up_ok)d / %(up_total)d</div><div class="l">上游配置可用</div></div>
@@ -224,6 +251,7 @@ a{color:var(--accent)}
   </section>
 
   %(live_block)s
+  %(upstream_block)s
   %(sugg_block)s
   %(streak_block)s
 
@@ -260,6 +288,7 @@ a{color:var(--accent)}
         "multi_cdn_url": esc(multi_cdn_url), "manual_cdn_url": esc(manual_cdn_url),
         "manual_url": esc(manual_url), "fast_url": esc(fast_url),
         "live_block": live_block,
+        "upstream_block": upstream_block,
         "sugg_block": sugg_block, "streak_block": streak_block,
         "mirror_pct": int(round(status.get("mirror_stats", {}).get("cdn_ratio", 0) * 100)),
         "up_rows": "".join(up_rows) or "<tr><td colspan=5>暂无数据</td></tr>",

@@ -1,7 +1,22 @@
 {
-  "_comment": "上游配置源清单：采集自 GitHub 上 star 排名靠前的 TVBox 相关项目。status 由探活脚本自动回写。",
-  "updated": "2026-12-01",
+  "_comment": "上游配置源清单：采集自 GitHub 上 star 排名靠前的 TVBox 相关项目。origin=auto 为高星自动发现，origin=self 为自建订阅体检（默认不回灌接口、不写进对外多仓），其余为手录稳定源。status 由探活脚本自动回写。",
+  "updated": "2026-12-02",
   "sources": [
+    {
+      "name": "[自建]huye0128 聚合订阅",
+      "url": "https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/tvbox.json",
+      "mirrors": [
+        "https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox.json",
+        "https://fastly.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox.json",
+        "https://cdn.jsdmirror.com/gh/huye0128/tvbox-subscription@main/output/tvbox.json"
+      ],
+      "upstream": "https://github.com/huye0128/tvbox-subscription",
+      "origin": "self",
+      "enabled": true,
+      "include_in_multi": false,
+      "collect_apis": false,
+      "note": "自身订阅只做每日可达性体检；不回灌 CMS 接口、不写进对外多仓，避免自引用闭环。想让别人在多仓列表里看到本订阅，把 include_in_multi 改为 true。"
+    },
     {
       "name": "[自动]tvbox-0825",
       "url": "https://raw.githubusercontent.com/qist/tvbox/master/0825.json",

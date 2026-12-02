@@ -61,6 +61,25 @@ def url_host(u):
         return ""
 
 
+def self_repos(up_cfg):
+    """推导「自己」的仓库 full_name，自动发现时跳过，避免把自己加成上游重复一遍。
+
+    来源：config/upstreams.json 里 origin=self 条目的 upstream 字段 +
+    Actions 注入的 GITHUB_REPOSITORY。
+    """
+    out = set()
+    for s in up_cfg.get("sources", []):
+        if s.get("origin") != "self":
+            continue
+        m = re.search(r"github\.com/([^/]+/[^/]+)", s.get("upstream", ""))
+        if m:
+            out.add(m.group(1).lower().rstrip("/"))
+    slug = os.environ.get("GITHUB_REPOSITORY", "").strip().lower()
+    if "/" in slug:
+        out.add(slug)
+    return out
+
+
 def add_to_blacklist(hosts):
     """把已失效上游的域名加入黑名单；hosts 为域名集合/列表。返回新增域名数。"""
     domains = load_blacklist()
@@ -307,9 +326,11 @@ def _run(args):
             if u:
                 existing.add(url_key(u))
 
+    own_repos = self_repos(up_cfg)
     print("[1/3] 搜索高星仓库 (star >= %d)..." % args.min_stars)
     repos = search_repos(token, args.min_stars, args.per_query, set())
-    print("  找到 %d 个候选仓库" % len(repos))
+    repos = [r for r in repos if r["full_name"].lower() not in own_repos]
+    print("  找到 %d 个候选仓库 (已排除自身仓库 %d 个)" % (len(repos), len(own_repos)))
 
     print("[2/3] 检查仓库配置文件...")
     candidates = []
