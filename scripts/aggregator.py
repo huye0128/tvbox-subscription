@@ -186,6 +186,22 @@ def ensure_mirrors(src):
     return mirrors
 
 
+def mirror_label(url):
+    """给 CDN 线路起一个短标签，用于直播源名称后缀，便于用户手动切换。"""
+    host = urllib.parse.urlparse(url).netloc.lower()
+    if "jsdmirror" in host:
+        return "镜像"
+    if host.startswith("fastly."):
+        return "Fastly"
+    if "jsdelivr" in host:
+        return "jsDelivr"
+    if "raw.githubusercontent" in host:
+        return "直连"
+    if "gh-proxy" in host or "ghfast" in host or "ghproxy" in host:
+        return "加速"
+    return (host[:14] or "备用")
+
+
 def is_cdn_url(url):
     """判断是否 CDN/加速镜像地址（用于选路时优先）。"""
     h = (urllib.parse.urlparse(url).hostname or "").lower()
@@ -534,8 +550,11 @@ def atomic_write_json(path, data):
 def atomic_write_text(path, text):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     tmp = path + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        f.write(text)
+    # newline="\n" 强制 LF：Windows 文本模式默认把 \n 转成 \r\n，
+    # 而 TVBox 的 txt 直播解析器按行切分且不 trim \r，会让 URL 末尾带上 \r
+    # 导致整行匹配失败、频道列表全空。上游 result.txt 本身即为 LF。
+    with open(tmp, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text.replace("\r\n", "\n").replace("\r", "\n"))
     os.replace(tmp, path)
     print("  written:", os.path.relpath(path, ROOT))
 
@@ -827,22 +846,31 @@ def probe_live_sources(live_cfg, timeout=8, workers=8, dry_run=False):
             if n >= purify.get("min_channels", 100):
                 out_name = purify.get("output", "live.txt")
                 atomic_write_text(os.path.join(OUTPUT_DIR, out_name), cleaned)
-                status["聚合直播(净化)"] = {
-                    "state": "ok", "url": self_url["primary"], "via": "self",
-                    "ms": 0, "channels": n, "format": "txt",
-                    "raw": self_url["primary"], "self_hosted": True,
-                    "purified": {"dropped": count_live_channels(raw) - n},
-                    "tried": [],
-                }
-                print("    [净化] 生成 %s：%d 频道（去掉 %d 个伪频道）" % (
-                    out_name, n, count_live_channels(raw) - n))
+                dropped = count_live_channels(raw) - n
+                # 主源 + 全部备用线路都作为独立直播源输出。
+                # 盒子端某条 CDN 被 DNS 污染/超时时，直接在直播源列表切下一条即可，
+                # 不必改配置，也不会「一个源不通就整页全空」。
+                line_list = [("", self_url["primary"])] + [
+                    ("·%s" % mirror_label(u), u) for u in (self_url.get("mirrors") or [])]
+                for rank, (suffix, u) in enumerate(line_list):
+                    status["聚合直播(净化)%s" % suffix] = {
+                        "state": "ok", "url": u, "via": "self",
+                        "ms": 0, "channels": n, "format": "txt",
+                        "raw": self_url["primary"], "self_hosted": True,
+                        "self_rank": rank,
+                        "purified": {"dropped": dropped},
+                        "tried": [],
+                    }
+                print("    [净化] 生成 %s：%d 频道（去掉 %d 个伪频道），%d 条线路可选" % (
+                    out_name, n, dropped, len(line_list)))
             else:
                 print("    [warn] 净化后频道不足(%d)，跳过自托管源" % n)
 
-    # 排序：自托管净化源置顶，其余按频道数降序。
+    # 排序：自托管净化源置顶（主线路在前），其余按频道数降序。
     # TVBox 打开直播默认选中第一个源，主力源必须排在最前，避免受限源/空分组占首屏。
     ordered = sorted(status.items(), key=lambda kv: (
         0 if kv[1].get("self_hosted") else 1,
+        kv[1].get("self_rank", 9),
         -kv[1].get("channels", 0), kv[0]))
     lives = [{"name": n, "type": 0, "url": st["url"], "playerType": 1}
              for n, st in ordered if st.get("state") == "ok"]
@@ -962,6 +990,7 @@ def build_outputs(sites, upstream_status, live_cfg, dry_run=False, upstream_cfg=
         # 受限源排在前面被误判为「频道为空」。
         ordered = sorted(live_status.items(), key=lambda kv: (
             0 if kv[1].get("self_hosted") else 1,
+            kv[1].get("self_rank", 9),
             -kv[1].get("channels", 0), kv[0]))
         lives = [{"name": n, "type": 0, "url": st["url"], "playerType": 1}
                  for n, st in ordered if st.get("state") == "ok"]

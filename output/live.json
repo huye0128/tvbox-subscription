@@ -3,7 +3,25 @@
     {
       "name": "聚合直播(净化)",
       "type": 0,
+      "url": "https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live.txt",
+      "playerType": 1
+    },
+    {
+      "name": "聚合直播(净化)·Fastly",
+      "type": 0,
+      "url": "https://fastly.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live.txt",
+      "playerType": 1
+    },
+    {
+      "name": "聚合直播(净化)·镜像",
+      "type": 0,
       "url": "https://cdn.jsdmirror.com/gh/huye0128/tvbox-subscription@main/output/live.txt",
+      "playerType": 1
+    },
+    {
+      "name": "聚合直播(净化)·直连",
+      "type": 0,
+      "url": "https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/live.txt",
       "playerType": 1
     },
     {

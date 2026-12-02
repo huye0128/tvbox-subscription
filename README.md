@@ -61,12 +61,12 @@
 | 用途 | 地址 |
 | --- | --- |
 | 直播配置（CDN 加速） | `https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live.json` |
-| **纯净频道列表（推荐，可直接当直播源）** | `https://cdn.jsdmirror.com/gh/huye0128/tvbox-subscription@main/output/live.txt` |
-| 纯净频道列表（jsDelivr 官方） | `https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live.txt` |
+| **纯净频道列表（推荐，可直接当直播源）** | `https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live.txt` |
+| 纯净频道列表（备用镜像） | `https://cdn.jsdmirror.com/gh/huye0128/tvbox-subscription@main/output/live.txt` |
 
 > `live.txt` 每日从上游拉取并**净化**：约 1600+ 频道、40 个分组，第一个分组就是「📺央视频道」。地址固定不变。
 
-### 之前「频道为空」的 4 个原因（已全部修复）
+### 已修复的 5 个「频道为空」原因
 
 | # | 原因 | 修复 |
 | --- | --- | --- |
@@ -74,10 +74,22 @@
 | 2 | 主订阅 `tvbox.json` 的 `lives` 为空 | `live.json` / `tvbox.json` / `tvbox-fast.json` 统一内置同一份 `lives`（Gatekeeper R14 强制校验） |
 | 3 | 上游 iptv-api txt 首个分组是「🕘️更新时间」时间戳伪分组，TVBox 默认选中它 → 看着像空的 | 每日净化生成自托管 `output/live.txt`，去掉伪分组，并把该源**置顶**为 `lives` 第一项 |
 | 4 | 两个受限源（YueChan 港台 403、ngo5 移动内网）排在首屏，加载慢且播放失败 | 默认禁用；`lives` 按「净化源 → 频道数降序」排序，主力源始终在前 |
+| 5 | **`live.txt` 在 Windows 上被写成 CRLF 换行**，TVBox 按行解析后 URL 末尾带 `\r`，整行匹配失败 → 列表全空 | 写文件强制 `newline="\n"`（LF），并剥除已存在的 `\r`。上游本身即为 LF，此前是本地写入引入的回归 |
+
+**`lives` 现在内置 4 条自托管线路**（`聚合直播(净化)` / `·Fastly` / `·镜像` / `·直连`）。盒子端某条 CDN 被 DNS 污染或超时时，直接在直播源列表切下一条即可，不必改配置。
+
+填的是独立直播配置时，`live.txt` 首选走官方 `cdn.jsdelivr.net`（TVBox 生态事实标准，盒子端可达性最好），`cdn.jsdmirror.com` 作为备用镜像。
+
+### 在盒子上仍为空？按这个顺序排查
+
+1. **清缓存**：TVBox 切换配置后常读旧数据。设置 → 应用 → TVBox → 存储 → 清除缓存，或直接重启 App。
+2. **确认填对位置**：`live.txt` 填「直播地址」；`live.json` / `tvbox.json` 填「配置地址」。**把 JSON 配置填进「直播地址」是最常见误操作**，客户端会把 JSON 文本当频道列表解析，结果必然为空。
+3. **换线路**：直播源列表里依次试 `聚合直播(净化)` → `·Fastly` → `·镜像` → `·直连`，四条都空才是配置问题。
+4. **Android 9+ 明文 HTTP**：`live.txt` 里约一半流是 `http://`。部分客户端默认禁止明文流量，需在「设置 → 高级/网络」里开启「允许 HTTP 请求」或 `usesCleartextTraffic`。
+5. **等缓存**：jsDelivr 系更新有 10–30 分钟延迟，急用可换 raw 直连。
+6. **看日志**：Actions 最近一次运行里的「直播源探活」段，以及看板「直播源选路」区块，会给出每条线路的实测频道数。
 
 > 需要港台 / 移动内网源时，把 `config/live.json` 对应项的 `enabled` 改回 `true` 即可。
-
-**排查顺序**：浏览器打开 `live.txt` 确认有频道行 → 确认填的是「直播地址」而非「配置地址」→ 用 jsDelivr 系时等 10-30 分钟缓存（或换 raw 直连加时间戳）→ 仍为空就看 Actions 最近一次运行里的「直播源探活」日志与看板「直播源选路」区块。
 
 ### 国内加速线路（实测，多仓 multi.json 同样适用）
 
