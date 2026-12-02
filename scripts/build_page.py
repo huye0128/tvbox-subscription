@@ -129,7 +129,7 @@ def main():
             for n, v in live_status.items())
         live_block = ("<section><h2>直播源选路（raw / CDN 实测）</h2><table>"
                       "<tr><th>名称</th><th>状态</th><th>频道数</th><th>线路</th><th>实际使用地址</th></tr>%s</table>"
-                      "<p class='note'>优先选用可用的 CDN 镜像，避免盒子直连 raw.githubusercontent.com 超时导致频道列表为空。</p></section>"
+                      "<p class='note'>优先选用可用的 CDN 镜像，避免盒子直连 raw.githubusercontent.com 超时导致频道列表为空；「聚合直播(净化)」为自托管源，已去掉上游的时间戳伪分组并置顶，打开直播即见央视频道。</p></section>"
                       % live_rows)
     else:
         live_block = ""

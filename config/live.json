@@ -1,6 +1,22 @@
 {
-  "_comment": "直播源清单，来自 GitHub 高星 IPTV 项目，探活仅验证地址可达（不验证每条流）。",
-  "updated": "2026-12-01",
+  "_comment": "直播源清单，来自 GitHub 高星 IPTV 项目。每日探活：逐源实测 raw + 全部 CDN 镜像、校验真实频道数，并净化生成自托管的 output/live.txt（地址固定不变）。",
+  "updated": "2026-12-02",
+  "purify": {
+    "enabled": true,
+    "source_name": "iptv-api 聚合(txt)",
+    "output": "live.txt",
+    "drop_groups": ["更新时间", "更新"],
+    "min_channels": 100,
+    "_comment": "上游 txt 第一个分组是「🕘️更新时间」时间戳伪分组，TVBox 打开直播默认选中它，看起来像频道为空。净化后第一个分组即为央视频道。频道数不足 min_channels 时跳过净化，回退上游直连。"
+  },
+  "self_url": {
+    "primary": "https://cdn.jsdmirror.com/gh/huye0128/tvbox-subscription@main/output/live.txt",
+    "mirrors": [
+      "https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live.txt",
+      "https://fastly.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live.txt",
+      "https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/live.txt"
+    ]
+  },
   "sources": [
     {
       "name": "iptv-api 聚合(m3u)",
@@ -25,8 +41,8 @@
       "mirrors": ["https://cdn.jsdelivr.net/gh/YueChan/Live@main/GNTV.m3u"],
       "format": "m3u",
       "upstream": "https://github.com/YueChan/Live",
-      "enabled": true,
-      "note": "台湾频道，CloudFront 对大陆 IP 返回 403，仅台湾网络/海外可用"
+      "enabled": false,
+      "note": "台湾频道，CloudFront 对大陆 IP 返回 403；默认禁用以免拖慢首屏，仅台湾网络/海外可把 enabled 改回 true。"
     },
     {
       "name": "ngo5 IPTV(IPv4)",
@@ -34,8 +50,8 @@
       "mirrors": ["https://cdn.jsdelivr.net/gh/ngo5/IPTV@main/m3u/ipv4.m3u"],
       "format": "m3u",
       "upstream": "https://github.com/ngo5/IPTV",
-      "enabled": true,
-      "note": "中国移动 PLTV 内网流，仅移动宽带可用"
+      "enabled": false,
+      "note": "中国移动 PLTV 内网流，仅移动宽带可用；默认禁用，移动宽带可把 enabled 改回 true。"
     }
   ]
 }

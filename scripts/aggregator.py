@@ -748,7 +748,31 @@ def count_live_channels(text):
     return 0
 
 
-def probe_live_sources(live_cfg, timeout=8, workers=8):
+def purify_live_txt(text, drop_groups):
+    """去掉时间戳等伪分组，让 TVBox 打开直播时第一个分组就是真实频道。
+
+    上游 iptv-api 的 txt 首个分组是「🕘️更新时间」，里面只有一条时间戳伪频道；
+    TVBox 默认选中第一个分组，用户看到的就是「频道为空」。
+    """
+    out, skipping = [], False
+    for ln in text.splitlines():
+        s = ln.strip()
+        if not s:
+            continue
+        if "#genre#" in s:
+            title = s.split(",")[0]
+            skipping = any(k in title for k in drop_groups)
+            if skipping:
+                continue
+            out.append(ln)
+            continue
+        if skipping:
+            continue
+        out.append(ln)
+    return "\n".join(out) + "\n" if out else ""
+
+
+def probe_live_sources(live_cfg, timeout=8, workers=8, dry_run=False):
     """实测直播源的 raw 与全部 CDN 镜像，选可用且延迟最低的地址。
 
     国内电视盒子直连 raw.githubusercontent.com 经常超时，导致客户端频道列表为空；
@@ -763,7 +787,7 @@ def probe_live_sources(live_cfg, timeout=8, workers=8):
     def check(src):
         urls = [("raw", src["url"])]
         urls += [("cdn%d" % i, m) for i, m in enumerate(ensure_mirrors(src))]
-        candidates, tried = [], []
+        candidates, tried, best_body = [], [], ""
         for label, u in urls:
             st, body, ms, err = http_get(u, timeout=timeout, limit=6 * 1024 * 1024)
             ch = count_live_channels(body) if st == 200 else 0
@@ -771,29 +795,61 @@ def probe_live_sources(live_cfg, timeout=8, workers=8):
                           "ms": ms if ch else 0, "channels": ch, "error": err})
             if ch > 0:
                 candidates.append((ms, label, u, ch))
+                if not best_body:
+                    best_body = body
         if not candidates:
             return src, {"state": "dead", "url": src["url"], "channels": 0,
-                         "raw": src["url"], "tried": tried}
+                         "raw": src["url"], "tried": tried}, ""
         # CDN 优先（国内可达性远好于 raw），同类按实测延迟排序
         cdn = [c for c in candidates if c[1].startswith("cdn")]
         ms, label, url, ch = sorted(cdn or candidates, key=lambda c: (c[0], c[1]))[0]
         return src, {"state": "ok", "url": url, "via": label, "ms": ms,
                      "channels": ch, "format": src.get("format", ""),
-                     "raw": src["url"], "tried": tried}
+                     "raw": src["url"], "tried": tried}, best_body
 
-    status = {}
+    status, bodies = {}, {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as ex:
         futures = [ex.submit(check, s) for s in sources]
         for f in concurrent.futures.as_completed(futures):
-            src, st = f.result()
+            src, st, body = f.result()
             status[src["name"]] = st
+            if body:
+                bodies[src["name"]] = body
 
+    # 净化：生成自托管 live.txt（去掉时间戳伪分组），地址固定不变、走国内 CDN
+    purify = (live_cfg or {}).get("purify") or {}
+    self_url = (live_cfg or {}).get("self_url") or {}
+    if purify.get("enabled") and self_url.get("primary") and not dry_run:
+        raw = bodies.get(purify.get("source_name", ""), "")
+        if raw:
+            cleaned = purify_live_txt(raw, purify.get("drop_groups", []))
+            n = count_live_channels(cleaned)
+            if n >= purify.get("min_channels", 100):
+                out_name = purify.get("output", "live.txt")
+                atomic_write_text(os.path.join(OUTPUT_DIR, out_name), cleaned)
+                status["聚合直播(净化)"] = {
+                    "state": "ok", "url": self_url["primary"], "via": "self",
+                    "ms": 0, "channels": n, "format": "txt",
+                    "raw": self_url["primary"], "self_hosted": True,
+                    "purified": {"dropped": count_live_channels(raw) - n},
+                    "tried": [],
+                }
+                print("    [净化] 生成 %s：%d 频道（去掉 %d 个伪频道）" % (
+                    out_name, n, count_live_channels(raw) - n))
+            else:
+                print("    [warn] 净化后频道不足(%d)，跳过自托管源" % n)
+
+    # 排序：自托管净化源置顶，其余按频道数降序。
+    # TVBox 打开直播默认选中第一个源，主力源必须排在最前，避免受限源/空分组占首屏。
+    ordered = sorted(status.items(), key=lambda kv: (
+        0 if kv[1].get("self_hosted") else 1,
+        -kv[1].get("channels", 0), kv[0]))
     lives = [{"name": n, "type": 0, "url": st["url"], "playerType": 1}
-             for n, st in status.items() if st.get("state") == "ok"]
+             for n, st in ordered if st.get("state") == "ok"]
     ok = len(lives)
     print("  直播源探活: %d/%d 可用, 共 %d 频道" % (
         ok, len(sources), sum(v.get("channels", 0) for v in status.values())))
-    for n, st in status.items():
+    for n, st in ordered:
         print("    %-24s %-5s %5d 频道  %s" % (
             n[:24], st.get("via", "-"), st.get("channels", 0),
             ("%dms" % st["ms"]) if st.get("ms") else ""))
@@ -900,9 +956,15 @@ def build_outputs(sites, upstream_status, live_cfg, dry_run=False, upstream_cfg=
                                for s in sites if s.get("consecutive_failures", 0) > 0]}
 
     if live_status:
-        # 使用探活选路结果（CDN 优先），只保留确实能解析出频道的源
+        # 使用探活选路结果（CDN 优先），只保留确实能解析出频道的源。
+        # 排序：自托管净化源置顶，其余按频道数降序。TVBox 打开直播默认选中
+        # 第一个源，必须让「打开即见央视频道」的净化源占首屏，避免伪分组/
+        # 受限源排在前面被误判为「频道为空」。
+        ordered = sorted(live_status.items(), key=lambda kv: (
+            0 if kv[1].get("self_hosted") else 1,
+            -kv[1].get("channels", 0), kv[0]))
         lives = [{"name": n, "type": 0, "url": st["url"], "playerType": 1}
-                 for n, st in live_status.items() if st.get("state") == "ok"]
+                 for n, st in ordered if st.get("state") == "ok"]
     else:
         # 兼容未探活的调用方（单测 / --skip-probe）
         lives = [{"name": s["name"], "type": 0, "url": s["url"], "playerType": 1}
@@ -990,7 +1052,7 @@ def main():
     # 直播源单独探活：raw 与全部 CDN 镜像实测后选路，避免盒子直连 raw 超时导致频道为空
     if not args.skip_probe:
         print("[2.5/4] 直播源探活选路...")
-        _, live_status = probe_live_sources(live_cfg, args.timeout)
+        _, live_status = probe_live_sources(live_cfg, args.timeout, dry_run=args.dry_run)
     else:
         live_status = {}
 

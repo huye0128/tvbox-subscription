@@ -52,6 +52,33 @@
 | 直播源 | `https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live.json` |
 | 实时无缓存（把上面 CDN 前缀换成 raw 直连） | `https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/<文件名>` |
 
+## 直播导入（频道为空怎么办）
+
+**最省事**：不用单独填直播地址。`tvbox.json` / `tvbox-fast.json` / 多仓配置都已内置 `lives`，填一次即有「点播 + 直播」。
+
+若要单独填，把下面任一地址填进 TVBox「设置 → 直播地址」：
+
+| 用途 | 地址 |
+| --- | --- |
+| 直播配置（CDN 加速） | `https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live.json` |
+| **纯净频道列表（推荐，可直接当直播源）** | `https://cdn.jsdmirror.com/gh/huye0128/tvbox-subscription@main/output/live.txt` |
+| 纯净频道列表（jsDelivr 官方） | `https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live.txt` |
+
+> `live.txt` 每日从上游拉取并**净化**：约 1600+ 频道、40 个分组，第一个分组就是「📺央视频道」。地址固定不变。
+
+### 之前「频道为空」的 4 个原因（已全部修复）
+
+| # | 原因 | 修复 |
+| --- | --- | --- |
+| 1 | 直播源写死 `raw.githubusercontent.com`，国内盒子超时 → 空列表 | 逐源实测 raw + 全部 CDN 镜像，CDN 优先选路，并校验真实频道数（M3U/TXT/JSON） |
+| 2 | 主订阅 `tvbox.json` 的 `lives` 为空 | `live.json` / `tvbox.json` / `tvbox-fast.json` 统一内置同一份 `lives`（Gatekeeper R14 强制校验） |
+| 3 | 上游 iptv-api txt 首个分组是「🕘️更新时间」时间戳伪分组，TVBox 默认选中它 → 看着像空的 | 每日净化生成自托管 `output/live.txt`，去掉伪分组，并把该源**置顶**为 `lives` 第一项 |
+| 4 | 两个受限源（YueChan 港台 403、ngo5 移动内网）排在首屏，加载慢且播放失败 | 默认禁用；`lives` 按「净化源 → 频道数降序」排序，主力源始终在前 |
+
+> 需要港台 / 移动内网源时，把 `config/live.json` 对应项的 `enabled` 改回 `true` 即可。
+
+**排查顺序**：浏览器打开 `live.txt` 确认有频道行 → 确认填的是「直播地址」而非「配置地址」→ 用 jsDelivr 系时等 10-30 分钟缓存（或换 raw 直连加时间戳）→ 仍为空就看 Actions 最近一次运行里的「直播源探活」日志与看板「直播源选路」区块。
+
 ### 国内加速线路（实测，多仓 multi.json 同样适用）
 
 把 `output/tvbox.json` 换成 `output/multi.json` 即为多仓加速地址。按实测速度排序：
@@ -100,8 +127,9 @@
 | `output/multi.json` | 支持多仓的客户端 | 多仓聚合 `urls`，含自动发现源 |
 | `output/multi-manual.json` | 支持多仓的客户端 | 仅手录稳定源，集合不随自动发现漂移 |
 | `output/tvbox-fast.json` | TVBox / 影视仓 | 免登在线 + 延迟 < 1.5s 的快速精选 |
-| `output/live.json` | TVBox 系客户端 | 直播源 `lives` 配置（CDN 选路后地址，同时内置于 `tvbox.json` / `tvbox-fast.json`） |
-| `output/status.json` 的 `live_status` | 内部 / 看板 | 逐源 raw 与 CDN 的延迟、频道数、最终选路 |
+| `output/live.json` | TVBox 系客户端 | 直播源 `lives` 配置（CDN 选路后地址，净化源置顶；同时内置于 `tvbox.json` / `tvbox-fast.json`） |
+| `output/live.txt` | TVBox 系客户端 / 直接当直播源 | 每日从上游拉取并**净化**（去时间戳伪分组）的自托管频道列表，地址固定不变 |
+| `output/status.json` 的 `live_status` | 内部 / 看板 | 逐源 raw 与 CDN 的延迟、频道数、最终选路，含净化源记录 |
 | `output/healthy.json` | 脚本 / 看板 | 仅可用接口，附延迟、条数、可搜标记 |
 | `output/status.json` | 内部 | 探活统计、逐源状态、失败域名建议、连续失败记录 |
 | `output/history/` | 内部 | 最近 8 期历史快照，逐接口连续失败次数 |
@@ -113,8 +141,9 @@
 2. **采集**：`config/upstreams.json` 收录高星项目的配置地址（含自动发现的）。先用 raw 直连确认源站真实存在，再校验内容是否为有效配置体（JSON 配置键 / 接口行），CDN 缓存残留的 HTML、重定向页、图片一律判失效并剔除；确认有效后才挑选可用的 jsDelivr 加速镜像写入多仓。**因此失效上游不会进入 `multi.json`**。
 3. **提取**：`config/api_seeds.json` 是真实 CMS API 种子清单；同时从各上游配置里递归解析出 `api.php/provide/vod` 类接口，自动跳过需要 jar 的 Spider（type 3/4）站点。
 4. **探活**：对每个接口按真实 CMS 请求形态（`wd=关键词&ac=detail`、`ac=detail&pg=1` 等）逐条验证。判定已收紧：同一条目必须同时有名称与合法 `http(s)://域名/...` 播放地址、返回码须为成功、且至少半数条目有效才算可用；单纯出现 `http` 字样、空列表、HTML 错误页一律不算。网络层失败（DNS/TLS/超时）只判「未验证」不判死。**成人内容默认过滤**（名称与域名/路径双重检查，种子清单也统一过滤，漏网的「黄色仓库 / 湿乐园 / 91-精品」等已拦截）。
-5. **去重**：以规范化地址（scheme + host + path，忽略探测参数）为键去重，按延迟排序。
-6. **生成**：一次产出六种订阅格式，原子写入避免半成品。
+5. **直播处理**：`config/live.json` 逐源实测 raw + 全部 CDN 镜像并校验真实频道数（M3U/TXT/JSON，HTML 缓存页判失效），CDN 优先选路；再把 iptv-api 的 txt 去掉「🕘️更新时间」时间戳伪分组，净化成自托管的 `output/live.txt`（地址固定不变）。`lives` 按「净化源 → 频道数降序」排序后置顶，并统一写入 `live.json` / `tvbox.json` / `tvbox-fast.json`。
+6. **去重**：以规范化地址（scheme + host + path，忽略探测参数）为键去重，按延迟排序。
+7. **生成**：一次产出全部订阅格式与净化直播列表，原子写入避免半成品；发布前由 Gatekeeper 19 项硬门禁校验，任一失败即中止。
 
 ## 本地运行
 
