@@ -767,6 +767,48 @@ def count_live_channels(text):
     return 0
 
 
+def build_live_mini(text, cfg):
+    """生成极简诊断源：只保留指定分组、每个频道仅 1 条线路。
+
+    用途是二分定位「频道为空」的原因：完整源 1618 行 / 单频道最多重复 10 次，
+    低配盒子解析可能超时或 OOM。若极简源（约 3 KB）能出频道而完整源不行，
+    说明瓶颈在文件体积/重复度；若两者都空，则是客户端没拉到文件（填错位置、
+    缓存、CDN 不可达），与文件内容无关。
+    """
+    keep = list(cfg.get("groups") or [])
+    per_group = int(cfg.get("per_group", 20))
+    groups, cur = [], None
+    for ln in text.splitlines():
+        s = ln.strip()
+        if not s:
+            continue
+        if "#genre#" in s:
+            cur = [s.split(",")[0].strip(), []]
+            groups.append(cur)
+            continue
+        if cur is None or "://" not in s:
+            continue
+        cur[1].append(s)
+
+    out = []
+    for title, lines in groups:
+        if keep and not any(k in title for k in keep):
+            continue
+        seen, picked = set(), []
+        for ln in lines:
+            name = ln.split(",", 1)[0].strip()
+            if name in seen:
+                continue
+            seen.add(name)
+            picked.append(ln)
+            if len(picked) >= per_group:
+                break
+        if picked:
+            out.append("%s,#genre#" % title)
+            out.extend(picked)
+    return "\n".join(out) + "\n" if out else ""
+
+
 def purify_live_txt(text, drop_groups):
     """去掉时间戳等伪分组，让 TVBox 打开直播时第一个分组就是真实频道。
 
@@ -863,6 +905,16 @@ def probe_live_sources(live_cfg, timeout=8, workers=8, dry_run=False):
                     }
                 print("    [净化] 生成 %s：%d 频道（去掉 %d 个伪频道），%d 条线路可选" % (
                     out_name, n, dropped, len(line_list)))
+                # 极简诊断源：用于区分「文件太大解析不了」与「客户端没拉到文件」
+                mini_cfg = purify.get("mini") or {}
+                if mini_cfg.get("enabled"):
+                    mini = build_live_mini(cleaned, mini_cfg)
+                    mn = count_live_channels(mini)
+                    if mn >= mini_cfg.get("min_channels", 10):
+                        mini_name = mini_cfg.get("output", "live-mini.txt")
+                        atomic_write_text(os.path.join(OUTPUT_DIR, mini_name), mini)
+                        print("    [净化] 生成 %s：%d 频道 / %d 字节（诊断用极简源）" % (
+                            mini_name, mn, len(mini.encode("utf-8"))))
             else:
                 print("    [warn] 净化后频道不足(%d)，跳过自托管源" % n)
 

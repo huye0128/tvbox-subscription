@@ -56,13 +56,15 @@
 
 **最省事**：不用单独填直播地址。`tvbox.json` / `tvbox-fast.json` / 多仓配置都已内置 `lives`，填一次即有「点播 + 直播」。
 
-若要单独填，把下面任一地址填进 TVBox「设置 → 直播地址」：
+若要单独填，**「直播地址」栏只填 `.txt` 直链**（该输入框期望 txt/m3u 频道列表；填 JSON 会被当文本解析，找不到 `#genre#` → 必然显示空的频道列表）：
 
 | 用途 | 地址 |
 | --- | --- |
-| 直播配置（CDN 加速） | `https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live.json` |
-| **纯净频道列表（推荐，可直接当直播源）** | `https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live.txt` |
+| **纯净频道列表（推荐，「直播地址」填这个）** | `https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live.txt` |
+| **极简诊断源（只有 3.4 KB，排障用）** | `https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live-mini.txt` |
 | 纯净频道列表（备用镜像） | `https://cdn.jsdmirror.com/gh/huye0128/tvbox-subscription@main/output/live.txt` |
+
+> ⚠️ `live.json` **不要填进「直播地址」**。它是 `{"lives":[...]}` 结构的 JSON 配置，只适用于「配置地址」栏（会覆盖点播配置），正常用法是由 `tvbox.json` 自动引入，无需单独填。
 
 > `live.txt` 每日从上游拉取并**净化**：约 1600+ 频道、40 个分组，第一个分组就是「📺央视频道」。地址固定不变。
 
@@ -74,7 +76,7 @@
 | 2 | 主订阅 `tvbox.json` 的 `lives` 为空 | `live.json` / `tvbox.json` / `tvbox-fast.json` 统一内置同一份 `lives`（Gatekeeper R14 强制校验） |
 | 3 | 上游 iptv-api txt 首个分组是「🕘️更新时间」时间戳伪分组，TVBox 默认选中它 → 看着像空的 | 每日净化生成自托管 `output/live.txt`，去掉伪分组，并把该源**置顶**为 `lives` 第一项 |
 | 4 | 两个受限源（YueChan 港台 403、ngo5 移动内网）排在首屏，加载慢且播放失败 | 默认禁用；`lives` 按「净化源 → 频道数降序」排序，主力源始终在前 |
-| 5 | **`live.txt` 在 Windows 上被写成 CRLF 换行**，TVBox 按行解析后 URL 末尾带 `\r`，整行匹配失败 → 列表全空 | 写文件强制 `newline="\n"`（LF），并剥除已存在的 `\r`。上游本身即为 LF，此前是本地写入引入的回归 |
+| 5 | `live.txt` 在 Windows 本地写入时曾被转成 CRLF（TVBox 按行解析后 URL 末尾带 `\r`，会导致选中频道播放失败） | 写文件强制 `newline="\n"` 并剥除已有 `\r`。**注：线上 blob 一直是 LF（`core.autocrlf` 在 `git add` 时已转回），所以这不是「列表为空」的根因，属防御性加固** |
 
 **`lives` 现在内置 4 条自托管线路**（`聚合直播(净化)` / `·Fastly` / `·镜像` / `·直连`）。盒子端某条 CDN 被 DNS 污染或超时时，直接在直播源列表切下一条即可，不必改配置。
 
@@ -82,8 +84,19 @@
 
 ### 在盒子上仍为空？按这个顺序排查
 
+**第 0 步 · 极简源二分（最快定位）**：把下面这个地址填进 TVBox「设置 → 直播地址」：
+
+```
+https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live-mini.txt
+```
+
+它只有 3.4 KB / 2 个分组 / 40 个频道、每频道 1 条线路，任何盒子都能秒解析。结果只有两种：
+
+- **极简源能出频道，完整源不行** → 瓶颈是完整文件太大或重复过多（1618 行、单频道最多重复 10 次），低配盒子解析超时。用极简源，或告诉我，我给完整源做去重精简。
+- **极简源也空** → 客户端根本没拉到文件，与文件内容无关，继续看下面 1–6 步。
+
 1. **清缓存**：TVBox 切换配置后常读旧数据。设置 → 应用 → TVBox → 存储 → 清除缓存，或直接重启 App。
-2. **确认填对位置**：`live.txt` 填「直播地址」；`live.json` / `tvbox.json` 填「配置地址」。**把 JSON 配置填进「直播地址」是最常见误操作**，客户端会把 JSON 文本当频道列表解析，结果必然为空。
+2. **确认填对位置**：`live.txt` 填「直播地址」；`live.json` / `tvbox.json` 填「配置地址」。**把 JSON 配置填进「直播地址」是最常见误操作**，客户端会把 JSON 文本当频道列表解析，结果必然为空。反之把 txt 填进「配置地址」也会让整个配置失效。
 3. **换线路**：直播源列表里依次试 `聚合直播(净化)` → `·Fastly` → `·镜像` → `·直连`，四条都空才是配置问题。
 4. **Android 9+ 明文 HTTP**：`live.txt` 里约一半流是 `http://`。部分客户端默认禁止明文流量，需在「设置 → 高级/网络」里开启「允许 HTTP 请求」或 `usesCleartextTraffic`。
 5. **等缓存**：jsDelivr 系更新有 10–30 分钟延迟，急用可换 raw 直连。
@@ -141,6 +154,7 @@
 | `output/tvbox-fast.json` | TVBox / 影视仓 | 免登在线 + 延迟 < 1.5s 的快速精选 |
 | `output/live.json` | TVBox 系客户端 | 直播源 `lives` 配置（CDN 选路后地址，净化源置顶；同时内置于 `tvbox.json` / `tvbox-fast.json`） |
 | `output/live.txt` | TVBox 系客户端 / 直接当直播源 | 每日从上游拉取并**净化**（去时间戳伪分组）的自托管频道列表，地址固定不变 |
+| `output/live-mini.txt` | TVBox 系客户端 | **诊断用极简源**：2 分组 / 40 频道 / 3.4 KB、每频道 1 条线路。用于二分定位「频道为空」是文件体积问题还是客户端没拉到文件 |
 | `output/status.json` 的 `live_status` | 内部 / 看板 | 逐源 raw 与 CDN 的延迟、频道数、最终选路，含净化源记录 |
 | `output/healthy.json` | 脚本 / 看板 | 仅可用接口，附延迟、条数、可搜标记 |
 | `output/status.json` | 内部 | 探活统计、逐源状态、失败域名建议、连续失败记录 |

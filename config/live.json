@@ -7,6 +7,14 @@
     "output": "live.txt",
     "drop_groups": ["更新时间", "更新"],
     "min_channels": 100,
+    "mini": {
+      "enabled": true,
+      "output": "live-mini.txt",
+      "groups": ["央视频道", "卫视频道"],
+      "per_group": 20,
+      "min_channels": 10,
+      "_comment": "极简诊断源：只含央视频道+卫视各 20 个频道、每频道 1 条线路（约 3KB）。用于二分定位「频道为空」：极简源能出频道说明瓶颈在文件体积/重复度；极简源也空说明客户端根本没拉到文件（填错位置、缓存、CDN 不可达）。"
+    },
     "_comment": "上游 txt 第一个分组是「🕘️更新时间」时间戳伪分组，TVBox 打开直播默认选中它，看起来像频道为空。净化后第一个分组即为央视频道。频道数不足 min_channels 时跳过净化，回退上游直连。"
   },
   "self_url": {
