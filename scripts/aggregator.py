@@ -767,6 +767,33 @@ def count_live_channels(text):
     return 0
 
 
+def build_live_m3u(text, cfg=None):
+    """把净化后的 txt 频道列表转成标准 M3U。
+
+    FongMi / 影视仓的 LiveParser 有两条独立路径：响应是 JSON 数组走 json()，
+    否则走 text() 逐行解析 txt。m3u 走的是成熟的 m3u() 分支，用
+    #EXTINF 的 group-title 建分组、逗号后者为频道名，是各客户端兼容性最好的格式。
+    """
+    out, group = [], ""
+    for ln in text.splitlines():
+        s = ln.strip()
+        if not s:
+            continue
+        if "#genre#" in s:
+            group = s.split(",")[0].strip()
+            continue
+        if "://" not in s or "," not in s:
+            continue
+        name, url = s.split(",", 1)
+        name, url = name.strip(), url.strip()
+        if not name or "://" not in url:
+            continue
+        g = ' group-title="%s"' % group.replace('"', "") if group else ""
+        out.append("#EXTINF:-1%s,%s" % (g, name))
+        out.append(url)
+    return "#EXTM3U\n" + "\n".join(out) + "\n" if out else ""
+
+
 def build_live_mini(text, cfg):
     """生成极简诊断源：只保留指定分组、每个频道仅 1 条线路。
 
@@ -906,6 +933,7 @@ def probe_live_sources(live_cfg, timeout=8, workers=8, dry_run=False):
                 print("    [净化] 生成 %s：%d 频道（去掉 %d 个伪频道），%d 条线路可选" % (
                     out_name, n, dropped, len(line_list)))
                 # 极简诊断源：用于区分「文件太大解析不了」与「客户端没拉到文件」
+                mini = ""
                 mini_cfg = purify.get("mini") or {}
                 if mini_cfg.get("enabled"):
                     mini = build_live_mini(cleaned, mini_cfg)
@@ -915,6 +943,18 @@ def probe_live_sources(live_cfg, timeout=8, workers=8, dry_run=False):
                         atomic_write_text(os.path.join(OUTPUT_DIR, mini_name), mini)
                         print("    [净化] 生成 %s：%d 频道 / %d 字节（诊断用极简源）" % (
                             mini_name, mn, len(mini.encode("utf-8"))))
+                    else:
+                        mini = ""
+                # M3U 格式：FongMi / 影视仓的 m3u 解析分支最成熟，兼容性最好
+                for src_txt, out_file, tag in ((cleaned, "live.m3u", "完整"),
+                                               (mini, "live-mini.m3u", "极简")):
+                    if not src_txt:
+                        continue
+                    m3u = build_live_m3u(src_txt)
+                    if m3u:
+                        atomic_write_text(os.path.join(OUTPUT_DIR, out_file), m3u)
+                        print("    [净化] 生成 %s：%d 频道 / %d 字节（%s M3U）" % (
+                            out_file, m3u.count("#EXTINF"), len(m3u.encode("utf-8")), tag))
             else:
                 print("    [warn] 净化后频道不足(%d)，跳过自托管源" % n)
 

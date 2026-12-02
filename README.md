@@ -56,17 +56,20 @@
 
 **最省事**：不用单独填直播地址。`tvbox.json` / `tvbox-fast.json` / 多仓配置都已内置 `lives`，填一次即有「点播 + 直播」。
 
-若要单独填，**「直播地址」栏只填 `.txt` 直链**（该输入框期望 txt/m3u 频道列表；填 JSON 会被当文本解析，找不到 `#genre#` → 必然显示空的频道列表）：
+若要单独填，**「直播地址」栏只填 m3u / txt 直链**：
 
 | 用途 | 地址 |
 | --- | --- |
-| **纯净频道列表（推荐，「直播地址」填这个）** | `https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live.txt` |
-| **极简诊断源（只有 3.4 KB，排障用）** | `https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live-mini.txt` |
-| 纯净频道列表（备用镜像） | `https://cdn.jsdmirror.com/gh/huye0128/tvbox-subscription@main/output/live.txt` |
+| **M3U（FongMi / 影视仓首选，兼容性最好）** | `https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live.m3u` |
+| **极简 M3U（5 KB，排障用）** | `https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live-mini.m3u` |
+| TXT 频道列表（同样可用） | `https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live.txt` |
+| 极简 TXT（3.4 KB） | `https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live-mini.txt` |
 
-> ⚠️ `live.json` **不要填进「直播地址」**。它是 `{"lives":[...]}` 结构的 JSON 配置，只适用于「配置地址」栏（会覆盖点播配置），正常用法是由 `tvbox.json` 自动引入，无需单独填。
+> ⚠️ **`live.json` 千万不要填进「直播地址」——这是「分组列表全空」的头号原因。**
+> FongMi / 影视仓的 `LiveParser.start()` 逻辑是：`if (Json.isArray(text)) json(...) else text(...)`。即**只有响应是 JSON 数组**才走 json 解析，否则一律按 txt 逐行读。
+> `live.json` 是 JSON **对象**（`{"lives":[...]}`），会被当 txt 解析：既没有 `#genre#` 建分组，也没有「名称,http://...」的频道行 → **一个分组都解析不出来**。
 
-> `live.txt` 每日从上游拉取并**净化**：约 1600+ 频道、40 个分组，第一个分组就是「📺央视频道」。地址固定不变。
+> `live.txt` / `live.m3u` 每日从上游拉取并**净化**：约 1600+ 频道、40 个分组，第一个分组就是「📺央视频道」。地址固定不变。
 
 ### 已修复的 5 个「频道为空」原因
 
@@ -84,19 +87,19 @@
 
 ### 在盒子上仍为空？按这个顺序排查
 
-**第 0 步 · 极简源二分（最快定位）**：把下面这个地址填进 TVBox「设置 → 直播地址」：
+**第 0 步 · 先确认格式对，再谈其他**：FongMi / 影视仓的「直播地址」只认 m3u / txt。**填 `live.json` 会 100% 全空**（原因见上一节）。正确填法：
 
 ```
-https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live-mini.txt
+https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live-mini.m3u
 ```
 
-它只有 3.4 KB / 2 个分组 / 40 个频道、每频道 1 条线路，任何盒子都能秒解析。结果只有两种：
+这是极简 M3U（5 KB / 2 分组 / 40 频道），任何盒子秒解析，用于二分定位：
 
 - **极简源能出频道，完整源不行** → 瓶颈是完整文件太大或重复过多（1618 行、单频道最多重复 10 次），低配盒子解析超时。用极简源，或告诉我，我给完整源做去重精简。
 - **极简源也空** → 客户端根本没拉到文件，与文件内容无关，继续看下面 1–6 步。
 
 1. **清缓存**：TVBox 切换配置后常读旧数据。设置 → 应用 → TVBox → 存储 → 清除缓存，或直接重启 App。
-2. **确认填对位置**：`live.txt` 填「直播地址」；`live.json` / `tvbox.json` 填「配置地址」。**把 JSON 配置填进「直播地址」是最常见误操作**，客户端会把 JSON 文本当频道列表解析，结果必然为空。反之把 txt 填进「配置地址」也会让整个配置失效。
+2. **确认填对位置**：m3u / txt 填「直播地址」；`live.json` / `tvbox.json` 填「配置地址」。**把 JSON 配置填进「直播地址」是最常见误操作**——FongMi 会把 JSON 对象当 txt 逐行读，一行业务行都匹配不上，表现为分组列表完全空白。反之把 txt 填进「配置地址」也会让整个配置失效。
 3. **换线路**：直播源列表里依次试 `聚合直播(净化)` → `·Fastly` → `·镜像` → `·直连`，四条都空才是配置问题。
 4. **Android 9+ 明文 HTTP**：`live.txt` 里约一半流是 `http://`。部分客户端默认禁止明文流量，需在「设置 → 高级/网络」里开启「允许 HTTP 请求」或 `usesCleartextTraffic`。
 5. **等缓存**：jsDelivr 系更新有 10–30 分钟延迟，急用可换 raw 直连。
@@ -154,7 +157,9 @@ https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live-mini.tx
 | `output/tvbox-fast.json` | TVBox / 影视仓 | 免登在线 + 延迟 < 1.5s 的快速精选 |
 | `output/live.json` | TVBox 系客户端 | 直播源 `lives` 配置（CDN 选路后地址，净化源置顶；同时内置于 `tvbox.json` / `tvbox-fast.json`） |
 | `output/live.txt` | TVBox 系客户端 / 直接当直播源 | 每日从上游拉取并**净化**（去时间戳伪分组）的自托管频道列表，地址固定不变 |
+| `output/live.m3u` | FongMi / 影视仓 / 各类播放器 | 同一份频道列表的 **M3U** 版本（`#EXTINF` + `group-title`），各客户端兼容性最好 |
 | `output/live-mini.txt` | TVBox 系客户端 | **诊断用极简源**：2 分组 / 40 频道 / 3.4 KB、每频道 1 条线路。用于二分定位「频道为空」是文件体积问题还是客户端没拉到文件 |
+| `output/live-mini.m3u` | FongMi / 影视仓 | 极简源的 M3U 版本，5 KB，排障首选 |
 | `output/status.json` 的 `live_status` | 内部 / 看板 | 逐源 raw 与 CDN 的延迟、频道数、最终选路，含净化源记录 |
 | `output/healthy.json` | 脚本 / 看板 | 仅可用接口，附延迟、条数、可搜标记 |
 | `output/status.json` | 内部 | 探活统计、逐源状态、失败域名建议、连续失败记录 |
