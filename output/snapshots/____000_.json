@@ -140,6 +140,30 @@
             "quickSearch": 1,
             "filterable": 0
         },
+        {
+            "key": "mk4K",
+            "name": "💝分享秒看",
+            "type": 3,
+            "api": "./PY/MiaoKan4K.py",
+            "searchable": 1,
+            "quickSearch": 1,
+            "filterable": 0
+        },
+    {
+            "key": "好好看",
+            "name": "💝分享好看",
+            "type": 3,
+            "api": "./PY/pack.js",
+            "ext": {
+                "appid": "hkan",
+                "channelid": "c300000",
+                "versionName": "3.3.9",
+                "host": "https://vcache.shkjbd.com",
+                "package": "com.hkanC300000V250930.T120445",
+                "sort": "dujia1,dujia",
+                "lineCount": 1
+            }
+        },
        
         {
             "key": "qkyy",
@@ -493,21 +517,6 @@
         "deviceModel": "V2309A"
       }
     },
-	{
-            "key": "好好看",
-            "name": "💝分享好看",
-            "type": 3,
-            "api": "./PY/pack.js",
-            "ext": {
-                "appid": "hkan",
-                "channelid": "c300000",
-                "versionName": "3.3.9",
-                "host": "https://vcache.shkjbd.com",
-                "package": "com.hkanC300000V250930.T120445",
-                "sort": "dujia1,dujia",
-                "lineCount": 1
-            }
-        },
  
 	{
       "key": "nn",

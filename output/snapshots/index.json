@@ -1,30 +1,12 @@
 {
-  "updated": "2026-12-02 08:05:52 UTC",
+  "updated": "2026-12-03 06:49:25 UTC",
   "count": 21,
   "items": [
-    {
-      "name": "[自动]files-m",
-      "file": "____files-m.json",
-      "source": "https://cdn.jsdelivr.net/gh/cyao2q/files@master/m.json",
-      "bytes": 19207
-    },
-    {
-      "name": "[自动]Tomorrow-caiji",
-      "file": "____Tomorrow-caiji.json",
-      "source": "https://cdn.jsdelivr.net/gh/tushen6/Tomorrow@master/caiji.json",
-      "bytes": 15296
-    },
     {
       "name": "[自动]tvbox-0821",
       "file": "____tvbox-0821.json",
       "source": "https://cdn.jsdelivr.net/gh/qist/tvbox@master/0821.json",
       "bytes": 23882
-    },
-    {
-      "name": "[自动]KatelyaTV-config.example",
-      "file": "____KatelyaTV-config.example.json",
-      "source": "https://cdn.jsdelivr.net/gh/katelya77/KatelyaTV@main/config.example.json",
-      "bytes": 1031
     },
     {
       "name": "[自动]gao-0707",
@@ -33,10 +15,10 @@
       "bytes": 457
     },
     {
-      "name": "OK影视(2hacc)",
-      "file": "OK___2hacc_.json",
-      "source": "https://cdn.jsdelivr.net/gh/2hacc/TVBox@main/oktv.json",
-      "bytes": 8400
+      "name": "潇洒",
+      "file": "__.json",
+      "source": "https://cdn.jsdelivr.net/gh/qist/tvbox@master/xiaosa/api.json",
+      "bytes": 29373
     },
     {
       "name": "[自动]tvbox-0825",
@@ -51,16 +33,10 @@
       "bytes": 51621
     },
     {
-      "name": "饭太硬(fty)",
-      "file": "____fty_.json",
-      "source": "https://fastly.jsdelivr.net/gh/qist/tvbox@master/fty.json",
-      "bytes": 11801
-    },
-    {
       "name": "饭太硬(极速jsm)",
       "file": "______jsm_.json",
       "source": "https://cdn.jsdelivr.net/gh/qist/tvbox@master/jsm.json",
-      "bytes": 48836
+      "bytes": 49418
     },
     {
       "name": "香雅情(XYQ)",
@@ -69,16 +45,16 @@
       "bytes": 24889
     },
     {
-      "name": "潇洒",
-      "file": "__.json",
-      "source": "https://cdn.jsdelivr.net/gh/qist/tvbox@master/xiaosa/api.json",
-      "bytes": 28791
+      "name": "歧人知道(tvbox)",
+      "file": "_____tvbox_.json",
+      "source": "https://cdn.jsdelivr.net/gh/qirenzhidao/tvbox18@main/tvbox.json",
+      "bytes": 947
     },
     {
-      "name": "noimank 多仓",
-      "file": "noimank___.json",
-      "source": "https://cdn.jsdelivr.net/gh/noimank/tvbox@main/tvboxmuti.json",
-      "bytes": 2084
+      "name": "饭太硬(fty)",
+      "file": "____fty_.json",
+      "source": "https://cdn.jsdelivr.net/gh/qist/tvbox@master/fty.json",
+      "bytes": 11801
     },
     {
       "name": "月光宝盒(max)",
@@ -87,28 +63,34 @@
       "bytes": 31205
     },
     {
+      "name": "[自动]files-m",
+      "file": "____files-m.json",
+      "source": "https://cdn.jsdelivr.net/gh/cyao2q/files@master/m.json",
+      "bytes": 19207
+    },
+    {
+      "name": "noimank 多仓",
+      "file": "noimank___.json",
+      "source": "https://cdn.jsdelivr.net/gh/noimank/tvbox@main/tvboxmuti.json",
+      "bytes": 2084
+    },
+    {
+      "name": "OK影视(2hacc)",
+      "file": "OK___2hacc_.json",
+      "source": "https://cdn.jsdelivr.net/gh/2hacc/TVBox@main/oktv.json",
+      "bytes": 8400
+    },
+    {
       "name": "DXAW(0)",
       "file": "DXAW_0_.json",
       "source": "https://cdn.jsdelivr.net/gh/dxawi/0@main/0.json",
       "bytes": 18598
     },
     {
-      "name": "歧人知道(tvbox)",
-      "file": "_____tvbox_.json",
-      "source": "https://cdn.jsdelivr.net/gh/qirenzhidao/tvbox18@main/tvbox.json",
-      "bytes": 947
-    },
-    {
-      "name": "猫影视(000)",
-      "file": "____000_.json",
-      "source": "https://cdn.jsdelivr.net/gh/maoystv/6@main/000.json",
-      "bytes": 63445
-    },
-    {
-      "name": "Txtv(0326)",
-      "file": "Txtv_0326_.json",
-      "source": "https://cdn.jsdelivr.net/gh/txtvv/txtv@main/tvbox/0326.json",
-      "bytes": 2508
+      "name": "[自动]KatelyaTV-config.example",
+      "file": "____KatelyaTV-config.example.json",
+      "source": "https://cdn.jsdelivr.net/gh/katelya77/KatelyaTV@main/config.example.json",
+      "bytes": 1031
     },
     {
       "name": "一木多线路",
@@ -123,10 +105,28 @@
       "bytes": 24573
     },
     {
+      "name": "Txtv(0326)",
+      "file": "Txtv_0326_.json",
+      "source": "https://cdn.jsdelivr.net/gh/txtvv/txtv@main/tvbox/0326.json",
+      "bytes": 2508
+    },
+    {
+      "name": "猫影视(000)",
+      "file": "____000_.json",
+      "source": "https://cdn.jsdelivr.net/gh/maoystv/6@main/000.json",
+      "bytes": 63685
+    },
+    {
+      "name": "[自动]Tomorrow-caiji",
+      "file": "____Tomorrow-caiji.json",
+      "source": "https://cdn.jsdelivr.net/gh/tushen6/Tomorrow@master/caiji.json",
+      "bytes": 15296
+    },
+    {
       "name": "[自建]本仓库聚合订阅",
       "file": "___________.json",
-      "source": "https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox.json",
-      "bytes": 25296
+      "source": "https://fastly.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox.json",
+      "bytes": 25235
     }
   ]
 }
