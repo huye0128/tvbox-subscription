@@ -114,5 +114,40 @@ class BuildPageOptimizedTest(unittest.TestCase):
         self.assertIn("upstream.json", page)
 
 
+class BeijingTimeTest(unittest.TestCase):
+    """页面时间必须显示北京时间，避免国内用户把 UTC 日期误读成「昨天」。"""
+
+    def test_convert_with_and_without_seconds(self):
+        self.assertEqual(B.beijing_time("2026-12-02 08:00 UTC"),
+                         ("2026-12-02 16:00", True))
+        self.assertEqual(B.beijing_time("2026-12-02 08:05:52 UTC"),
+                         ("2026-12-02 16:05", True))
+
+    def test_utc_midnight_becomes_same_day_morning(self):
+        # 北京 08:17 的任务在 UTC 是当天 00:17，不应显示成「昨天」
+        self.assertEqual(B.beijing_time("2026-12-03 00:17:00 UTC"),
+                         ("2026-12-03 08:17", True))
+
+    def test_cross_day_rollover(self):
+        self.assertEqual(B.beijing_time("2026-12-02 23:30 UTC"),
+                         ("2026-12-03 07:30", True))
+
+    def test_unparsable_value_is_returned_as_is(self):
+        self.assertEqual(B.beijing_time("yesterday"), ("yesterday", False))
+        self.assertEqual(B.beijing_time(""), ("", False))
+
+    def test_page_renders_beijing_time_and_keeps_utc_tooltip(self):
+        case = BuildPageOptimizedTest("test_page_has_new_sections_and_interactions")
+        case.setUp()
+        try:
+            page = case._run()
+            self.assertIn("更新：2026-12-02 16:00（北京时间）", page)
+            self.assertIn('title="UTC 2026-12-02 08:00 UTC"', page)
+            self.assertIn("最近更新 2026-12-02 16:00（北京时间）", page)
+            self.assertNotIn("更新：2026-12-02 08:00 UTC", page)
+        finally:
+            case.tearDown()
+
+
 if __name__ == "__main__":
     unittest.main()

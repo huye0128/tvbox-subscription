@@ -5,8 +5,10 @@ name: Daily Update
 
 on:
   schedule:
-    # 每天 UTC 00:00 = 北京时间 08:00（GitHub Actions cron 恒按 UTC 解析）
-    - cron: '0 0 * * *'
+    # 每天 UTC 00:17 = 北京时间 08:17（GitHub Actions cron 恒按 UTC 解析）
+    # 刻意避开整点：UTC 00:00 是 GitHub 调度负载最高时段，scheduled run 常被
+    # 延迟数小时甚至直接跳过；错开 17 分钟可显著提高按时触发率。
+    - cron: '17 0 * * *'
   workflow_dispatch:    # 支持在 Actions 页面手动触发
   push:                 # 改配置/脚本后自动刷新产物（自动提交只改 output/，不会触发循环）
     paths:

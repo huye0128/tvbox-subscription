@@ -245,7 +245,7 @@ section{padding:30px 0}.section-head{display:flex;align-items:flex-end;justify-c
         <button class="btn primary" type="button" data-copy="{{multi_cdn_url}}">复制多仓配置地址</button>
         <a class="btn ghost" href="#feeds">查看全部订阅</a>
       </div>
-      <div class="hero-tags"><span>每日 08:00 自动更新</span><span>CDN 优先选路</span><span>发布前 20 项门禁</span><span>内置直播</span></div>
+      <div class="hero-tags"><span>每日 08:17 自动更新</span><span>CDN 优先选路</span><span>发布前 20 项门禁</span><span>内置直播</span></div>
     </div>
     <aside class="hero-panel" aria-label="实时状态">
       <div class="panel-head"><span class="panel-title">实时运行状态</span><span class="live-pill"><i></i>自动巡检</span></div>
@@ -255,7 +255,7 @@ section{padding:30px 0}.section-head{display:flex;align-items:flex-end;justify-c
         <div class="metric"><b>{{site_count}}</b><span>订阅内置站点</span></div>
         <div class="metric"><b>{{live_count}}</b><span>直播频道</span></div>
       </div>
-      <div class="panel-foot"><span>更新：{{updated}}</span><span>门禁 {{gate_passed}} / {{gate_total}}</span></div>
+      <div class="panel-foot"><span title="UTC {{updated}}">更新：{{updated_display}}</span><span>门禁 {{gate_passed}} / {{gate_total}}</span></div>
     </aside>
   </div>
 
@@ -306,7 +306,7 @@ section{padding:30px 0}.section-head{display:flex;align-items:flex-end;justify-c
   </section>
 
   <section>
-    <div class="section-head"><div><div class="section-kicker">How it works</div><h2>工作原理</h2><p>一条全自动流水线，每天北京时间 08:00 运行。</p></div></div>
+    <div class="section-head"><div><div class="section-kicker">How it works</div><h2>工作原理</h2><p>一条全自动流水线，每天北京时间 08:17 运行。</p></div></div>
     <div class="flow">
       <div class="flow-item"><b>01 发现</b><span>搜索高星仓库</span></div>
       <div class="flow-item"><b>02 采集</b><span>拉取有效配置</span></div>
@@ -337,14 +337,14 @@ section{padding:30px 0}.section-head{display:flex;align-items:flex-end;justify-c
       <details open><summary>导入后没有内容怎么办？</summary><div class="faq-body"><p>先确认地址填在「配置地址」而不是「直播地址」。切换配置后清缓存或重启 App；CDN 有缓存时，可换 raw 地址验证。</p></div></details>
       <details open><summary>直播频道列表为空？</summary><div class="faq-body"><p>「直播地址」只填 M3U / TXT，<b>不要填 live.json</b>。可先用极简源 <code>live-mini.m3u</code> 排障，再换完整源。</p></div></details>
       <details><summary>CDN 和 raw 有什么区别？</summary><div class="faq-body"><p>CDN 国内可达性更好，但有 10–30 分钟缓存；raw 无缓存、更新即时，部分地区可能访问较慢。日常推荐 CDN。</p></div></details>
-      <details><summary>多久更新一次？</summary><div class="faq-body"><p>每天北京时间 08:00 自动运行。推送配置或脚本变更时也会触发一次更新，订阅地址始终不变。</p></div></details>
+      <details><summary>多久更新一次？</summary><div class="faq-body"><p>每天北京时间 08:17 自动运行（刻意避开 GitHub 整点调度高峰，降低延迟或跳过概率）。推送配置或脚本变更时也会触发一次更新，订阅地址始终不变。</p></div></details>
       <details><summary>如何自己部署？</summary><div class="faq-body"><p>Fork 仓库 → 启用 Actions → 手动运行一次 → 开启 GitHub Pages。脚本会根据你的仓库自动生成地址，无需改代码。</p></div></details>
       <details><summary>如何把自己变成上游？</summary><div class="faq-body"><p>把「上游分发」里的单仓或多仓地址提供给其他人或其他聚合器即可。机器可读的索引地址是 <code>upstream.json</code>。</p></div></details>
     </div>
   </section>
 </main>
 
-<footer class="footer"><div class="wrap footer-inner"><span>TVBox 订阅聚合器 · 最近更新 {{updated}}</span><span>仅整理公开配置与接口索引，不存储、不分发音视频内容。</span></div></footer>
+<footer class="footer"><div class="wrap footer-inner"><span>TVBox 订阅聚合器 · 最近更新 {{updated_display}}</span><span>仅整理公开配置与接口索引，不存储、不分发音视频内容。</span></div></footer>
 <script>
 (function(){
   var root=document.documentElement;
@@ -391,6 +391,25 @@ def _render(template, mapping):
     return template
 
 
+CN_TZ = dt.timezone(dt.timedelta(hours=8))
+
+
+def beijing_time(updated):
+    """把流水线写入的 UTC 时间转成北京时间显示，避免国内用户把 UTC 日期误读成「昨天」。
+
+    返回 (本地时间串, 是否成功转换)。支持带秒/不带秒两种格式；
+    无法解析时原样返回，页面不标注「北京时间」。
+    """
+    text = (updated or "").strip()
+    for fmt in ("%Y-%m-%d %H:%M:%S UTC", "%Y-%m-%d %H:%M UTC"):
+        try:
+            utc = dt.datetime.strptime(text, fmt).replace(tzinfo=dt.timezone.utc)
+            return utc.astimezone(CN_TZ).strftime("%Y-%m-%d %H:%M"), True
+        except ValueError:
+            continue
+    return text, False
+
+
 def main():
     status = load("status.json", {"summary": {}, "upstreams": {}, "status_counts": {}})
     healthy = load("healthy.json", {"sites": []})
@@ -400,7 +419,9 @@ def main():
     s = status.get("summary", {})
     upstreams = status.get("upstreams", {})
     sites = healthy.get("sites", [])
-    updated = status.get("updated", dt.datetime.now().strftime("%Y-%m-%d %H:%M UTC"))
+    updated = status.get("updated", dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"))
+    updated_local, converted = beijing_time(updated)
+    updated_display = "%s（北京时间）" % updated_local if converted else updated_local
 
     slug, branch = repo_slug(), repo_branch()
     urls = repo_urls(slug, branch)
@@ -452,7 +473,8 @@ def main():
     cdn_ratio = int(round(status.get("mirror_stats", {}).get("cdn_ratio", 0) * 100))
 
     page = _render(PAGE_TEMPLATE, {
-        "updated": esc(updated), "repo_button": repo_button,
+        "updated": esc(updated), "updated_display": esc(updated_display),
+        "repo_button": repo_button,
         "multi_cdn_url": esc(multi_cdn_url), "multi_url": esc(multi_url),
         "manual_cdn_url": esc(manual_cdn_url), "manual_url": esc(manual_url),
         "tvbox_url": esc(tvbox_url), "fast_url": esc(fast_url),
