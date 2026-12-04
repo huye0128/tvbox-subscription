@@ -49,7 +49,7 @@ section{padding:30px 0}.section-head{display:flex;align-items:flex-end;justify-c
         <button class="btn primary" type="button" data-copy="https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/multi.json">复制多仓配置地址</button>
         <a class="btn ghost" href="#feeds">查看全部订阅</a>
       </div>
-      <div class="hero-tags"><span>每日 08:17 自动更新</span><span>CDN 优先选路</span><span>发布前 20 项门禁</span><span>内置直播</span></div>
+      <div class="hero-tags"><span>每日自动巡检 · 漏跑补刷</span><span>CDN 优先选路</span><span>发布前 20 项门禁</span><span>内置直播</span></div>
     </div>
     <aside class="hero-panel" aria-label="实时状态">
       <div class="panel-head"><span class="panel-title">实时运行状态</span><span class="live-pill"><i></i>自动巡检</span></div>
@@ -159,7 +159,7 @@ section{padding:30px 0}.section-head{display:flex;align-items:flex-end;justify-c
   </section>
 
   <section>
-    <div class="section-head"><div><div class="section-kicker">How it works</div><h2>工作原理</h2><p>一条全自动流水线，每天北京时间 08:17 运行。</p></div></div>
+    <div class="section-head"><div><div class="section-kicker">How it works</div><h2>工作原理</h2><p>一条全自动流水线，每天北京时间 08:17 / 20:17 双时巡检，漏跑自动补刷。</p></div></div>
     <div class="flow">
       <div class="flow-item"><b>01 发现</b><span>搜索高星仓库</span></div>
       <div class="flow-item"><b>02 采集</b><span>拉取有效配置</span></div>
@@ -341,7 +341,7 @@ section{padding:30px 0}.section-head{display:flex;align-items:flex-end;justify-c
       <details open><summary>导入后没有内容怎么办？</summary><div class="faq-body"><p>先确认地址填在「配置地址」而不是「直播地址」。切换配置后清缓存或重启 App；CDN 有缓存时，可换 raw 地址验证。</p></div></details>
       <details open><summary>直播频道列表为空？</summary><div class="faq-body"><p>「直播地址」只填 M3U / TXT，<b>不要填 live.json</b>。可先用极简源 <code>live-mini.m3u</code> 排障，再换完整源。</p></div></details>
       <details><summary>CDN 和 raw 有什么区别？</summary><div class="faq-body"><p>CDN 国内可达性更好，但有 10–30 分钟缓存；raw 无缓存、更新即时，部分地区可能访问较慢。日常推荐 CDN。</p></div></details>
-      <details><summary>多久更新一次？</summary><div class="faq-body"><p>每天北京时间 08:17 自动运行（刻意避开 GitHub 整点调度高峰，降低延迟或跳过概率）。推送配置或脚本变更时也会触发一次更新，订阅地址始终不变。</p></div></details>
+      <details><summary>多久更新一次？</summary><div class="faq-body"><p>每天北京时间 08:17 与 20:17 各巡检一次（均避开 GitHub 整点调度高峰），当天已刷新则自动跳过，保证每天最多刷新一次；另有每日自检，漏跑会补刷。推送配置或脚本变更时也会触发更新，订阅地址始终不变。</p></div></details>
       <details><summary>如何自己部署？</summary><div class="faq-body"><p>Fork 仓库 → 启用 Actions → 手动运行一次 → 开启 GitHub Pages。脚本会根据你的仓库自动生成地址，无需改代码。</p></div></details>
       <details><summary>如何把自己变成上游？</summary><div class="faq-body"><p>把「上游分发」里的单仓或多仓地址提供给其他人或其他聚合器即可。机器可读的索引地址是 <code>upstream.json</code>。</p></div></details>
     </div>

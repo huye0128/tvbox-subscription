@@ -1,0 +1,54 @@
+name: Daily Refresh Trigger
+
+# 把「定时调度」与「业务流水线」解耦。
+# 主工作流 update.yml 混合了 push / schedule，GitHub 偶尔不会为它注册定时调度；
+# 这个纯 schedule 的工作流单独注册，两条错峰 cron 互为冗余。
+# 幂等 guard：当天已产出刷新提交时直接跳过，保证每天最多刷新一次。
+
+on:
+  schedule:
+    # UTC 00:17 / 12:17 = 北京时间 08:17 / 20:17（均避开整点高峰）
+    - cron: '17 0 * * *'
+    - cron: '17 12 * * *'
+  workflow_dispatch:    # 允许手动触发，也供外部自检任务调用
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: tvbox-daily-trigger
+  cancel-in-progress: false
+
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Skip if refreshed today
+        id: guard
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          today=$(date -u +%Y-%m-%d)
+          last=$(gh api "repos/$GH_REPO/commits/main" --jq '.commit.committer.date[0:10]')
+          msg=$(gh api "repos/$GH_REPO/commits/main" --jq '.commit.message | split("\n")[0]')
+          echo "最近提交日期(UTC): $last / 今天(UTC): $today"
+          echo "最近提交说明: $msg"
+          if [ "$last" = "$today" ] && printf '%s' "$msg" | grep -q '^chore: 刷新 TVBox 订阅'; then
+            echo "今天已完成刷新，跳过本次触发"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "今天尚未刷新，准备触发"
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Dispatch Daily Update
+        if: steps.guard.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh workflow run update.yml --repo "$GH_REPO" --ref main
+          echo "已触发 Daily Update（workflow_dispatch）"

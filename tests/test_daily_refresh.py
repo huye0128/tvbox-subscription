@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""独立定时触发工作流的防回归测试：双 cron、幂等 guard、dispatch 权限。"""
+
+import os
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+WF = os.path.join(ROOT, ".github", "workflows", "daily-refresh.yml")
+
+
+class DailyRefreshWorkflowTest(unittest.TestCase):
+
+    @classmethod
+    def setUpClass(cls):
+        with open(WF, encoding="utf-8") as f:
+            cls.text = f.read()
+
+    def test_workflow_exists_with_two_off_peak_crons(self):
+        self.assertTrue(os.path.isfile(WF))
+        self.assertIn("cron: '17 0 * * *'", self.text)     # 北京 08:17
+        self.assertIn("cron: '17 12 * * *'", self.text)    # 北京 20:17 冗余
+
+    def test_has_idempotent_guard_and_dispatch(self):
+        self.assertIn("Skip if refreshed today", self.text)
+        self.assertIn("chore: 刷新 TVBox 订阅", self.text)
+        self.assertIn("gh workflow run update.yml", self.text)
+        self.assertIn("workflow_dispatch", self.text)
+
+    def test_permissions_allow_dispatch(self):
+        self.assertIn("actions: write", self.text)
+        self.assertIn("contents: read", self.text)
+
+    def test_yaml_is_parseable_when_pyyaml_available(self):
+        try:
+            import yaml  # noqa: F401
+        except ImportError:
+            self.skipTest("PyYAML 未安装，跳过语法解析校验")
+        import yaml
+        data = yaml.safe_load(self.text)
+        self.assertIsInstance(data, dict)
+        # PyYAML 1.1 会把裸键 on 解析成布尔 True
+        triggers = data.get("on", data.get(True, {}))
+        self.assertIn("schedule", triggers)
+
+
+if __name__ == "__main__":
+    unittest.main()
