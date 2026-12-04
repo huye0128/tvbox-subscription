@@ -141,16 +141,41 @@
             "filterable": 0
         },
         {
-      "key": "看剧ai",
-      "name": "💝分享AI看",
-      "type": 3,
-      "api": "./JS/看剧ai.js",
-      "ext": {
-        "cookie": "http://127.0.0.1:9978/file/TVBox/bili_cookie.txt
-        //相对txt路径./config/xxx.txt 或者直接放ck本身    大部分官方线路需要ck 无需登录"
-      },
-      "changeable": 0
-    },
+            "key": "ky4K",
+            "name": "💝分享酷影",
+            "type": 3,
+            "api": "./PY/酷影聚.py",
+            "searchable": 1,
+            "quickSearch": 1,
+            "filterable": 0
+        },
+        {
+            "key": "iysd4K",
+            "name": "💝分享iy影",
+            "type": 3,
+            "api": "./PY/iysdq.py",
+            "searchable": 1,
+            "quickSearch": 1,
+            "filterable": 0
+        },
+        {
+            "key": "kjai4K",
+            "name": "💝分享看AI",
+            "type": 3,
+            "api": "./PY/看剧ai1.py",
+            "searchable": 1,
+            "quickSearch": 1,
+            "filterable": 0
+        },
+    {
+            "key": "hj4K",
+            "name": "💝分享华界",
+            "type": 3,
+            "api": "./PY/华视界.py",
+            "searchable": 1,
+            "quickSearch": 1,
+            "filterable": 0
+        },
         {
             "key": "mk4K",
             "name": "💝分享秒看",
