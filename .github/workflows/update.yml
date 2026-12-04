@@ -59,5 +59,14 @@ jobs:
             exit 0
           fi
           git commit -m "chore: 刷新 TVBox 订阅 $(date -u '+%Y-%m-%d %H:%M UTC')"
-          git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
+          # output/ 全是机器生成的产物，绝不能做 rebase 合并：
+          # 若并发运行已先行推送，直接采用远端版本并正常结束，避免无意义的冲突失败。
+          git fetch origin "${GITHUB_REF_NAME}"
+          # FETCH_HEAD 是刚取回的远端真实 tip；指定分支名时 remote-tracking 分支未必更新，
+          # 因此不能用 origin/${GITHUB_REF_NAME} 做祖先判断。
+          if ! git merge-base --is-ancestor FETCH_HEAD HEAD; then
+            echo "检测到并发刷新，远端已前进；放弃本次本地提交，采用远端产物"
+            git reset --hard FETCH_HEAD
+            exit 0
+          fi
           git push origin "HEAD:${GITHUB_REF_NAME}"

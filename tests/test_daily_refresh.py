@@ -44,5 +44,19 @@ class DailyRefreshWorkflowTest(unittest.TestCase):
         self.assertIn("schedule", triggers)
 
 
+    def test_guard_skips_when_update_is_running(self):
+        self.assertIn("--status in_progress", self.text)
+        self.assertIn("已有 Daily Update 正在运行", self.text)
+
+    def test_update_workflow_is_concurrency_safe(self):
+        path = os.path.join(ROOT, ".github", "workflows", "update.yml")
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
+        # 产物是机器生成的，不允许 rebase 合并；并发时改为采用远端版本
+        self.assertIn("git merge-base --is-ancestor", text)
+        self.assertIn("git fetch origin", text)
+        self.assertNotIn("git pull --rebase", text)
+
+
 if __name__ == "__main__":
     unittest.main()
