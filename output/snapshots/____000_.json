@@ -141,6 +141,12 @@
             "filterable": 0
         },
         {
+      "key": "GZ",
+      "name": "💝分享瓜子",
+      "type": 3,
+      "api": "./PY/瓜子APP.py"
+    },
+        {
             "key": "ky4K",
             "name": "💝分享酷影",
             "type": 3,
@@ -376,6 +382,12 @@
 "filterable": 1
 },
 {
+            "key": "小蜜蜂",
+            "name": "💝分享蜜蜂",
+            "type": 3,           
+            "api": "./PY/小蜜蜂.py"
+        },
+{
 "key": "sf_py",
 "name": "💝分享珊瑚", 
 "type": 3,
@@ -428,6 +440,7 @@
        "searchable": 1,
        "quickSearch": 1,
        "filterable": 0
+      
     },
     {
       "key": "壹影.py",
@@ -543,12 +556,7 @@
       "type": 3,
       "api": "./PY/美剧侠.py"
     },
-        {
-            "key": "小蜜蜂",
-            "name": "💝分享蜜蜂",
-            "type": 3,           
-            "api": "./PY/小蜜蜂.py"
-        },
+        
     {
             "key": "麦田影院[AppV2]",
             "name": "💝分享麦田",

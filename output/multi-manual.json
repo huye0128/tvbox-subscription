@@ -5,6 +5,10 @@
       "name": "饭太硬(极速jsm)"
     },
     {
+      "url": "https://cdn.jsdelivr.net/gh/qist/tvbox@master/xiaosa/api.json",
+      "name": "潇洒"
+    },
+    {
       "url": "https://cdn.jsdelivr.net/gh/gaotianliuyun/gao@master/js.json",
       "name": "高天流云(js)"
     },
@@ -17,44 +21,40 @@
       "name": "OK影视(2hacc)"
     },
     {
-      "url": "https://cdn.jsdelivr.net/gh/xyq254245/xyqonlinerule@main/XYQTVBox.json",
-      "name": "香雅情(XYQ)"
+      "url": "https://cdn.jsdelivr.net/gh/dxawi/0@main/0.json",
+      "name": "DXAW(0)"
     },
     {
       "url": "https://cdn.jsdelivr.net/gh/guot55/yg@main/max.json",
       "name": "月光宝盒(max)"
     },
     {
-      "url": "https://cdn.jsdelivr.net/gh/qist/tvbox@master/xiaosa/api.json",
-      "name": "潇洒"
-    },
-    {
       "url": "https://cdn.jsdelivr.net/gh/maoystv/6@main/000.json",
       "name": "猫影视(000)"
-    },
-    {
-      "url": "https://cdn.jsdelivr.net/gh/qist/tvbox@master/fty.json",
-      "name": "饭太硬(fty)"
     },
     {
       "url": "https://cdn.jsdelivr.net/gh/xianyuyimu/TVBOX-@main/TVBox/%E4%B8%80%E6%9C%A8%E5%A4%9A%E7%BA%BF%E8%B7%AF.json",
       "name": "一木多线路"
     },
     {
-      "url": "https://cdn.jsdelivr.net/gh/noimank/tvbox@main/tvboxmuti.json",
-      "name": "noimank 多仓"
-    },
-    {
-      "url": "https://cdn.jsdelivr.net/gh/kunkka1986/my.img@main/frjbox.json",
-      "name": "肥猫(frjbox)"
-    },
-    {
-      "url": "https://cdn.jsdelivr.net/gh/dxawi/0@main/0.json",
-      "name": "DXAW(0)"
+      "url": "https://cdn.jsdelivr.net/gh/qist/tvbox@master/fty.json",
+      "name": "饭太硬(fty)"
     },
     {
       "url": "https://cdn.jsdelivr.net/gh/txtvv/txtv@main/tvbox/0326.json",
       "name": "Txtv(0326)"
+    },
+    {
+      "url": "https://cdn.jsdelivr.net/gh/noimank/tvbox@main/tvboxmuti.json",
+      "name": "noimank 多仓"
+    },
+    {
+      "url": "https://cdn.jsdelivr.net/gh/xyq254245/xyqonlinerule@main/XYQTVBox.json",
+      "name": "香雅情(XYQ)"
+    },
+    {
+      "url": "https://cdn.jsdelivr.net/gh/kunkka1986/my.img@main/frjbox.json",
+      "name": "肥猫(frjbox)"
     }
   ]
 }
