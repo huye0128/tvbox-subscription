@@ -22,6 +22,26 @@
       "quality": "online"
     },
     {
+      "key": "ikunzyapicom4eab0639",
+      "name": "❤ikun资源",
+      "type": 1,
+      "api": "https://ikunzyapi.com/api.php/provide/vod/from/ikm3u8/at/json",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "changeSource": 1,
+      "filterable": 1,
+      "ext": "",
+      "group": "综合",
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "timeout": 8,
+      "hide": 0,
+      "quality": "online"
+    },
+    {
       "key": "ckzyme84f41efe",
       "name": "CK资源",
       "type": 1,
@@ -42,30 +62,10 @@
       "quality": "online"
     },
     {
-      "key": "xrbspcom6301d92b",
-      "name": "清水源",
+      "key": "ikunzyapicom43736c52",
+      "name": "IK",
       "type": 1,
-      "api": "https://www.xrbsp.com/api/json.php",
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 1,
-      "changeSource": 1,
-      "filterable": 1,
-      "ext": "",
-      "group": "综合",
-      "style": {
-        "type": "rect",
-        "ratio": 0.75
-      },
-      "timeout": 8,
-      "hide": 0,
-      "quality": "online"
-    },
-    {
-      "key": "gdlspcom5b27aee0",
-      "name": "香系源",
-      "type": 1,
-      "api": "https://www.gdlsp.com/api/json.php",
+      "api": "https://ikunzyapi.com/api.php/provide/vod/from/ikm3u8/",
       "searchable": 1,
       "quickSearch": 1,
       "changeable": 1,
@@ -102,10 +102,50 @@
       "quality": "online"
     },
     {
-      "key": "jinyingzycom35175d3e",
-      "name": "金鹰点播",
+      "key": "ikunzyapicomba7926e6",
+      "name": "爱坤",
       "type": 1,
-      "api": "https://jinyingzy.com/api.php/provide/vod",
+      "api": "https://ikunzyapi.com/api.php/provide/vod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "changeSource": 1,
+      "filterable": 1,
+      "ext": "",
+      "group": "综合",
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "timeout": 8,
+      "hide": 0,
+      "quality": "online"
+    },
+    {
+      "key": "gdlspcom5b27aee0",
+      "name": "香系源",
+      "type": 1,
+      "api": "https://www.gdlsp.com/api/json.php",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "changeSource": 1,
+      "filterable": 1,
+      "ext": "",
+      "group": "综合",
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "timeout": 8,
+      "hide": 0,
+      "quality": "online"
+    },
+    {
+      "key": "xrbspcom6301d92b",
+      "name": "清水源",
+      "type": 1,
+      "api": "https://www.xrbsp.com/api/json.php",
       "searchable": 1,
       "quickSearch": 1,
       "changeable": 1,
@@ -133,26 +173,6 @@
       "filterable": 1,
       "ext": "",
       "group": "综合",
-      "style": {
-        "type": "rect",
-        "ratio": 0.75
-      },
-      "timeout": 8,
-      "hide": 0,
-      "quality": "online"
-    },
-    {
-      "key": "caijimoduapicc66f1d0e5",
-      "name": "魔都动漫",
-      "type": 1,
-      "api": "https://caiji.moduapi.cc/api.php/provide/vod",
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 1,
-      "changeSource": 1,
-      "filterable": 1,
-      "ext": "",
-      "group": "动漫",
       "style": {
         "type": "rect",
         "ratio": 0.75
@@ -202,17 +222,17 @@
       "quality": "online"
     },
     {
-      "key": "ikunzyapicom43736c52",
-      "name": "IK",
+      "key": "caijimoduapicc66f1d0e5",
+      "name": "魔都动漫",
       "type": 1,
-      "api": "https://ikunzyapi.com/api.php/provide/vod/from/ikm3u8/",
+      "api": "https://caiji.moduapi.cc/api.php/provide/vod",
       "searchable": 1,
       "quickSearch": 1,
       "changeable": 1,
       "changeSource": 1,
       "filterable": 1,
       "ext": "",
-      "group": "综合",
+      "group": "动漫",
       "style": {
         "type": "rect",
         "ratio": 0.75
@@ -222,50 +242,10 @@
       "quality": "online"
     },
     {
-      "key": "ikunzyapicom4eab0639",
-      "name": "❤ikun资源",
+      "key": "jinyingzycom35175d3e",
+      "name": "金鹰点播",
       "type": 1,
-      "api": "https://ikunzyapi.com/api.php/provide/vod/from/ikm3u8/at/json",
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 1,
-      "changeSource": 1,
-      "filterable": 1,
-      "ext": "",
-      "group": "综合",
-      "style": {
-        "type": "rect",
-        "ratio": 0.75
-      },
-      "timeout": 8,
-      "hide": 0,
-      "quality": "online"
-    },
-    {
-      "key": "ikunzyapicomba7926e6",
-      "name": "爱坤",
-      "type": 1,
-      "api": "https://ikunzyapi.com/api.php/provide/vod",
-      "searchable": 1,
-      "quickSearch": 0,
-      "changeable": 1,
-      "changeSource": 1,
-      "filterable": 1,
-      "ext": "",
-      "group": "综合",
-      "style": {
-        "type": "rect",
-        "ratio": 0.75
-      },
-      "timeout": 8,
-      "hide": 0,
-      "quality": "online"
-    },
-    {
-      "key": "m3u8apiyhzycom898414e6",
-      "name": "樱花",
-      "type": 1,
-      "api": "https://m3u8.apiyhzy.com/api.php/provide/vod",
+      "api": "https://jinyingzy.com/api.php/provide/vod",
       "searchable": 1,
       "quickSearch": 0,
       "changeable": 1,
@@ -302,6 +282,26 @@
       "quality": "online"
     },
     {
+      "key": "m3u8apiyhzycom898414e6",
+      "name": "樱花",
+      "type": 1,
+      "api": "https://m3u8.apiyhzy.com/api.php/provide/vod",
+      "searchable": 1,
+      "quickSearch": 0,
+      "changeable": 1,
+      "changeSource": 1,
+      "filterable": 1,
+      "ext": "",
+      "group": "综合",
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "timeout": 8,
+      "hide": 0,
+      "quality": "online"
+    },
+    {
       "key": "360zyzzcom426223a1",
       "name": "360 (360zyzz.com 2)",
       "type": 1,
@@ -322,10 +322,10 @@
       "quality": "online"
     },
     {
-      "key": "360zycom681a4ef4",
-      "name": "360",
+      "key": "hsckzy888com6168b734",
+      "name": "X色仓库",
       "type": 1,
-      "api": "https://360zy.com/api.php/provide/vod",
+      "api": "https://hsckzy888.com/api.php/provide/vod",
       "searchable": 1,
       "quickSearch": 0,
       "changeable": 1,
@@ -342,10 +342,70 @@
       "quality": "online"
     },
     {
-      "key": "hsckzy888com6168b734",
-      "name": "X色仓库",
+      "key": "cjlziapicom37229107",
+      "name": "❤量子资源2",
       "type": 1,
-      "api": "https://hsckzy888.com/api.php/provide/vod",
+      "api": "http://cj.lziapi.com/api.php/provide/vod/",
+      "searchable": 1,
+      "quickSearch": 0,
+      "changeable": 1,
+      "changeSource": 1,
+      "filterable": 1,
+      "ext": "",
+      "group": "综合",
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "timeout": 8,
+      "hide": 0,
+      "quality": "online"
+    },
+    {
+      "key": "cjlzcaijicomf8738703",
+      "name": "量子",
+      "type": 1,
+      "api": "https://cj.lzcaiji.com/api.php/provide/vod",
+      "searchable": 1,
+      "quickSearch": 0,
+      "changeable": 1,
+      "changeSource": 1,
+      "filterable": 1,
+      "ext": "",
+      "group": "综合",
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "timeout": 8,
+      "hide": 0,
+      "quality": "online"
+    },
+    {
+      "key": "fqzymec2c8c369",
+      "name": "番茄",
+      "type": 1,
+      "api": "https://fqzy.me/api.php/provide/vod",
+      "searchable": 1,
+      "quickSearch": 0,
+      "changeable": 1,
+      "changeSource": 1,
+      "filterable": 1,
+      "ext": "",
+      "group": "动漫",
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "timeout": 8,
+      "hide": 0,
+      "quality": "online"
+    },
+    {
+      "key": "cjlziapicom122ebed9",
+      "name": "量子备用",
+      "type": 1,
+      "api": "https://cj.lziapi.com/api.php/provide/vod",
       "searchable": 1,
       "quickSearch": 0,
       "changeable": 1,
@@ -402,50 +462,10 @@
       "quality": "online"
     },
     {
-      "key": "fqzymec2c8c369",
-      "name": "番茄",
+      "key": "360zycom681a4ef4",
+      "name": "360",
       "type": 1,
-      "api": "https://fqzy.me/api.php/provide/vod",
-      "searchable": 1,
-      "quickSearch": 0,
-      "changeable": 1,
-      "changeSource": 1,
-      "filterable": 1,
-      "ext": "",
-      "group": "动漫",
-      "style": {
-        "type": "rect",
-        "ratio": 0.75
-      },
-      "timeout": 8,
-      "hide": 0,
-      "quality": "online"
-    },
-    {
-      "key": "ffzytv4d6422f0",
-      "name": "影视 • 非凡[直连]",
-      "type": 1,
-      "api": "http://ffzy.tv/api.php/provide/vod/",
-      "searchable": 1,
-      "quickSearch": 0,
-      "changeable": 1,
-      "changeSource": 1,
-      "filterable": 1,
-      "ext": "",
-      "group": "影视",
-      "style": {
-        "type": "rect",
-        "ratio": 0.75
-      },
-      "timeout": 8,
-      "hide": 0,
-      "quality": "online"
-    },
-    {
-      "key": "apizuidapicom8468aa5e",
-      "name": "最大 (api.zuidapi.com 2)",
-      "type": 1,
-      "api": "https://api.zuidapi.com/api.php/provide/vod",
+      "api": "https://360zy.com/api.php/provide/vod",
       "searchable": 1,
       "quickSearch": 0,
       "changeable": 1,
@@ -453,26 +473,6 @@
       "filterable": 1,
       "ext": "",
       "group": "综合",
-      "style": {
-        "type": "rect",
-        "ratio": 0.75
-      },
-      "timeout": 8,
-      "hide": 0,
-      "quality": "online"
-    },
-    {
-      "key": "apiukuapi88com13b0386d",
-      "name": "U酷影视",
-      "type": 1,
-      "api": "https://api.ukuapi88.com/api.php/provide/vod",
-      "searchable": 1,
-      "quickSearch": 0,
-      "changeable": 1,
-      "changeSource": 1,
-      "filterable": 1,
-      "ext": "",
-      "group": "影视",
       "style": {
         "type": "rect",
         "ratio": 0.75
