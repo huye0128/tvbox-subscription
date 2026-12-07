@@ -129,16 +129,22 @@ def _upstream_rows(upstreams):
     return "".join(rows) or '<tr><td colspan="5" class="empty">暂无数据</td></tr>'
 
 
+def _play_label(state):
+    return {"ok": "可播", "bad": "失效", "unknown": "未验证"}.get(state, "未验证")
+
+
 def _site_rows(sites):
     rows = []
     for item in sites[:300]:
         rows.append("""
-          <tr data-search="%s"><td>%s</td><td>%s</td><td>%s ms</td><td>%s</td><td>%s</td><td class="mono url">%s</td></tr>""" % (
+          <tr data-search="%s"><td>%s</td><td>%s</td><td>%s ms</td><td>%s</td><td>%s</td><td>%s</td><td class="mono url">%s</td></tr>""" % (
             _search_attr(item.get("name", ""), item.get("group", ""), item.get("api", "")),
             esc(item.get("name", "")), esc(item.get("group", "")),
             esc(item.get("latency_ms", 0)), esc(item.get("vods", 0)),
-            "是" if item.get("searchable") else "否", esc(item.get("api", ""))))
-    return "".join(rows) or '<tr><td colspan="6" class="empty">暂无数据</td></tr>'
+            "是" if item.get("searchable") else "否",
+            esc(_play_label(item.get("play_state", "unknown"))),
+            esc(item.get("api", ""))))
+    return "".join(rows) or '<tr><td colspan="7" class="empty">暂无数据</td></tr>'
 
 
 def _live_rows(live_status):
@@ -172,7 +178,7 @@ def _suggestion_list(suggestions):
 
 
 def _upstream_feed_rows(feeds, fallback_card_url):
-    order = ["multi", "multi_manual", "single", "fast", "live_txt",
+    order = ["multi", "multi_manual", "single", "full", "fast", "live_txt",
              "live_mini_txt", "live_m3u", "live_mini_m3u", "upstream_card"]
     rows = []
     for key in order:
@@ -245,7 +251,7 @@ section{padding:30px 0}.section-head{display:flex;align-items:flex-end;justify-c
         <button class="btn primary" type="button" data-copy="{{multi_cdn_url}}">复制多仓配置地址</button>
         <a class="btn ghost" href="#feeds">查看全部订阅</a>
       </div>
-      <div class="hero-tags"><span>每日自动巡检 · 漏跑补刷</span><span>CDN 优先选路</span><span>发布前 20 项门禁</span><span>内置直播</span></div>
+      <div class="hero-tags"><span>播放实拉 · 三档订阅 · 漏跑补刷</span><span>CDN 优先选路</span><span>发布前 20 项门禁</span><span>内置直播</span></div>
     </div>
     <aside class="hero-panel" aria-label="实时状态">
       <div class="panel-head"><span class="panel-title">实时运行状态</span><span class="live-pill"><i></i>自动巡检</span></div>
@@ -255,7 +261,7 @@ section{padding:30px 0}.section-head{display:flex;align-items:flex-end;justify-c
         <div class="metric"><b>{{site_count}}</b><span>订阅内置站点</span></div>
         <div class="metric"><b>{{live_count}}</b><span>直播频道</span></div>
       </div>
-      <div class="panel-foot"><span title="UTC {{updated}}">更新：{{updated_display}}</span><span>门禁 {{gate_passed}} / {{gate_total}}</span></div>
+      <div class="panel-foot"><span title="UTC {{updated}}">更新：{{updated_display}}</span><span>播放实拉 {{play_ok}}/{{site_count}}</span><span>门禁 {{gate_passed}} / {{gate_total}}</span></div>
     </aside>
   </div>
 
@@ -306,7 +312,7 @@ section{padding:30px 0}.section-head{display:flex;align-items:flex-end;justify-c
   </section>
 
   <section>
-    <div class="section-head"><div><div class="section-kicker">How it works</div><h2>工作原理</h2><p>一条全自动流水线，每天北京时间 08:17 / 20:17 双时巡检，漏跑自动补刷。</p></div></div>
+    <div class="section-head"><div><div class="section-kicker">How it works</div><h2>工作原理</h2><p>一条全自动流水线：接口探活、播放地址实拉抽查、综合排位后输出精选 / 全量 / 极速三档；每天北京时间 08:17 / 20:17 双时巡检，漏跑自动补刷。</p></div></div>
     <div class="flow">
       <div class="flow-item"><b>01 发现</b><span>搜索高星仓库</span></div>
       <div class="flow-item"><b>02 采集</b><span>拉取有效配置</span></div>
@@ -323,7 +329,7 @@ section{padding:30px 0}.section-head{display:flex;align-items:flex-end;justify-c
       <div class="status-toolbar"><input class="search" id="status-search" type="search" placeholder="搜索上游名称、接口地址或分组…"><span class="feed-desc">CDN 选路覆盖率 {{cdn_ratio}}%</span></div>
       <div id="status-details">
         <details open><summary>上游配置状态（{{up_total}}）</summary><div class="table-wrap"><table><thead><tr><th>名称</th><th>状态</th><th>延迟</th><th>线路</th><th>实际地址</th></tr></thead><tbody>{{upstream_table_rows}}</tbody></table></div></details>
-        <details><summary>可用视频接口（{{site_count}}，前 300 条）</summary><div class="table-wrap"><table><thead><tr><th>名称</th><th>分类</th><th>延迟</th><th>条数</th><th>可搜</th><th>API</th></tr></thead><tbody>{{site_table_rows}}</tbody></table></div></details>
+        <details><summary>可用视频接口（{{site_count}}，前 300 条）</summary><div class="table-wrap"><table><thead><tr><th>名称</th><th>分类</th><th>延迟</th><th>条数</th><th>可搜</th><th>播放</th><th>API</th></tr></thead><tbody>{{site_table_rows}}</tbody></table></div></details>
         <details><summary>直播源选路</summary><div class="table-wrap"><table><thead><tr><th>名称</th><th>状态</th><th>频道数</th><th>线路</th><th>实际地址</th></tr></thead><tbody>{{live_table_rows}}</tbody></table></div></details>
         <details><summary>连续失败接口</summary><div class="table-wrap"><table><thead><tr><th>名称</th><th>状态</th><th>连续次数</th><th>API</th></tr></thead><tbody>{{fail_table_rows}}</tbody></table></div></details>
         <details><summary>失败域名建议</summary>{{suggestion_list}}</details>
@@ -337,6 +343,7 @@ section{padding:30px 0}.section-head{display:flex;align-items:flex-end;justify-c
       <details open><summary>导入后没有内容怎么办？</summary><div class="faq-body"><p>先确认地址填在「配置地址」而不是「直播地址」。切换配置后清缓存或重启 App；CDN 有缓存时，可换 raw 地址验证。</p></div></details>
       <details open><summary>直播频道列表为空？</summary><div class="faq-body"><p>「直播地址」只填 M3U / TXT，<b>不要填 live.json</b>。可先用极简源 <code>live-mini.m3u</code> 排障，再换完整源。</p></div></details>
       <details><summary>CDN 和 raw 有什么区别？</summary><div class="faq-body"><p>CDN 国内可达性更好，但有 10–30 分钟缓存；raw 无缓存、更新即时，部分地区可能访问较慢。日常推荐 CDN。</p></div></details>
+      <details><summary>导入后首屏慢、搜索卡、播放失败怎么办？</summary><div class="faq-body"><p>优先用「单仓精选」或「单仓极速」：站点越多，TVBox 打开分类时并发请求越多，首屏越慢。本订阅已把 quickSearch 只开放给综合排位前 12 名，避免输入关键词时并发拉全部源；想覆盖更多冷门资源再换「单仓全量」或「多仓聚合」。播放失败多为源站播放地址失效，流水线会实拉抽查并把明确失效的源降权，但第三方资源站随时变化，可在站点列表里换源重试。</p></div></details>
       <details><summary>多久更新一次？</summary><div class="faq-body"><p>每天北京时间 08:17 与 20:17 各巡检一次（均避开 GitHub 整点调度高峰），当天已刷新则自动跳过，保证每天最多刷新一次；另有每日自检，漏跑会补刷。推送配置或脚本变更时也会触发更新，订阅地址始终不变。</p></div></details>
       <details><summary>如何自己部署？</summary><div class="faq-body"><p>Fork 仓库 → 启用 Actions → 手动运行一次 → 开启 GitHub Pages。脚本会根据你的仓库自动生成地址，无需改代码。</p></div></details>
       <details><summary>如何把自己变成上游？</summary><div class="faq-body"><p>把「上游分发」里的单仓或多仓地址提供给其他人或其他聚合器即可。机器可读的索引地址是 <code>upstream.json</code>。</p></div></details>
@@ -431,13 +438,14 @@ def main():
         manual_cdn_url, manual_url = urls["manual_cdn"], urls["multi_manual"]
         tvbox_url, fast_url = urls["tvbox"], urls["fast"]
         live_json_url = cdn_base + "live.json"
+        full_url = cdn_base + "tvbox-full.json"
         repo_url = "https://github.com/%s" % slug
         repo_button = '<a class="repo-btn" href="%s" target="_blank" rel="noopener">GitHub <span>%s</span></a>' % (
             esc(repo_url), esc(slug))
     else:
         cdn_base = ""
         multi_cdn_url = multi_url = manual_cdn_url = manual_url = "未检测到仓库地址"
-        tvbox_url = fast_url = live_json_url = "未检测到仓库地址"
+        tvbox_url = fast_url = live_json_url = full_url = "未检测到仓库地址"
         repo_url = ""
         repo_button = ""
 
@@ -448,12 +456,14 @@ def main():
     upstream_card_url = cdn_base + "upstream.json"
 
     config_rows = "".join([
-        _feed_row("多仓聚合", "一次加载全部有效上游配置，推荐", multi_cdn_url, "推荐", "ok"),
+        _feed_row("单仓精选（推荐）", "综合排位前 24 名，首屏快、搜索不卡，内置直播",
+                  tvbox_url, "推荐", "ok"),
+        _feed_row("单仓极速", "综合排位前 12 名，打开最快", fast_url, "最快", "ok"),
+        _feed_row("单仓全量", "全部探活站点，资源最全但首屏较慢", full_url, "全量"),
+        _feed_row("多仓聚合", "一次加载全部上游，站点多、首屏较慢", multi_cdn_url),
         _feed_row("多仓聚合 · raw", "实时无缓存，更新即时", multi_url),
         _feed_row("多仓精选", "仅手录稳定源，集合不漂移", manual_cdn_url, "稳定", "ok"),
         _feed_row("多仓精选 · raw", "精选集合的 raw 版本", manual_url),
-        _feed_row("单仓直连", "点播 + 直播内置，开箱即用", tvbox_url),
-        _feed_row("快速精选", "免登在线 + 低延迟站点", fast_url),
     ])
     live_feed_rows = "".join([
         _feed_row("M3U 直播源", "带 group-title，FongMi / 影视仓首选", live_m3u_url, "推荐", "ok"),
@@ -471,6 +481,7 @@ def main():
     gate_passed = gate.get("passed", 0)
     gate_total = gate.get("total", 0)
     cdn_ratio = int(round(status.get("mirror_stats", {}).get("cdn_ratio", 0) * 100))
+    play_ok = status.get("playback", {}).get("ok", 0)
 
     page = _render(PAGE_TEMPLATE, {
         "updated": esc(updated), "updated_display": esc(updated_display),
@@ -478,7 +489,8 @@ def main():
         "multi_cdn_url": esc(multi_cdn_url), "multi_url": esc(multi_url),
         "manual_cdn_url": esc(manual_cdn_url), "manual_url": esc(manual_url),
         "tvbox_url": esc(tvbox_url), "fast_url": esc(fast_url),
-        "live_json_url": esc(live_json_url),
+        "full_url": esc(full_url), "live_json_url": esc(live_json_url),
+        "play_ok": play_ok,
         "up_ok": s.get("upstream_ok", 0), "up_total": s.get("upstream_total", 0),
         "if_ok": s.get("interfaces_ok", 0), "if_total": s.get("interfaces_total", 0),
         "site_count": site_count, "live_count": live_count,

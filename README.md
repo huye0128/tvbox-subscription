@@ -9,20 +9,22 @@
 ## 优势
 
 - **地址固定**：一次导入长期使用，每日后台自动更新，无需重复配置。
-- **多仓聚合**：同时提供「全量聚合 / 手录精选 / 单仓直连 / 快速精选」四种订阅。
+- **三档订阅**：精选 / 极速 / 全量单仓 + 双轨多仓，站点少则首屏快，站点全则覆盖广。
+- **播放实拉**：除接口探活外，还抽查真实播放地址，剔除「搜得到却放不了」的源并降权。
+- **快搜不卡**：quickSearch 只给综合排位前 12 名开启，避免输入关键词时并发拉全部源。
 - **每日自动探活**：每天自动拉取、探测、去重，失效源自动剔除；GitHub 双时定时 + 每日自检双保险，漏跑自动补刷。
 - **CDN 优先选路**：逐源实测 raw 与 CDN，自动选择可用线路，适配国内网络。
 - **直播开箱即用**：单仓配置内置直播，也提供独立 M3U / TXT 直播源。
-- **发布前门禁**：20 项硬校验，任一失败即中止发布，避免坏配置直接推给客户端。
+- **发布前门禁**：自动校验配置结构、快搜数量、三档包含关系等，任一失败即中止发布。
 - **自动发现上游**：按 GitHub star 排名持续发现新的 TVBox 高星仓库。
 
 ## 功能
 
 | 功能 | 说明 |
 | --- | --- |
-| 点播订阅 | 多仓聚合、手录精选、单仓直连、免登低延迟快速精选 |
+| 点播订阅 | 单仓精选 / 极速 / 全量三档，外加双轨多仓聚合 |
 | 直播订阅 | 每日净化，约 1600+ 频道、40 个分组，支持 M3U / TXT |
-| 每日探活 | 自动剔除失效接口，连续失败的自动上游自动移出 |
+| 每日探活 | 接口探活 + 播放地址实拉抽查，自动剔除失效接口、降权坏源 |
 | 状态看板 | 实时展示上游、接口、直播源状态与延迟 |
 | 上游接入卡 | `upstream.json` 集中提供可被别人引用的全部固定地址 |
 
@@ -34,10 +36,13 @@ TVBox / 影视仓 / FongMi →「设置 → 配置地址」，任选一条：
 
 | 用途 | 地址 |
 | --- | --- |
-| 多仓聚合（推荐） | `https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/multi.json` |
+| 单仓精选（推荐） | `https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox.json` |
+| 单仓极速 | `https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox-fast.json` |
+| 单仓全量 | `https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox-full.json` |
+| 多仓聚合 | `https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/multi.json` |
 | 多仓精选（仅稳定源） | `https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/multi-manual.json` |
-| 单仓直连（点播 + 直播） | `https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox.json` |
-| 快速精选（免登低延迟） | `https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox-fast.json` |
+
+> 站点越多，TVBox 打开分类时并发请求越多、首屏越慢。若导入多仓后加载或搜索不理想，改用「单仓精选」或「单仓极速」；想要冷门资源覆盖再换「单仓全量」。
 
 需要实时无缓存地址时，把 CDN 前缀
 

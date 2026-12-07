@@ -276,6 +276,99 @@ def _has_playable_url(blob):
     return False
 
 
+# 播放链路实拉：只把「所有抽样都明确 404/410/5xx」判为坏源。
+# 403(防盗链)、超时、连接失败一律记 unknown —— 探测机(GitHub Actions 美国出口)
+# 与用户网络不一致，不能据此把国内可播的源剔掉。
+_PLAY_EXT_RE = re.compile(r"\.(m3u8|mp4|m4v|mkv|avi|flv|ts)(\?|$)", re.I)
+_PLAY_SPLIT_RE = re.compile(r"[$\s,;\"'<>()\[\]{}]+")
+_HARD_FAIL_STATUS = {404, 410, 444, 500, 502, 503, 504}
+PLAY_SAMPLES = 2
+PLAY_TIMEOUT = 4
+
+
+def extract_play_urls(blob, limit=PLAY_SAMPLES):
+    """从 MacCMS vod_play_url（或整段响应）解析真实播放地址。
+
+    典型形态 ``lzm3u8$https://x/1.m3u8$第01集$$$另一线路$...``；
+    JSON 里带引号、XML 里带 CDATA，先按 $ / 引号 / 括号切分再抽直链，
+    只保留视频后缀，最多取 limit 条。PHP json_encode 会把 / 转成 \\/，需先还原。
+    """
+    out = []
+    text = str(blob or "").replace(r"\/", "/")
+    for chunk in _PLAY_SPLIT_RE.split(text):
+        m = _URL_RE.match(chunk.strip())
+        if not m:
+            continue
+        url = m.group(0).rstrip("'\"),;")
+        if not _PLAY_EXT_RE.search(url):
+            continue
+        try:
+            if "." not in (urllib.parse.urlparse(url).hostname or ""):
+                continue
+        except Exception:
+            continue
+        if url not in out:
+            out.append(url)
+        if len(out) >= limit:
+            break
+    return out
+
+
+def collect_play_urls(text, limit=PLAY_SAMPLES):
+    """优先按 CMS JSON 结构逐条取 vod_play_url（已被 JSON 解码，无 \\/ 转义）；
+    非标准 / XML 响应回退到全文正则。只抽带视频后缀的直链，
+    无后缀的解析型地址（如 /play/xxx）留作 unknown，不做误判。
+    """
+    try:
+        data = json.loads(str(text).lstrip("\ufeff").strip())
+        items = data.get("list") if isinstance(data, dict) else (data if isinstance(data, list) else [])
+        out = []
+        for it in items or []:
+            if not isinstance(it, dict):
+                continue
+            blob = (it.get("vod_play_url") or it.get("vod_down_url")
+                    or it.get("vod_url") or it.get("play_url") or "")
+            for u in extract_play_urls(blob, max(1, limit - len(out))):
+                if u not in out:
+                    out.append(u)
+                if len(out) >= limit:
+                    return out[:limit]
+        if out:
+            return out[:limit]
+    except Exception:
+        pass
+    return extract_play_urls(text, limit)
+
+
+def verify_play_url(url, timeout=PLAY_TIMEOUT):
+    """轻量实拉播放地址，返回 (是否可播, 状态码)，最多读 32KB。"""
+    try:
+        status, text, _ms, _err = http_get(url, timeout=timeout,
+                                           limit=32 * 1024, retries=0)
+    except Exception:
+        return False, 0
+    if status not in (200, 206):
+        return False, status
+    head = (text or "").lstrip()[:512]
+    if head.startswith("<") or "DOCTYPE HTML" in head.upper():
+        return False, status  # 落地页 / 解析页不算可播直链
+    if ".m3u8" in url.lower():
+        head = (text or "")[:2048].upper()
+        return ("#EXTM3U" in head or "#EXT-X" in head), status
+    return True, status
+
+
+def classify_playback(results):
+    """results: [(ok, status)]。只有全部抽样硬失败才判 bad，否则 unknown/ok。"""
+    if not results:
+        return "unknown"
+    if any(ok for ok, _ in results):
+        return "ok"
+    if all(st in _HARD_FAIL_STATUS for _, st in results):
+        return "bad"
+    return "unknown"
+
+
 def judge_body(text):
     """严格判定 CMS 响应：同一条目必须同时有名称与合法播放地址，且多数条目有效。"""
     text = text.lstrip("\ufeff").strip()
@@ -340,11 +433,13 @@ def judge_body(text):
     return "ok", len(items), ""
 
 
-def probe_api(api, timeout=8):
+def probe_api(api, timeout=8, check_playback=False):
     if not api.strip():
-        return {"state": "limited", "reason": "bad_url", "ms": 0, "vods": 0, "searchable": False}
+        return {"state": "limited", "reason": "bad_url", "ms": 0, "vods": 0,
+                "searchable": False, "play_state": "unknown", "play_checked": 0}
     rank_map = {"unreachable": 1, "notfound": 2, "server": 2, "limited": 3, "ok": 6}
-    best = {"kind": "unreachable", "reason": "unreachable", "rank": 1, "ms": 0, "vods": 0, "search": 0}
+    best = {"kind": "unreachable", "reason": "unreachable", "rank": 1, "ms": 0,
+            "vods": 0, "search": 0, "play_state": "unknown", "play_checked": 0}
     cap = time.time() + min(timeout * 3, 20)
     for target in candidate_urls(api):
         if time.time() > cap:
@@ -365,6 +460,11 @@ def probe_api(api, timeout=8):
             o = {"kind": kind, "reason": reason, "rank": rank_map.get(kind, 3),
                  "ms": ms, "vods": vods,
                  "search": 1 if (kind == "ok" and is_keyword_url(target)) else 0}
+            if check_playback and kind == "ok":
+                urls = collect_play_urls(text, PLAY_SAMPLES)
+                checks = [verify_play_url(u, min(timeout, PLAY_TIMEOUT)) for u in urls]
+                o["play_state"] = classify_playback(checks)
+                o["play_checked"] = len(checks)
         if o["rank"] > best["rank"]:
             best = o
         if best["kind"] == "ok":
@@ -372,7 +472,9 @@ def probe_api(api, timeout=8):
     state = "ok" if best["kind"] == "ok" else "limited"
     return {"state": state, "reason": "" if state == "ok" else best.get("reason", "unreachable"),
             "ms": best.get("ms", 0), "vods": best.get("vods", 0),
-            "searchable": bool(best.get("search", 0))}
+            "searchable": bool(best.get("search", 0)),
+            "play_state": best.get("play_state", "unknown"),
+            "play_checked": best.get("play_checked", 0)}
 
 
 # --------------------------------------------------------------------------- #
@@ -409,8 +511,13 @@ def site_quality(name, api, group=""):
 
 
 QUALITY_ORDER = {"online": 0, "cms": 1, "adgated": 2, "netdisk": 3, "other": 4}
-# 快速精选源：仅免登在线源且延迟低于阈值（借鉴 lhw828 的 tvbox_fast）
-FAST_MAX_MS = 1500
+
+# 三档订阅规模。站点过多会让 TVBox 首屏并发请求所有站点、聚搜卡顿
+# （社区经验：quickSearch 全开时输入即并发请求全部源，应只给稳定源开）。
+CORE_SITES = 24          # tvbox.json 精选档
+FAST_SITES = 12          # tvbox-fast.json 极速档
+QUICK_SEARCH_SLOTS = 12  # 仅前 N 名开启 quickSearch / 快搜
+PLAY_ORDER = {"ok": 0, "unknown": 1, "bad": 2}
 
 
 def guess_group(name):
@@ -725,13 +832,14 @@ def save_snapshots(upstream_cfg, upstream_status, timeout=8):
     return saved
 
 
-def run_probe(sites, workers=16, timeout=6):
-    print("[2/4] 探活 %d 个接口 (并发 %d, 超时 %ds)..." % (len(sites), workers, timeout))
+def run_probe(sites, workers=16, timeout=6, check_playback=False):
+    print("[2/4] 探活 %d 个接口 (并发 %d, 超时 %ds, 播放实拉 %s)..." %
+          (len(sites), workers, timeout, "开" if check_playback else "关"))
     if not sites:
         return []
     start, done = time.time(), 0
     with concurrent.futures.ThreadPoolExecutor(workers) as ex:
-        futs = {ex.submit(probe_api, s["api"], timeout): s for s in sites}
+        futs = {ex.submit(probe_api, s["api"], timeout, check_playback): s for s in sites}
         for fut in concurrent.futures.as_completed(futs):
             s = futs[fut]
             try:
@@ -1010,7 +1118,8 @@ def build_upstream_card(tvbox, multi, report, stamp):
             live_channels = count_live_channels(f.read())
     except Exception:
         pass
-    site_count = len(tvbox.get("sites", []))
+    core_count = len(tvbox.get("sites", []))
+    full_count = report.get("summary", {}).get("interfaces_ok", core_count)
 
     def feed(url, fmt, where, desc):
         return {"url": url, "format": fmt, "fill_into": where, "desc": desc}
@@ -1024,7 +1133,7 @@ def build_upstream_card(tvbox, multi, report, stamp):
         "note": ("本文件是上游接入索引，不是 TVBox 配置；请把 feeds 里的地址填进"
                  "客户端「配置地址 / 直播地址」，不要填本文件。"),
         "stats": {
-            "sites": site_count,
+            "sites": full_count,
             "upstreams": len(multi.get("urls", [])),
             "live_channels": live_channels,
             "upstream_ok": report["summary"]["upstream_ok"],
@@ -1036,9 +1145,12 @@ def build_upstream_card(tvbox, multi, report, stamp):
             "multi_manual": feed(cdn + "multi-manual.json", "tvbox-multi", "配置地址(多仓)",
                                  "仅手录稳定源，不受自动发现漂移影响"),
             "single": feed(cdn + "tvbox.json", "tvbox-single", "配置地址(单仓)",
-                           "已探活去重的 %d 个 CMS 站点，内置直播" % site_count),
+                           "综合排位前 %d 个优质站点（推荐），内置直播" % core_count),
+            "full": feed(cdn + "tvbox-full.json", "tvbox-single", "配置地址(单仓)",
+                         "全部 %d 个探活站点，资源最全但首屏较慢" % full_count),
             "fast": feed(cdn + "tvbox-fast.json", "tvbox-single", "配置地址(单仓)",
-                         "免登在线 + 低延迟精选"),
+                         "综合排位前 %d 名，首屏最快" %
+                         report.get("summary", {}).get("fast_sites", 0)),
             "live_txt": feed(cdn + "live.txt", "tvbox-live-txt", "直播地址",
                              "净化后的 %d 频道 / #genre# 分组" % live_channels),
             "live_mini_txt": feed(cdn + "live-mini.txt", "tvbox-live-txt", "直播地址",
@@ -1065,11 +1177,20 @@ def build_outputs(sites, upstream_status, live_cfg, dry_run=False, upstream_cfg=
     # 首屏排位：免登在线优先，其次 CMS 采集，广告/网盘/需授权靠后；同级按延迟
     for s in ok_sites:
         s["quality"] = site_quality(s["name"], s["api"], s.get("group", ""))
-    ok_sites.sort(key=lambda s: (QUALITY_ORDER.get(s["quality"], 9),
-                                 s["probe"].get("ms", 99999), s["name"]))
+    # 综合排位：免登在线 > 播放地址实拉可播 > 可搜 > 低延迟 > 片量多。
+    # play_state=bad（抽样全为 404/5xx）只降权不剔除，避免网络差异误杀。
+    def _rank(s):
+        pr = s.get("probe", {})
+        searchable = bool(pr.get("searchable")) or bool(_CMS_RE.search(s["api"]))
+        return (QUALITY_ORDER.get(s["quality"], 9),
+                PLAY_ORDER.get(pr.get("play_state", "unknown"), 1),
+                0 if searchable else 1,
+                pr.get("ms") or 99999, -pr.get("vods", 0), s["name"])
+
+    ok_sites.sort(key=_rank)
 
     used, tvbox_sites = set(), []
-    for s in ok_sites:
+    for idx, s in enumerate(ok_sites):
         key = re.sub(r"[^a-z0-9]", "", s["id"].lower()) or "cms"
         if key in used:
             i = 2
@@ -1082,19 +1203,32 @@ def build_outputs(sites, upstream_status, live_cfg, dry_run=False, upstream_cfg=
         # 即使探测时未命中 wd 参数（探测词无结果）也应开启快搜/聚搜。
         searchable = bool(sr.get("searchable")) or bool(_CMS_RE.search(s["api"]))
         s["searchable"] = searchable
+        # quickSearch 会在输入关键词时实时并发请求所有开启的源；
+        # 全开 75 个是搜索卡顿的主因，只给排位前 N 的优质源开启。
+        # searchable / changeSource 保持全开，不影响聚搜覆盖与换源能力。
+        quick = idx < QUICK_SEARCH_SLOTS and searchable
         tvbox_sites.append({
             "key": key, "name": s["name"], "type": 1, "api": s["api"],
             "searchable": 1 if searchable else 0,
-            "quickSearch": 1 if searchable else 0,
+            "quickSearch": 1 if quick else 0,
             "changeSource": 1 if searchable else 0,
             "filterable": 1, "ext": "", "group": s.get("group", "综合"),
             # 质量标签写入产物，便于 gatekeeper 独立运行时校验首屏排位
             # （TVBox 客户端会忽略未知字段）
             "quality": s["quality"],
         })
-    tvbox = {"spider": "", "sites": tvbox_sites, "lives": [], "parses": [],
-             "flags": ["youku", "qq", "iqiyi", "qiyi", "letv", "sohu", "tudou",
-                       "pptv", "mgtv", "wasu", "bilibili"], "version": "1.0"}
+    FLAGS = ["youku", "qq", "iqiyi", "qiyi", "letv", "sohu", "tudou",
+             "pptv", "mgtv", "wasu", "bilibili"]
+
+    def _single(site_list):
+        return {"spider": "", "sites": [dict(x) for x in site_list], "lives": [],
+                "parses": [], "flags": list(FLAGS), "version": "1.0"}
+
+    # 三档：默认精选（首屏快）、全量（资源最全）、极速（最快）。
+    # 三者共用同一份排序，天然满足 fast ⊆ core ⊆ full。
+    tvbox_full = _single(tvbox_sites)
+    tvbox = _single(tvbox_sites[:CORE_SITES])
+    tvbox_fast = _single(tvbox_sites[:FAST_SITES])
 
     # 双轨多仓：全量聚合 + 人工精选（只含 origin!=auto 的手录/高质上游）
     # 借鉴 juhe-subhub：自动发现源会随上游变动漂移，提供不含自动发现源的稳定集合。
@@ -1117,17 +1251,19 @@ def build_outputs(sites, upstream_status, live_cfg, dry_run=False, upstream_cfg=
     # 手录源全失效时回退到全量，避免精选订阅为空
     multi_manual = {"urls": manual_urls or list(multi_urls)}
 
-    # 快速精选：免登在线 + 低延迟 + 无广告落地页
-    fast_sites = [s for s in ok_sites
-                  if s["quality"] == "online" and s["probe"].get("ms", 99999) <= FAST_MAX_MS]
-    tvbox_fast = {"spider": "", "sites": [dict(x) for x in tvbox_sites
-                                          if x["name"] in {s["name"] for s in fast_sites}],
-                  "lives": [], "parses": [], "flags": tvbox["flags"], "version": "1.0"}
+    # 极速档按综合排位取前 N 名（不再用单一延迟阈值）；播放实拉结果汇总进报告。
+    play_stats = {"ok": 0, "unknown": 0, "bad": 0, "urls_checked": 0}
+    for s in ok_sites:
+        pr = s.get("probe", {})
+        key = pr.get("play_state", "unknown")
+        play_stats[key if key in ("ok", "unknown", "bad") else "unknown"] += 1
+        play_stats["urls_checked"] += pr.get("play_checked", 0)
 
     healthy = {"updated": stamp, "total": len(ok_sites),
                "sites": [{"name": s["name"], "api": s["api"], "group": s.get("group", "综合"),
                           "latency_ms": s["probe"].get("ms", 0), "vods": s["probe"].get("vods", 0),
                           "searchable": bool(s["probe"].get("searchable")), "origin": s["origin"],
+                          "play_state": s["probe"].get("play_state", "unknown"),
                           "consecutive_failures": s.get("consecutive_failures", 0)}
                          for s in ok_sites]}
 
@@ -1152,7 +1288,10 @@ def build_outputs(sites, upstream_status, live_cfg, dry_run=False, upstream_cfg=
                           "upstream_ok": sum(1 for v in upstream_status.values()
                                              if v["state"] in ("ok", "cached")),
                           "interfaces_total": len(sites), "interfaces_ok": len(ok_sites),
-                          "fast_sites": len(fast_sites), "manual_upstreams": len(manual_urls)},
+                          "core_sites": len(tvbox["sites"]),
+                          "fast_sites": len(tvbox_fast["sites"]),
+                          "manual_upstreams": len(manual_urls)},
+              "playback": play_stats,
               "status_counts": counts, "status_reasons": reasons, "upstreams": upstream_status,
               "blacklist_suggestions": [{"domain": h, "fails": c} for h, c in suggestions],
               "live_status": live_status or {},
@@ -1180,6 +1319,7 @@ def build_outputs(sites, upstream_status, live_cfg, dry_run=False, upstream_cfg=
     live_out = {"lives": lives}
     # 主订阅与快速订阅也内置直播源：只导入 tvbox.json 的客户端同样能看到直播频道
     tvbox["lives"] = lives
+    tvbox_full["lives"] = lives
     tvbox_fast["lives"] = lives
 
     txt = "# TVBox 接口清单 %s\n" % stamp + "".join(
@@ -1189,7 +1329,8 @@ def build_outputs(sites, upstream_status, live_cfg, dry_run=False, upstream_cfg=
     import gatekeeper
     passed, gate_report = gatekeeper.validate_all(
         tvbox, multi, healthy, report, live_out, sites=ok_sites,
-        tvbox_fast=tvbox_fast, multi_manual=multi_manual)
+        tvbox_fast=tvbox_fast, tvbox_full=tvbox_full,
+        multi_manual=multi_manual)
     print(gatekeeper.format_report(gate_report))
     report["gatekeeper"] = gate_report
     if not passed:
@@ -1205,6 +1346,7 @@ def build_outputs(sites, upstream_status, live_cfg, dry_run=False, upstream_cfg=
         return report
 
     atomic_write_json(os.path.join(OUTPUT_DIR, "tvbox.json"), tvbox)
+    atomic_write_json(os.path.join(OUTPUT_DIR, "tvbox-full.json"), tvbox_full)
     atomic_write_json(os.path.join(OUTPUT_DIR, "multi.json"), multi)
     atomic_write_json(os.path.join(OUTPUT_DIR, "multi-manual.json"), multi_manual)
     atomic_write_json(os.path.join(OUTPUT_DIR, "tvbox-fast.json"), tvbox_fast)
@@ -1226,6 +1368,8 @@ def main():
     ap.add_argument("--fetch-workers", type=int, default=10, help="上游拉取并发数")
     ap.add_argument("--timeout", type=int, default=6, help="单次请求超时秒数")
     ap.add_argument("--skip-probe", action="store_true", help="跳过探活")
+    ap.add_argument("--skip-playback", action="store_true",
+                    help="跳过播放地址实拉校验（只做接口探活）")
     ap.add_argument("--dry-run", action="store_true", help="只统计不写文件")
     ap.add_argument("--discover", action="store_true", help="先按 star 排名自动发现新上游")
     ap.add_argument("--min-stars", type=int, default=500, help="自动发现最低 star 阈值")
@@ -1264,7 +1408,8 @@ def main():
     print("  接口池(种子+提取)去重后: %d" % len(sites))
 
     if not args.skip_probe:
-        sites = run_probe(sites, args.workers, args.timeout)
+        sites = run_probe(sites, args.workers, args.timeout,
+                          check_playback=not args.skip_playback)
 
     # 直播源单独探活：raw 与全部 CDN 镜像实测后选路，避免盒子直连 raw 超时导致频道为空
     if not args.skip_probe:

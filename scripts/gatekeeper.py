@@ -20,6 +20,9 @@
   R13 直播源有效：能解析出频道、URL 合法且为 ASCII
   R14 主订阅内置与直播源相同的 lives
   R15 多仓地址 CDN 覆盖率下限（防止选路整体回退 raw）
+  R16 quickSearch 数量上限（全开会让输入关键词时并发拉全部源）
+  R17 三档订阅包含关系：极速 ⊆ 精选 ⊆ 全量
+  R18 默认单仓站点数上限（防止首屏站点数膨胀回全量）
 
 用法：
     from gatekeeper import validate_all
@@ -41,6 +44,8 @@ from content_filter import is_adult  # noqa: E402
 MIN_SITES = 10
 MIN_SEARCH_RATIO = 0.3
 TOP_ONLINE_SLOTS = 5
+QUICK_SEARCH_MAX = 12   # quickSearch 全开会拖垮聚搜，只允许前 N 个源开启
+CORE_SITES_MAX = 40     # 默认单仓配置规模上限，防止首屏站点数膨胀
 ROOT_FIELDS = {"spider", "sites", "lives", "parses", "flags", "version"}
 # Git 冲突标记不要求行首（JSON 字符串里可能嵌在值中间）
 CONFLICT_RE = re.compile(r"<<<<<<<|>>>>>>>")
@@ -88,6 +93,13 @@ def validate_tvbox(tvbox, rules, sites=None):
     _check(rules, "R8_SEARCH_RATIO", ratio >= MIN_SEARCH_RATIO,
            "聚搜率 %.1f%% < %.0f%%" % (ratio * 100, MIN_SEARCH_RATIO * 100))
 
+    quick = sum(1 for s in site_list if s.get("quickSearch"))
+    _check(rules, "R16_QUICK_CAP", quick <= QUICK_SEARCH_MAX,
+           "快搜源 %d > %d（输入时会并发请求全部源）" % (quick, QUICK_SEARCH_MAX))
+    _check(rules, "R18_CORE_CAP", len(site_list) <= CORE_SITES_MAX,
+           "默认单仓站点 %d > %d（首屏会并发请求全部站点）" %
+           (len(site_list), CORE_SITES_MAX))
+
     adult = [s.get("name") for s in site_list if is_adult(s.get("name", ""), s.get("api", ""))]
     _check(rules, "R9_NO_ADULT", not adult, "成人源残留: %s" % adult[:3] if adult else "")
 
@@ -104,9 +116,9 @@ def validate_tvbox(tvbox, rules, sites=None):
                "前 %d 席非免登源: %s" % (TOP_ONLINE_SLOTS, not_online[:3]) if not_online else "")
 
 
-def validate_extras(tvbox, tvbox_fast, multi, multi_manual, rules):
-    """校验新增的双轨/快速订阅：R11 快速源是全集子集，R12 双轨结构合法。"""
-    if tvbox_fast is None and multi_manual is None:
+def validate_extras(tvbox, tvbox_fast, multi, multi_manual, rules, tvbox_full=None):
+    """校验新增的双轨/快速订阅：R11 快速源是全集子集，R12 双轨结构合法，R17 三档包含。"""
+    if tvbox_fast is None and multi_manual is None and tvbox_full is None:
         return  # 旧调用方（含独立运行）未传入，跳过
     if tvbox_fast is not None:
         all_names = {s.get("name") for s in (tvbox or {}).get("sites", [])}
@@ -124,6 +136,18 @@ def validate_extras(tvbox, tvbox_fast, multi, multi_manual, rules):
         ok = (not bad) and (bool(urls) or not full_urls)
         _check(rules, "R12_MANUAL_SUBSET", ok,
                "精选订阅为空或非绝对URL: %s" % bad[:3] if not ok else "")
+    if tvbox_full is not None:
+        core_names = {s.get("name") for s in (tvbox or {}).get("sites", [])}
+        full_names = {s.get("name") for s in (tvbox_full or {}).get("sites", [])}
+        fast_names = {s.get("name") for s in (tvbox_fast or {}).get("sites", [])}
+        missing_core = sorted(core_names - full_names)
+        missing_fast = sorted(fast_names - core_names)
+        ok = bool(full_names) and len(full_names) >= len(core_names) \
+            and not missing_core and not missing_fast
+        _check(rules, "R17_TIER_SUBSET", ok,
+               "三档包含关系错误: 精选越界=%s 极速越界=%s 全量=%d 精选=%d" %
+               (missing_core[:3], missing_fast[:3], len(full_names), len(core_names))
+               if not ok else "")
 
 
 def validate_live(tvbox, live, status, rules):
@@ -204,12 +228,13 @@ def validate_other(multi, healthy, status, live, rules):
 
 
 def validate_all(tvbox, multi, healthy, status, live, sites=None,
-                 tvbox_fast=None, multi_manual=None):
+                 tvbox_fast=None, multi_manual=None, tvbox_full=None):
     """返回 (passed, report)。report 包含逐条规则与失败列表。"""
     rules = []
     validate_tvbox(tvbox, rules, sites=sites)
     validate_other(multi, healthy, status, live, rules)
-    validate_extras(tvbox, tvbox_fast, multi, multi_manual, rules)
+    validate_extras(tvbox, tvbox_fast, multi, multi_manual, rules,
+                    tvbox_full=tvbox_full)
     validate_live(tvbox, live, status, rules)
     validate_mirrors(multi, status, rules)
     failures = [r for r in rules if not r["pass"]]
@@ -220,8 +245,10 @@ def validate_all(tvbox, multi, healthy, status, live, sites=None,
 def format_report(report):
     lines = ["Gatekeeper %d/%d 通过" % (report["passed"], report["total"])]
     for r in report["rules"]:
-        lines.append("  [%s] %s %s" % ("PASS" if r["pass"] else "FAIL",
-                                       r["rule"], r.get("detail", "")))
+        # detail 是失败原因说明，通过时不显示，避免 "站点数 24 < 10" 这类误导
+        detail = (" " + r["detail"]) if (not r["pass"] and r.get("detail")) else ""
+        lines.append("  [%s] %s%s" % ("PASS" if r["pass"] else "FAIL",
+                                      r["rule"], detail))
     return "\n".join(lines)
 
 

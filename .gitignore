@@ -1,4 +1,5 @@
 .state/
+.workbuddy/
 __pycache__/
 *.pyc
 *.tmp

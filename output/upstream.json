@@ -2,7 +2,7 @@
   "name": "tvbox-subscription TVBox 聚合订阅",
   "repo": "https://github.com/huye0128/tvbox-subscription",
   "branch": "main",
-  "updated": "2026-12-07 00:28:34 UTC",
+  "updated": "2026-12-07 01:49:27 UTC",
   "schema": "tvbox-upstream-card/1",
   "note": "本文件是上游接入索引，不是 TVBox 配置；请把 feeds 里的地址填进客户端「配置地址 / 直播地址」，不要填本文件。",
   "stats": {
@@ -29,13 +29,19 @@
       "url": "https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox.json",
       "format": "tvbox-single",
       "fill_into": "配置地址(单仓)",
-      "desc": "已探活去重的 75 个 CMS 站点，内置直播"
+      "desc": "综合排位前 24 个优质站点（推荐），内置直播"
+    },
+    "full": {
+      "url": "https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox-full.json",
+      "format": "tvbox-single",
+      "fill_into": "配置地址(单仓)",
+      "desc": "全部 75 个探活站点，资源最全但首屏较慢"
     },
     "fast": {
       "url": "https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox-fast.json",
       "format": "tvbox-single",
       "fill_into": "配置地址(单仓)",
-      "desc": "免登在线 + 低延迟精选"
+      "desc": "综合排位前 12 名，首屏最快"
     },
     "live_txt": {
       "url": "https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live.txt",
