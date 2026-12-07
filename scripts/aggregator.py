@@ -1171,6 +1171,11 @@ def build_outputs(sites, upstream_status, live_cfg, dry_run=False, upstream_cfg=
                   live_status=None):
     print("[3/4] 生成订阅文件...")
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+    # 首屏视觉资源：壁纸与 Logo 随仓库 slug/分支自动生成，fork 后无需改代码。
+    # FongMi 在 VodConfig.initWall() 读取顶层 wallpaper / logo，tvbox 系列三档共用。
+    _slug, _branch = repo_info.slug(), repo_info.branch()
+    _asset_base = ("https://cdn.jsdelivr.net/gh/%s@%s/assets/" % (_slug, _branch)
+                   if _slug else "")
     # 连续失败次数：与上一期历史对比累计（last-good-wins，连接层失败不额外加倍）
     hist.build_fail_streaks(sites, hist.load_last_history(OUTPUT_DIR))
     ok_sites = [s for s in sites if s.get("probe", {}).get("state") == "ok"]
@@ -1205,14 +1210,21 @@ def build_outputs(sites, upstream_status, live_cfg, dry_run=False, upstream_cfg=
         s["searchable"] = searchable
         # quickSearch 会在输入关键词时实时并发请求所有开启的源；
         # 全开 75 个是搜索卡顿的主因，只给排位前 N 的优质源开启。
-        # searchable / changeSource 保持全开，不影响聚搜覆盖与换源能力。
+        # searchable / changeable 保持全开，不影响聚搜覆盖与换源能力。
         quick = idx < QUICK_SEARCH_SLOTS and searchable
         tvbox_sites.append({
             "key": key, "name": s["name"], "type": 1, "api": s["api"],
             "searchable": 1 if searchable else 0,
             "quickSearch": 1 if quick else 0,
+            # FongMi Site.java 认的是 changeable；changeSource 是旧字段，
+            # 仅保留给仍读它的客户端。两者同值，避免换源按钮失效。
+            "changeable": 1 if searchable else 0,
             "changeSource": 1 if searchable else 0,
             "filterable": 1, "ext": "", "group": s.get("group", "综合"),
+            # FongMi 首页海报样式：rect + 0.75 竖版，适配 CMS 的 vod_pic 封面。
+            # 显式写出可覆盖客户端被其他配置改过的默认值。
+            "style": {"type": "rect", "ratio": 0.75},
+            "timeout": 8, "hide": 0,
             # 质量标签写入产物，便于 gatekeeper 独立运行时校验首屏排位
             # （TVBox 客户端会忽略未知字段）
             "quality": s["quality"],
@@ -1221,8 +1233,12 @@ def build_outputs(sites, upstream_status, live_cfg, dry_run=False, upstream_cfg=
              "pptv", "mgtv", "wasu", "bilibili"]
 
     def _single(site_list):
-        return {"spider": "", "sites": [dict(x) for x in site_list], "lives": [],
-                "parses": [], "flags": list(FLAGS), "version": "1.0"}
+        out = {"spider": "", "sites": [dict(x) for x in site_list], "lives": [],
+               "parses": [], "flags": list(FLAGS), "version": "1.0"}
+        if _asset_base:
+            out["wallpaper"] = _asset_base + "wallpaper.jpg"
+            out["logo"] = _asset_base + "logo.png"
+        return out
 
     # 三档：默认精选（首屏快）、全量（资源最全）、极速（最快）。
     # 三者共用同一份排序，天然满足 fast ⊆ core ⊆ full。

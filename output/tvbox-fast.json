@@ -8,10 +8,17 @@
       "api": "https://jyzyapi.com/api.php/provide/vod",
       "searchable": 1,
       "quickSearch": 1,
+      "changeable": 1,
       "changeSource": 1,
       "filterable": 1,
       "ext": "",
       "group": "综合",
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "timeout": 8,
+      "hide": 0,
       "quality": "online"
     },
     {
@@ -21,10 +28,17 @@
       "api": "https://ckzy.me/api.php/provide/vod",
       "searchable": 1,
       "quickSearch": 1,
+      "changeable": 1,
       "changeSource": 1,
       "filterable": 1,
       "ext": "",
       "group": "综合",
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "timeout": 8,
+      "hide": 0,
       "quality": "online"
     },
     {
@@ -34,10 +48,17 @@
       "api": "https://www.xrbsp.com/api/json.php",
       "searchable": 1,
       "quickSearch": 1,
+      "changeable": 1,
       "changeSource": 1,
       "filterable": 1,
       "ext": "",
       "group": "综合",
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "timeout": 8,
+      "hide": 0,
       "quality": "online"
     },
     {
@@ -47,10 +68,17 @@
       "api": "https://www.gdlsp.com/api/json.php",
       "searchable": 1,
       "quickSearch": 1,
+      "changeable": 1,
       "changeSource": 1,
       "filterable": 1,
       "ext": "",
       "group": "综合",
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "timeout": 8,
+      "hide": 0,
       "quality": "online"
     },
     {
@@ -60,10 +88,17 @@
       "api": "https://www.hongniuzy2.com/api.php/provide/vod",
       "searchable": 1,
       "quickSearch": 1,
+      "changeable": 1,
       "changeSource": 1,
       "filterable": 1,
       "ext": "",
       "group": "综合",
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "timeout": 8,
+      "hide": 0,
       "quality": "online"
     },
     {
@@ -73,10 +108,17 @@
       "api": "https://jinyingzy.com/api.php/provide/vod",
       "searchable": 1,
       "quickSearch": 1,
+      "changeable": 1,
       "changeSource": 1,
       "filterable": 1,
       "ext": "",
       "group": "综合",
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "timeout": 8,
+      "hide": 0,
       "quality": "online"
     },
     {
@@ -86,10 +128,17 @@
       "api": "https://slapibf.com/api.php/provide/vod",
       "searchable": 1,
       "quickSearch": 1,
+      "changeable": 1,
       "changeSource": 1,
       "filterable": 1,
       "ext": "",
       "group": "综合",
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "timeout": 8,
+      "hide": 0,
       "quality": "online"
     },
     {
@@ -99,10 +148,17 @@
       "api": "https://caiji.moduapi.cc/api.php/provide/vod",
       "searchable": 1,
       "quickSearch": 1,
+      "changeable": 1,
       "changeSource": 1,
       "filterable": 1,
       "ext": "",
       "group": "动漫",
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "timeout": 8,
+      "hide": 0,
       "quality": "online"
     },
     {
@@ -112,10 +168,17 @@
       "api": "https://www.mdzyapi.com/api.php/provide/vod",
       "searchable": 1,
       "quickSearch": 1,
+      "changeable": 1,
       "changeSource": 1,
       "filterable": 1,
       "ext": "",
       "group": "综合",
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "timeout": 8,
+      "hide": 0,
       "quality": "online"
     },
     {
@@ -125,10 +188,17 @@
       "api": "http://hongniuzy2.com/api.php/provide/vod",
       "searchable": 1,
       "quickSearch": 1,
+      "changeable": 1,
       "changeSource": 1,
       "filterable": 1,
       "ext": "",
       "group": "综合",
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "timeout": 8,
+      "hide": 0,
       "quality": "online"
     },
     {
@@ -138,10 +208,17 @@
       "api": "https://ikunzyapi.com/api.php/provide/vod/from/ikm3u8/",
       "searchable": 1,
       "quickSearch": 1,
+      "changeable": 1,
       "changeSource": 1,
       "filterable": 1,
       "ext": "",
       "group": "综合",
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "timeout": 8,
+      "hide": 0,
       "quality": "online"
     },
     {
@@ -151,10 +228,17 @@
       "api": "https://ikunzyapi.com/api.php/provide/vod/from/ikm3u8/at/json",
       "searchable": 1,
       "quickSearch": 1,
+      "changeable": 1,
       "changeSource": 1,
       "filterable": 1,
       "ext": "",
       "group": "综合",
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "timeout": 8,
+      "hide": 0,
       "quality": "online"
     }
   ],
@@ -210,5 +294,7 @@
     "wasu",
     "bilibili"
   ],
-  "version": "1.0"
+  "version": "1.0",
+  "wallpaper": "https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/assets/wallpaper.jpg",
+  "logo": "https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/assets/logo.png"
 }

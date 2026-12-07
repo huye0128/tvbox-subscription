@@ -23,6 +23,10 @@
   R16 quickSearch 数量上限（全开会让输入关键词时并发拉全部源）
   R17 三档订阅包含关系：极速 ⊆ 精选 ⊆ 全量
   R18 默认单仓站点数上限（防止首屏站点数膨胀回全量）
+  R19 首屏视觉资源：三档均带 https 壁纸与 Logo
+  R20 FongMi 换源字段 changeable 存在且合法
+  R21 站点海报样式 style 为 rect + 合法比例
+  R22 首页站点（sites[0]）不得为播放实拉判坏源
 
 用法：
     from gatekeeper import validate_all
@@ -100,6 +104,15 @@ def validate_tvbox(tvbox, rules, sites=None):
            "默认单仓站点 %d > %d（首屏会并发请求全部站点）" %
            (len(site_list), CORE_SITES_MAX))
 
+    # 首页站点由 FongMi 默认选中，播放地址实拉判 bad 的源不能占首屏。
+    # 仅在调用方提供了带 play_state 的内存站点时检查，兼容单测/旧调用方。
+    if sites:
+        first_play = (sites[0].get("probe") or {}).get("play_state")
+        if first_play:
+            _check(rules, "R22_HOME_PLAYABLE", first_play != "bad",
+                   "首页站点 %s 播放地址全失效" % sites[0].get("name")
+                   if first_play == "bad" else "")
+
     adult = [s.get("name") for s in site_list if is_adult(s.get("name", ""), s.get("api", ""))]
     _check(rules, "R9_NO_ADULT", not adult, "成人源残留: %s" % adult[:3] if adult else "")
 
@@ -148,6 +161,37 @@ def validate_extras(tvbox, tvbox_fast, multi, multi_manual, rules, tvbox_full=No
                "三档包含关系错误: 精选越界=%s 极速越界=%s 全量=%d 精选=%d" %
                (missing_core[:3], missing_fast[:3], len(full_names), len(core_names))
                if not ok else "")
+
+        # 首屏视觉与交互字段：三档必须一致，换档后不应出现壁纸丢失或海报变形。
+        tiers = [(label, cfg) for label, cfg in
+                 (("core", tvbox), ("full", tvbox_full), ("fast", tvbox_fast))
+                 if isinstance(cfg, dict)]
+        bad_asset = []
+        for label, cfg in tiers:
+            wall = str(cfg.get("wallpaper", ""))
+            logo = str(cfg.get("logo", ""))
+            if not (wall.startswith("https://") and wall.endswith("/assets/wallpaper.jpg")) \
+                    or not (logo.startswith("https://") and logo.endswith("/assets/logo.png")):
+                bad_asset.append(label)
+        _check(rules, "R19_WALLPAPER", not bad_asset,
+               "缺少首屏壁纸/Logo: %s" % bad_asset if bad_asset else "")
+
+        bad_change = []
+        bad_style = []
+        for label, cfg in tiers:
+            for s in cfg.get("sites", []):
+                tag = "%s:%s" % (label, s.get("name"))
+                if s.get("changeable") not in (0, 1):
+                    bad_change.append(tag)
+                st = s.get("style")
+                ratio = st.get("ratio") if isinstance(st, dict) else None
+                if not (isinstance(st, dict) and st.get("type") == "rect"
+                        and isinstance(ratio, (int, float)) and 0 < ratio <= 4):
+                    bad_style.append(tag)
+        _check(rules, "R20_CHANGEABLE", not bad_change,
+               "换源字段缺失: %s" % bad_change[:3] if bad_change else "")
+        _check(rules, "R21_STYLE", not bad_style,
+               "海报样式异常: %s" % bad_style[:3] if bad_style else "")
 
 
 def validate_live(tvbox, live, status, rules):
@@ -264,6 +308,7 @@ if __name__ == "__main__":
         _load("tvbox.json", {}), _load("multi.json", {}),
         _load("healthy.json", {}), _load("status.json", {}), _load("live.json", {}),
         tvbox_fast=_load("tvbox-fast.json", None),
+        tvbox_full=_load("tvbox-full.json", None),
         multi_manual=_load("multi-manual.json", None))
     print(format_report(rep))
     sys.exit(0 if passed else 1)
