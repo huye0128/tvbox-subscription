@@ -41,11 +41,35 @@ class AssetTest(unittest.TestCase):
         self.assertLess(os.path.getsize(LOGO), 100 * 1024, "Logo 过大")
 
     def test_wallpaper_is_16_9_and_logo_square(self):
-        from PIL import Image
-        with Image.open(WALL) as im:
-            self.assertEqual(im.size, (1920, 1080))
-        with Image.open(LOGO) as im:
-            self.assertEqual(im.size, (256, 256))
+        # 直接读图片头，避免 CI 环境未安装 Pillow 导致测试失败
+        def jpeg_size(path):
+            data = open(path, "rb").read()
+            i = 2
+            while i < len(data) - 9:
+                if data[i] != 0xFF:
+                    i += 1
+                    continue
+                marker = data[i + 1]
+                if marker in (0xD8, 0xD9) or 0xD0 <= marker <= 0xD7:
+                    i += 2
+                    continue
+                length = int.from_bytes(data[i + 2:i + 4], "big")
+                if marker in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6,
+                              0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
+                    h = int.from_bytes(data[i + 5:i + 7], "big")
+                    w = int.from_bytes(data[i + 7:i + 9], "big")
+                    return w, h
+                i += 2 + length
+            return None
+
+        def png_size(path):
+            data = open(path, "rb").read(24)
+            if data[:8] != b"\x89PNG\r\n\x1a\n":
+                return None
+            return int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")
+
+        self.assertEqual(jpeg_size(WALL), (1920, 1080))
+        self.assertEqual(png_size(LOGO), (256, 256))
 
 
 class BuildOutputsHomeTest(unittest.TestCase):
