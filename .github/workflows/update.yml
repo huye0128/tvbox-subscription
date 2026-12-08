@@ -70,3 +70,14 @@ jobs:
             exit 0
           fi
           git push origin "HEAD:${GITHUB_REF_NAME}"
+
+      # jsDelivr 对 @main 路径有缓存，推送后不主动刷新会导致固定订阅地址
+      # 仍返回旧版本（用户看到「更新了但没变」）。只刷订阅与页面常用路径。
+      - name: Purge jsDelivr cache
+        if: always()
+        run: |
+          for p in output/tvbox.json output/tvbox-fast.json output/tvbox-full.json \
+                   output/multi.json output/multi-manual.json output/live.txt \
+                   output/live.json output/status.json output/healthy.json index.html; do
+            curl -fsS "https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@${GITHUB_REF_NAME}/${p}" >/dev/null || true
+          done

@@ -57,6 +57,14 @@ class DailyRefreshWorkflowTest(unittest.TestCase):
         self.assertIn("git fetch origin", text)
         self.assertNotIn("git pull --rebase", text)
 
+    def test_update_workflow_purges_cdn_cache(self):
+        path = os.path.join(ROOT, ".github", "workflows", "update.yml")
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
+        # 固定订阅地址走 @main，推送后必须刷新 jsDelivr 缓存，否则用户拿到旧版本
+        self.assertIn("purge.jsdelivr.net", text)
+        self.assertIn("output/tvbox.json", text)
+
 
 if __name__ == "__main__":
     unittest.main()
