@@ -1,23 +1,23 @@
 {
   "date": "2026-12-08",
-  "updated": "2026-12-08 04:46:53 UTC",
+  "updated": "2026-12-08 10:56:42 UTC",
   "summary": {
     "upstream_total": 27,
     "upstream_ok": 27,
     "interfaces_total": 142,
-    "interfaces_ok": 72,
-    "quarantined": 8,
+    "interfaces_ok": 80,
+    "quarantined": 2,
     "core_sites": 24,
     "fast_sites": 12,
     "manual_upstreams": 14
   },
   "status_counts": {
-    "ok": 80,
-    "limited": 62
+    "ok": 82,
+    "limited": 60
   },
   "fails": {
     "https://360zy.com/api.php/provide/vod": 0,
-    "https://cj.yayazy.net/api.php/provide/vod": 1,
+    "https://cj.yayazy.net/api.php/provide/vod": 0,
     "https://api.guangsuapi.com/api.php/provide/vod": 0,
     "https://tyyszyapi.com/api.php/provide/vod": 0,
     "https://haohuazy.com/api.php/provide/vod": 0,
@@ -27,57 +27,57 @@
     "http://zuidazy.me/api.php/provide/vod": 0,
     "https://jszyapi.com/api.php/provide/vod": 0,
     "https://iqiyizyapi.com/api.php/provide/vod": 0,
-    "https://api.niuniuzy.me/api.php/provide/vod": 1,
+    "https://api.niuniuzy.me/api.php/provide/vod": 0,
     "https://api.maoyanapi.top/api.php/provide/vod": 0,
     "https://suonizy.net/api.php/provide/vod": 0,
     "http://hongniuzy2.com/api.php/provide/vod": 0,
     "https://mtzy5.com/api.php/provide/vod": 0,
     "https://huyazy.net/api.php/provide/vod": 0,
-    "https://dbzy.tv/api.php/provide/vod": 5,
+    "https://dbzy.tv/api.php/provide/vod": 6,
     "https://subocj.com/api.php/provide/vod": 0,
     "https://www.suboziyuan.net/api.php/provide/vod": 0,
     "https://jyzyapi.com/provide/vod": 0,
     "https://ffzy5.tv/api.php/provide/vod": 0,
-    "https://p2100.net/api.php/provide/vod": 5,
+    "https://p2100.net/api.php/provide/vod": 6,
     "https://www.mdzyapi.com/api.php/provide/vod": 0,
-    "https://dadiapi.com/api.php": 5,
+    "https://dadiapi.com/api.php": 6,
     "https://ikunzyapi.com/api.php/provide/vod": 0,
     "https://slapibf.com/api.php/provide/vod": 0,
     "https://m3u8.apiyhzy.com/api.php/provide/vod": 0,
     "https://fqzy.me/api.php/provide/vod": 0,
     "https://bhziyuan.com/api.php/provide/vod": 0,
-    "https://www.xxibaozyw.com/api.php/provide/vod": 5,
+    "https://www.xxibaozyw.com/api.php/provide/vod": 6,
     "https://api.vnzyz.com/api.php/provide/vod": 0,
-    "https://www.xiangjiaozyw.com/api.php/provide/vod": 5,
+    "https://www.xiangjiaozyw.com/api.php/provide/vod": 6,
     "https://hsckzy888.com/api.php/provide/vod": 0,
-    "https://api.okzy.com/api.php/provide/vod": 5,
-    "https://api.ukuzy.com/api.php/provide/vod": 5,
-    "https://api.yzzy.com/api.php/provide/vod": 5,
-    "https://api.ryzy.com/api.php/provide/vod": 5,
-    "https://api.kczy.com/api.php/provide/vod": 5,
-    "https://api.xlzy.com/api.php/provide/vod": 5,
-    "https://api.hnzy2.com/api.php/provide/vod": 5,
-    "https://api.jyzy.com/api.php/provide/vod": 5,
-    "https://api.sdzy.com/api.php/provide/vod": 5,
-    "https://api.yjzy.com/api.php/provide/vod": 5,
-    "https://api.ckzy.com/api.php/provide/vod": 5,
+    "https://api.okzy.com/api.php/provide/vod": 6,
+    "https://api.ukuzy.com/api.php/provide/vod": 6,
+    "https://api.yzzy.com/api.php/provide/vod": 6,
+    "https://api.ryzy.com/api.php/provide/vod": 6,
+    "https://api.kczy.com/api.php/provide/vod": 6,
+    "https://api.xlzy.com/api.php/provide/vod": 6,
+    "https://api.hnzy2.com/api.php/provide/vod": 6,
+    "https://api.jyzy.com/api.php/provide/vod": 6,
+    "https://api.sdzy.com/api.php/provide/vod": 6,
+    "https://api.yjzy.com/api.php/provide/vod": 6,
+    "https://api.ckzy.com/api.php/provide/vod": 6,
     "https://api.apibdzy.com/api.php/provide/vod": 0,
     "https://lovedan.net/api.php/provide/vod": 0,
     "https://www.xrbsp.com/api/json.php": 0,
     "https://www.gdlsp.com/api/json.php": 0,
-    "https://api.bwzyz.com/api.php/provide/vod": 5,
-    "https://www.yyzywcj.com/api.php/provide/vod": 5,
-    "https://xzybb2.com/api.php/provide/vod": 5,
-    "https://caiji.dbzy5.com/api.php/provide/vod": 5,
+    "https://api.bwzyz.com/api.php/provide/vod": 6,
+    "https://www.yyzywcj.com/api.php/provide/vod": 6,
+    "https://xzybb2.com/api.php/provide/vod": 6,
+    "https://caiji.dbzy5.com/api.php/provide/vod": 6,
     "https://caiji.maotaizy.cc/api.php/provide/vod": 0,
-    "https://wolongzyw.com/api.php/provide/vod": 5,
+    "https://wolongzyw.com/api.php/provide/vod": 6,
     "http://caiji.dyttzyapi.com/api.php/provide/vod": 0,
     "https://cj.lzcaiji.com/api.php/provide/vod": 0,
     "https://360zyzz.com/api.php/provide/vod": 0,
     "https://api.ffzyapi.com/api.php/provide/vod": 0,
     "https://api.zuidapi.com/api.php/provide/vod": 0,
     "https://api.xinlangapi.com/xinlangapi.php/provide/vod": 0,
-    "https://api.wwzy.tv/api.php/provide/vod": 5,
+    "https://api.wwzy.tv/api.php/provide/vod": 6,
     "https://subocaiji.com/api.php/provide/vod": 0,
     "https://jinyingzy.com/api.php/provide/vod": 0,
     "https://api.ukuapi88.com/api.php/provide/vod": 0,
@@ -91,73 +91,73 @@
     "https://xsd.sdzyapi.com/api.php/provide/vod": 0,
     "https://www.huyaapi.com/api.php/provide/vod/from/hym3u8": 0,
     "https://lzizy1.com/api.php/provide/vod": 0,
-    "http://cj.ffzyapi.com/api.php/provide/vod": 0,
-    "https://haiwaikan.com/api.php/provide/vod": 5,
-    "https://api.kuaifan.tv/api.php/provide/vod": 5,
-    "https://leshiapi.com/api.php/provide/vod": 5,
-    "https://cj.lziapi.com/api.php/provide/vod/at/xml": 5,
-    "http://cj.ffzyapi.com/api.php/provide/vod/at/xml": 5,
+    "https://cj.lziapi.com/api.php/provide/vod/at/xml": 6,
+    "http://cj.ffzyapi.com/api.php/provide/vod/at/xml": 6,
+    "https://haiwaikan.com/api.php/provide/vod": 6,
+    "https://api.kuaifan.tv/api.php/provide/vod": 6,
     "https://dy.7772888.xyz/api.php/tvbox": 0,
     "https://api.1080zyku.com/inc/api_mac10.php": 0,
     "https://tyyszy.com/api.php/provide/vod": 0,
     "https://www.hongniuzy2.com/api.php/provide/vod": 0,
     "https://www.huyaapi.com/api.php/provide/vod": 0,
-    "https://caiji.dbzy.tv/api.php/provide/vod": 5,
-    "https://caiji.dbzy5.com/api.php/provide/vod/from/dbm3u8/at/josn": 5,
+    "https://caiji.dbzy.tv/api.php/provide/vod": 6,
+    "https://caiji.dbzy5.com/api.php/provide/vod/from/dbm3u8/at/josn": 6,
     "https://ckzy.me/api.php/provide/vod": 0,
     "https://api.ukuapi.com/api.php/provide/vod": 0,
     "https://api.wujinapi.cc/api.php/provide/vod": 0,
-    "https://collect.wolongzyw.com/api.php/provide/vod": 5,
-    "https://collect.wolongzy.cc/api.php/provide/vod": 5,
+    "https://collect.wolongzyw.com/api.php/provide/vod": 6,
+    "https://collect.wolongzy.cc/api.php/provide/vod": 6,
     "https://api.wujinapi.com/api.php/provide/vod": 0,
     "https://api.wujinapi.net/api.php/provide/vod": 0,
-    "https://wwzy.tv/api.php/provide/vod": 5,
-    "https://api.yparse.com/api/json": 5,
+    "https://wwzy.tv/api.php/provide/vod": 6,
+    "https://api.yparse.com/api/json": 6,
     "https://api.1080zyku.com/inc/apijson.php": 0,
     "https://jyzyapi.com/api.php/provide/vod": 0,
     "https://sdzyapi.com/api.php/provide/vod": 0,
     "https://cj.ffzyapi.com/api.php/provide/vod": 0,
-    "https://mozhuazy.com/api.php/provide/vod": 5,
-    "https://your-video-api.com/api.php/provide/vod": 5,
-    "https://another-api.com/api.php/provide/vod": 5,
-    "http://xh1.xn--yetu07f.icu/api.php/provide/vod": 3,
-    "https://video.adminqt.cn/api.php/provide/vod": 3,
-    "https://xzcjz.com/api.php/provide/vod": 3,
-    "http://tyyszy.com/api.php/provide/vod": 0,
-    "http://ffzy.tv/api.php/provide/vod": 0,
-    "https://suoniapi.com/api.php/provide/vod/at/xml": 5,
-    "http://154.219.117.232:9981/jacloudapi.php/provide/vod": 0,
-    "https://zy.jinchancaiji.com/api.php/provide/vod": 5,
-    "https://vs.okcdn100.top/api.php/provide/vod": 5,
-    "http://c.小胡.icu/api.php/provide/vod": 3,
+    "https://mozhuazy.com/api.php/provide/vod": 6,
+    "http://cj.ffzyapi.com/api.php/provide/vod": 0,
+    "https://leshiapi.com/api.php/provide/vod": 6,
+    "https://your-video-api.com/api.php/provide/vod": 6,
+    "https://another-api.com/api.php/provide/vod": 6,
+    "https://cj.jusj.top/api.php/provide/vod": 4,
+    "https://iqiyizyapi.com/api.php/provide/vod/at/xml": 4,
+    "http://c.小胡.icu/api.php/provide/vod": 4,
     "https://taopianapi.com/cjapi/mc/vod/json.html": 0,
     "http://ffzy1.tv/api.php/provide/vod": 0,
-    "https://49zy1.com/api.php/provide/vod": 3,
-    "https://www.feisuzyapi.com/api.php/provide/vod": 5,
-    "https://caiji.qhzyapi.com/api.php/provide/vod": 3,
-    "https://kekezy1.com/api.php/provide/vod": 3,
+    "https://49zy1.com/api.php/provide/vod": 4,
+    "https://www.feisuzyapi.com/api.php/provide/vod": 6,
+    "https://caiji.qhzyapi.com/api.php/provide/vod": 4,
+    "https://kekezy1.com/api.php/provide/vod": 4,
     "https://app.bfzyapi.com/api.php/provide/vod": 0,
-    "https://mv.wogg.link/mv/vod": 3,
-    "https://api.yzzy-api.com/inc/api.php": 3,
+    "https://mv.wogg.link/mv/vod": 4,
     "http://cj.lziapi.com/api.php/provide/vod": 0,
-    "https://kuaikan-api.com/api.php/provide/vod/from/kuaikan": 5,
-    "https://ikunzyapi.com/api.php/provide/vod/from/ikm3u8": 0,
-    "https://cj.jusj.top/api.php/provide/vod": 3,
-    "https://iqiyizyapi.com/api.php/provide/vod/at/xml": 3,
-    "https://m3u8.tiankongapi.com/api.php/provide/vod/from/tkm3u8": 5,
+    "https://m3u8.tiankongapi.com/api.php/provide/vod/from/tkm3u8": 6,
     "https://api.guangsuapi.com/api.php/provide/vod/from/gsm3u8": 0,
     "https://api.xinlangapi.com/xinlangapi.php/provide//vod": 0,
-    "https://api.yulecj.com/api.php/provide/vod": 5,
-    "https://api.foxzyapi.com/api.php/provide/vod": 5,
-    "http://zy.xiaomaomi.vip/api.php/provide/vod": 5,
-    "https://kuaikan-api.com/api.php/provide/vod": 5,
+    "https://api.yulecj.com/api.php/provide/vod": 6,
+    "https://api.foxzyapi.com/api.php/provide/vod": 6,
+    "http://zy.xiaomaomi.vip/api.php/provide/vod": 6,
+    "https://kuaikan-api.com/api.php/provide/vod": 6,
     "https://ikunzyapi.com/api.php/provide/vod/from/ikm3u8/at/json": 0,
     "https://ys.cxkjg.cn/api/provide/vod": 0,
     "https://api.yyzy-tv.vip/inc/apijson.php": 0,
-    "https://json02.heimuer.xyz/api.php/provide/vod": 3,
+    "https://json02.heimuer.xyz/api.php/provide/vod": 4,
     "https://www.lovedan.net/api.php/provide/vod": 0,
-    "https://pg.fenwe078.cf/api.php/provide/vod": 3,
-    "https://mtzy.me/api.php/provide/vod": 3
+    "https://pg.fenwe078.cf/api.php/provide/vod": 4,
+    "https://mtzy.me/api.php/provide/vod": 4,
+    "https://api.yzzy-api.com/inc/api.php": 4,
+    "http://tyyszy.com/api.php/provide/vod": 0,
+    "http://ffzy.tv/api.php/provide/vod": 0,
+    "https://suoniapi.com/api.php/provide/vod/at/xml": 6,
+    "http://154.219.117.232:9981/jacloudapi.php/provide/vod": 0,
+    "https://zy.jinchancaiji.com/api.php/provide/vod": 6,
+    "https://vs.okcdn100.top/api.php/provide/vod": 6,
+    "https://ikunzyapi.com/api.php/provide/vod/from/ikm3u8": 0,
+    "http://xh1.xn--yetu07f.icu/api.php/provide/vod": 4,
+    "https://video.adminqt.cn/api.php/provide/vod": 4,
+    "https://xzcjz.com/api.php/provide/vod": 4,
+    "https://kuaikan-api.com/api.php/provide/vod/from/kuaikan": 6
   },
   "sites": [
     {
@@ -169,8 +169,8 @@
     {
       "name": "鸭鸭",
       "api": "https://cj.yayazy.net/api.php/provide/vod",
-      "state": "limited",
-      "consecutive_failures": 1
+      "state": "ok",
+      "consecutive_failures": 0
     },
     {
       "name": "光速",
@@ -229,8 +229,8 @@
     {
       "name": "牛牛",
       "api": "https://api.niuniuzy.me/api.php/provide/vod",
-      "state": "limited",
-      "consecutive_failures": 1
+      "state": "ok",
+      "consecutive_failures": 0
     },
     {
       "name": "猫眼",
@@ -266,7 +266,7 @@
       "name": "豆瓣",
       "api": "https://dbzy.tv/api.php/provide/vod",
       "state": "limited",
-      "consecutive_failures": 5
+      "consecutive_failures": 6
     },
     {
       "name": "速播",
@@ -296,7 +296,7 @@
       "name": "飘零影院",
       "api": "https://p2100.net/api.php/provide/vod",
       "state": "limited",
-      "consecutive_failures": 5
+      "consecutive_failures": 6
     },
     {
       "name": "魔都",
@@ -308,7 +308,7 @@
       "name": "大地",
       "api": "https://dadiapi.com/api.php",
       "state": "limited",
-      "consecutive_failures": 5
+      "consecutive_failures": 6
     },
     {
       "name": "爱坤",
@@ -344,7 +344,7 @@
       "name": "细胞网",
       "api": "https://www.xxibaozyw.com/api.php/provide/vod",
       "state": "limited",
-      "consecutive_failures": 5
+      "consecutive_failures": 6
     },
     {
       "name": "越南",
@@ -356,7 +356,7 @@
       "name": "香蕉",
       "api": "https://www.xiangjiaozyw.com/api.php/provide/vod",
       "state": "limited",
-      "consecutive_failures": 5
+      "consecutive_failures": 6
     },
     {
       "name": "X色仓库",
@@ -368,67 +368,67 @@
       "name": "ok",
       "api": "https://api.okzy.com/api.php/provide/vod",
       "state": "limited",
-      "consecutive_failures": 5
+      "consecutive_failures": 6
     },
     {
       "name": "u酷",
       "api": "https://api.ukuzy.com/api.php/provide/vod",
       "state": "limited",
-      "consecutive_failures": 5
+      "consecutive_failures": 6
     },
     {
       "name": "优质",
       "api": "https://api.yzzy.com/api.php/provide/vod",
       "state": "limited",
-      "consecutive_failures": 5
+      "consecutive_failures": 6
     },
     {
       "name": "如意",
       "api": "https://api.ryzy.com/api.php/provide/vod",
       "state": "limited",
-      "consecutive_failures": 5
+      "consecutive_failures": 6
     },
     {
       "name": "快车",
       "api": "https://api.kczy.com/api.php/provide/vod",
       "state": "limited",
-      "consecutive_failures": 5
+      "consecutive_failures": 6
     },
     {
       "name": "新浪",
       "api": "https://api.xlzy.com/api.php/provide/vod",
       "state": "limited",
-      "consecutive_failures": 5
+      "consecutive_failures": 6
     },
     {
       "name": "红牛 (api.hnzy2.com 2)",
       "api": "https://api.hnzy2.com/api.php/provide/vod",
       "state": "limited",
-      "consecutive_failures": 5
+      "consecutive_failures": 6
     },
     {
       "name": "金鹰 (api.jyzy.com 2)",
       "api": "https://api.jyzy.com/api.php/provide/vod",
       "state": "limited",
-      "consecutive_failures": 5
+      "consecutive_failures": 6
     },
     {
       "name": "闪电",
       "api": "https://api.sdzy.com/api.php/provide/vod",
       "state": "limited",
-      "consecutive_failures": 5
+      "consecutive_failures": 6
     },
     {
       "name": "雅集",
       "api": "https://api.yjzy.com/api.php/provide/vod",
       "state": "limited",
-      "consecutive_failures": 5
+      "consecutive_failures": 6
     },
     {
       "name": "ck",
       "api": "https://api.ckzy.com/api.php/provide/vod",
       "state": "limited",
-      "consecutive_failures": 5
+      "consecutive_failures": 6
     },
     {
       "name": "百度云",
@@ -458,25 +458,25 @@
       "name": "百万",
       "api": "https://api.bwzyz.com/api.php/provide/vod",
       "state": "limited",
-      "consecutive_failures": 5
+      "consecutive_failures": 6
     },
     {
       "name": "优优",
       "api": "https://www.yyzywcj.com/api.php/provide/vod",
       "state": "limited",
-      "consecutive_failures": 5
+      "consecutive_failures": 6
     },
     {
       "name": "幸",
       "api": "https://xzybb2.com/api.php/provide/vod",
       "state": "limited",
-      "consecutive_failures": 5
+      "consecutive_failures": 6
     },
     {
       "name": "豆瓣 (caiji.dbzy5.com 2)",
       "api": "https://caiji.dbzy5.com/api.php/provide/vod",
       "state": "limited",
-      "consecutive_failures": 5
+      "consecutive_failures": 6
     },
     {
       "name": "茅台 (caiji.maotaizy.cc 2)",
@@ -488,7 +488,7 @@
       "name": "卧龙",
       "api": "https://wolongzyw.com/api.php/provide/vod",
       "state": "limited",
-      "consecutive_failures": 5
+      "consecutive_failures": 6
     },
     {
       "name": "电影天堂",
@@ -530,7 +530,7 @@
       "name": "旺旺",
       "api": "https://api.wwzy.tv/api.php/provide/vod",
       "state": "limited",
-      "consecutive_failures": 5
+      "consecutive_failures": 6
     },
     {
       "name": "速播 (subocaiji.com 2)",
@@ -611,40 +611,28 @@
       "consecutive_failures": 0
     },
     {
-      "name": "非凡",
-      "api": "http://cj.ffzyapi.com/api.php/provide/vod",
-      "state": "ok",
-      "consecutive_failures": 0
-    },
-    {
-      "name": "海外看",
-      "api": "https://haiwaikan.com/api.php/provide/vod",
-      "state": "limited",
-      "consecutive_failures": 5
-    },
-    {
-      "name": "快帆",
-      "api": "https://api.kuaifan.tv/api.php/provide/vod",
-      "state": "limited",
-      "consecutive_failures": 5
-    },
-    {
-      "name": "乐视",
-      "api": "https://leshiapi.com/api.php/provide/vod",
-      "state": "limited",
-      "consecutive_failures": 5
-    },
-    {
       "name": "量子┃采集",
       "api": "https://cj.lziapi.com/api.php/provide/vod/at/xml/",
       "state": "limited",
-      "consecutive_failures": 5
+      "consecutive_failures": 6
     },
     {
       "name": "非凡┃采集",
       "api": "http://cj.ffzyapi.com/api.php/provide/vod/at/xml/",
       "state": "limited",
-      "consecutive_failures": 5
+      "consecutive_failures": 6
+    },
+    {
+      "name": "海外看┃采集",
+      "api": "https://haiwaikan.com/api.php/provide/vod",
+      "state": "limited",
+      "consecutive_failures": 6
+    },
+    {
+      "name": "快帆┃采集",
+      "api": "https://api.kuaifan.tv/api.php/provide/vod",
+      "state": "limited",
+      "consecutive_failures": 6
     },
     {
       "name": "采集影视",
@@ -680,13 +668,13 @@
       "name": "豆瓣资源",
       "api": "https://caiji.dbzy.tv/api.php/provide/vod",
       "state": "limited",
-      "consecutive_failures": 5
+      "consecutive_failures": 6
     },
     {
       "name": "豆瓣资源3",
       "api": "https://caiji.dbzy5.com/api.php/provide/vod/from/dbm3u8/at/josn",
       "state": "limited",
-      "consecutive_failures": 5
+      "consecutive_failures": 6
     },
     {
       "name": "CK资源",
@@ -710,13 +698,13 @@
       "name": "卧龙点播",
       "api": "https://collect.wolongzyw.com/api.php/provide/vod",
       "state": "limited",
-      "consecutive_failures": 5
+      "consecutive_failures": 6
     },
     {
       "name": "卧龙资源",
       "api": "https://collect.wolongzy.cc/api.php/provide/vod",
       "state": "limited",
-      "consecutive_failures": 5
+      "consecutive_failures": 6
     },
     {
       "name": "无尽资源",
@@ -734,13 +722,13 @@
       "name": "旺旺短剧",
       "api": "https://wwzy.tv/api.php/provide/vod",
       "state": "limited",
-      "consecutive_failures": 5
+      "consecutive_failures": 6
     },
     {
       "name": "步步高资源",
       "api": "https://api.yparse.com/api/json",
       "state": "limited",
-      "consecutive_failures": 5
+      "consecutive_failures": 6
     },
     {
       "name": "神马云",
@@ -770,79 +758,49 @@
       "name": "魔爪资源",
       "api": "https://mozhuazy.com/api.php/provide/vod",
       "state": "limited",
-      "consecutive_failures": 5
+      "consecutive_failures": 6
+    },
+    {
+      "name": "非凡",
+      "api": "http://cj.ffzyapi.com/api.php/provide/vod",
+      "state": "ok",
+      "consecutive_failures": 0
+    },
+    {
+      "name": "乐视",
+      "api": "https://leshiapi.com/api.php/provide/vod",
+      "state": "limited",
+      "consecutive_failures": 6
     },
     {
       "name": "示例视频源",
       "api": "https://your-video-api.com/api.php/provide/vod",
       "state": "limited",
-      "consecutive_failures": 5
+      "consecutive_failures": 6
     },
     {
       "name": "另一个示例源",
       "api": "https://another-api.com/api.php/provide/vod",
       "state": "limited",
-      "consecutive_failures": 5
+      "consecutive_failures": 6
     },
     {
-      "name": "🔥┃小胡┃4K",
-      "api": "http://xh1.xn--yetu07f.icu/api.php/provide/vod/",
+      "name": "💝分享官源",
+      "api": "https://cj.jusj.top/api.php/provide/vod/?ac=list",
       "state": "limited",
-      "consecutive_failures": 3
+      "consecutive_failures": 4
     },
     {
-      "name": "🧡┃初恋┃官源",
-      "api": "https://video.adminqt.cn/api.php/provide/vod/",
+      "name": "💖分享异果",
+      "api": "https://iqiyizyapi.com/api.php/provide/vod/at/xml/",
       "state": "limited",
-      "consecutive_failures": 3
-    },
-    {
-      "name": "🐻┃熊掌┃高清",
-      "api": "https://xzcjz.com/api.php/provide/vod",
-      "state": "limited",
-      "consecutive_failures": 3
-    },
-    {
-      "name": "影视 • 天涯",
-      "api": "http://tyyszy.com/api.php/provide/vod",
-      "state": "ok",
-      "consecutive_failures": 0
-    },
-    {
-      "name": "影视 • 非凡[直连]",
-      "api": "http://ffzy.tv/api.php/provide/vod/",
-      "state": "ok",
-      "consecutive_failures": 0
-    },
-    {
-      "name": "影视 • 索尼[直连]",
-      "api": "https://suoniapi.com/api.php/provide/vod/at/xml/",
-      "state": "limited",
-      "consecutive_failures": 5
-    },
-    {
-      "name": "影视 • 建安",
-      "api": "http://154.219.117.232:9981/jacloudapi.php/provide/vod",
-      "state": "ok",
-      "consecutive_failures": 0
-    },
-    {
-      "name": "影视 • 金蝉",
-      "api": "https://zy.jinchancaiji.com/api.php/provide/vod",
-      "state": "limited",
-      "consecutive_failures": 5
-    },
-    {
-      "name": "影视 • 小绵阳",
-      "api": "https://vs.okcdn100.top/api.php/provide/vod",
-      "state": "limited",
-      "consecutive_failures": 5
+      "consecutive_failures": 4
     },
     {
       "name": "👒┃小胡┃资源┃",
       "api": "http://c.小胡.icu/api.php/provide/vod/",
       "state": "limited",
-      "consecutive_failures": 3
+      "consecutive_failures": 4
     },
     {
       "name": "🕹️淘片┃采集",
@@ -860,25 +818,25 @@
       "name": "🦁┃四九┃资源",
       "api": "https://49zy1.com/api.php/provide/vod/?ac=list",
       "state": "limited",
-      "consecutive_failures": 3
+      "consecutive_failures": 4
     },
     {
       "name": "🛰️飞速┃采集",
       "api": "https://www.feisuzyapi.com/api.php/provide/vod/?ac=list",
       "state": "limited",
-      "consecutive_failures": 5
+      "consecutive_failures": 6
     },
     {
       "name": "🐯┃奇虎┃采集",
       "api": "https://caiji.qhzyapi.com/api.php/provide/vod/",
       "state": "limited",
-      "consecutive_failures": 3
+      "consecutive_failures": 4
     },
     {
       "name": "⛱┃可可┃采集",
       "api": "https://kekezy1.com/api.php/provide/vod/?ac=list",
       "state": "limited",
-      "consecutive_failures": 3
+      "consecutive_failures": 4
     },
     {
       "name": "🌪️暴风影音",
@@ -890,49 +848,19 @@
       "name": "🎶明星┃MV",
       "api": "https://mv.wogg.link/mv/vod",
       "state": "limited",
-      "consecutive_failures": 3
+      "consecutive_failures": 4
     },
     {
-      "name": "🍊柚子资源",
-      "api": "https://api.yzzy-api.com/inc/api.php",
-      "state": "limited",
-      "consecutive_failures": 3
-    },
-    {
-      "name": "量子┃资源",
+      "name": "❤量子资源2",
       "api": "http://cj.lziapi.com/api.php/provide/vod/",
       "state": "ok",
       "consecutive_failures": 0
     },
     {
-      "name": "快看┃资源",
-      "api": "https://kuaikan-api.com/api.php/provide/vod/from/kuaikan/",
-      "state": "limited",
-      "consecutive_failures": 5
-    },
-    {
-      "name": "IK",
-      "api": "https://ikunzyapi.com/api.php/provide/vod/from/ikm3u8/",
-      "state": "ok",
-      "consecutive_failures": 0
-    },
-    {
-      "name": "💝分享官源",
-      "api": "https://cj.jusj.top/api.php/provide/vod/?ac=list",
-      "state": "limited",
-      "consecutive_failures": 3
-    },
-    {
-      "name": "💖分享异果",
-      "api": "https://iqiyizyapi.com/api.php/provide/vod/at/xml/",
-      "state": "limited",
-      "consecutive_failures": 3
-    },
-    {
       "name": "❤天空资源",
       "api": "https://m3u8.tiankongapi.com/api.php/provide/vod/from/tkm3u8/?ac=list",
       "state": "limited",
-      "consecutive_failures": 5
+      "consecutive_failures": 6
     },
     {
       "name": "❤光速资源",
@@ -950,25 +878,25 @@
       "name": "❤鱼乐资源",
       "api": "https://api.yulecj.com/api.php/provide/vod/?ac=list",
       "state": "limited",
-      "consecutive_failures": 5
+      "consecutive_failures": 6
     },
     {
       "name": "❤fox",
       "api": "https://api.foxzyapi.com/api.php/provide/vod/?ac=list",
       "state": "limited",
-      "consecutive_failures": 5
+      "consecutive_failures": 6
     },
     {
       "name": "❤猫咪",
       "api": "http://zy.xiaomaomi.vip/api.php/provide/vod/?ac=list",
       "state": "limited",
-      "consecutive_failures": 5
+      "consecutive_failures": 6
     },
     {
       "name": "❤快看",
       "api": "https://kuaikan-api.com/api.php/provide/vod/?ac=list",
       "state": "limited",
-      "consecutive_failures": 5
+      "consecutive_failures": 6
     },
     {
       "name": "❤ikun资源",
@@ -992,7 +920,7 @@
       "name": "黑木耳 | 采集",
       "api": "https://json02.heimuer.xyz/api.php/provide/vod/",
       "state": "limited",
-      "consecutive_failures": 3
+      "consecutive_failures": 4
     },
     {
       "name": "艾旦 | 采集",
@@ -1004,13 +932,85 @@
       "name": "四圈 | 采集",
       "api": "https://pg.fenwe078.cf/api.php/provide/vod/",
       "state": "limited",
-      "consecutive_failures": 3
+      "consecutive_failures": 4
     },
     {
       "name": "茅台 | 采集",
       "api": "https://mtzy.me/api.php/provide/vod/",
       "state": "limited",
-      "consecutive_failures": 3
+      "consecutive_failures": 4
+    },
+    {
+      "name": "🍊柚子资源",
+      "api": "https://api.yzzy-api.com/inc/api.php",
+      "state": "limited",
+      "consecutive_failures": 4
+    },
+    {
+      "name": "影视 • 天涯",
+      "api": "http://tyyszy.com/api.php/provide/vod",
+      "state": "ok",
+      "consecutive_failures": 0
+    },
+    {
+      "name": "影视 • 非凡[直连]",
+      "api": "http://ffzy.tv/api.php/provide/vod/",
+      "state": "ok",
+      "consecutive_failures": 0
+    },
+    {
+      "name": "影视 • 索尼[直连]",
+      "api": "https://suoniapi.com/api.php/provide/vod/at/xml/",
+      "state": "limited",
+      "consecutive_failures": 6
+    },
+    {
+      "name": "影视 • 建安",
+      "api": "http://154.219.117.232:9981/jacloudapi.php/provide/vod",
+      "state": "ok",
+      "consecutive_failures": 0
+    },
+    {
+      "name": "影视 • 金蝉",
+      "api": "https://zy.jinchancaiji.com/api.php/provide/vod",
+      "state": "limited",
+      "consecutive_failures": 6
+    },
+    {
+      "name": "影视 • 小绵阳",
+      "api": "https://vs.okcdn100.top/api.php/provide/vod",
+      "state": "limited",
+      "consecutive_failures": 6
+    },
+    {
+      "name": "IK",
+      "api": "https://ikunzyapi.com/api.php/provide/vod/from/ikm3u8/",
+      "state": "ok",
+      "consecutive_failures": 0
+    },
+    {
+      "name": "🔥┃小胡┃4K",
+      "api": "http://xh1.xn--yetu07f.icu/api.php/provide/vod/",
+      "state": "limited",
+      "consecutive_failures": 4
+    },
+    {
+      "name": "🧡┃初恋┃官源",
+      "api": "https://video.adminqt.cn/api.php/provide/vod/",
+      "state": "limited",
+      "consecutive_failures": 4
+    },
+    {
+      "name": "🐻┃熊掌┃高清",
+      "api": "https://xzcjz.com/api.php/provide/vod",
+      "state": "limited",
+      "consecutive_failures": 4
+    },
+    {
+      "name": "快看┃资源",
+      "api": "https://kuaikan-api.com/api.php/provide/vod/from/kuaikan/",
+      "state": "limited",
+      "consecutive_failures": 6
     }
   ]
 }
