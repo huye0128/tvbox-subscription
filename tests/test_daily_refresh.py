@@ -64,6 +64,8 @@ class DailyRefreshWorkflowTest(unittest.TestCase):
         # 固定订阅地址走 @main，推送后必须刷新 jsDelivr 缓存，否则用户拿到旧版本
         self.assertIn("purge.jsdelivr.net", text)
         self.assertIn("output/tvbox.json", text)
+        self.assertIn("output/quarantine.json", text)
+        self.assertIn("output/sources.txt", text)
 
 
 if __name__ == "__main__":

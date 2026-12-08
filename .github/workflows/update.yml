@@ -78,6 +78,7 @@ jobs:
         run: |
           for p in output/tvbox.json output/tvbox-fast.json output/tvbox-full.json \
                    output/multi.json output/multi-manual.json output/live.txt \
-                   output/live.json output/status.json output/healthy.json index.html; do
+                   output/live.json output/status.json output/healthy.json \
+                   output/quarantine.json output/sources.txt index.html; do
             curl -fsS "https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@${GITHUB_REF_NAME}/${p}" >/dev/null || true
           done
