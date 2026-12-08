@@ -1,13 +1,24 @@
 {
-  "updated": "2026-12-08 04:33:56 UTC",
-  "total": 3,
+  "updated": "2026-12-08 04:46:53 UTC",
+  "total": 8,
   "reason": "播放地址实拉抽检全部硬失败（404/5xx/落地页），已从订阅中隔离",
   "sites": [
+    {
+      "name": "暴风",
+      "api": "https://bfzyapi.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 824,
+      "vods": 20,
+      "searchable": true,
+      "origin": "seed",
+      "play_state": "bad",
+      "consecutive_failures": 0
+    },
     {
       "name": "越南",
       "api": "https://api.vnzyz.com/api.php/provide/vod",
       "group": "综合",
-      "latency_ms": 1083,
+      "latency_ms": 279,
       "vods": 20,
       "searchable": false,
       "origin": "seed",
@@ -15,11 +26,33 @@
       "consecutive_failures": 0
     },
     {
-      "name": "U酷影视",
-      "api": "https://api.ukuapi88.com/api.php/provide/vod",
-      "group": "影视",
-      "latency_ms": 1101,
-      "vods": 3,
+      "name": "量子",
+      "api": "https://cj.lzcaiji.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 1915,
+      "vods": 20,
+      "searchable": true,
+      "origin": "seed",
+      "play_state": "bad",
+      "consecutive_failures": 0
+    },
+    {
+      "name": "量子备用",
+      "api": "https://cj.lziapi.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 1931,
+      "vods": 20,
+      "searchable": true,
+      "origin": "seed",
+      "play_state": "bad",
+      "consecutive_failures": 0
+    },
+    {
+      "name": "量子资源",
+      "api": "https://lzizy1.com/api.php/provide/vod/",
+      "group": "综合",
+      "latency_ms": 681,
+      "vods": 20,
       "searchable": true,
       "origin": "seed",
       "play_state": "bad",
@@ -29,10 +62,32 @@
       "name": "🕹️淘片┃采集",
       "api": "https://taopianapi.com/cjapi/mc/vod/json.html",
       "group": "综合",
-      "latency_ms": 1201,
+      "latency_ms": 550,
       "vods": 2,
       "searchable": true,
       "origin": "[自动]ysc-laoliubei",
+      "play_state": "bad",
+      "consecutive_failures": 0
+    },
+    {
+      "name": "🌪️暴风影音",
+      "api": "https://app.bfzyapi.com/api.php/provide/vod/",
+      "group": "综合",
+      "latency_ms": 850,
+      "vods": 20,
+      "searchable": true,
+      "origin": "[自动]ysc-laoliubei",
+      "play_state": "bad",
+      "consecutive_failures": 0
+    },
+    {
+      "name": "量子┃资源",
+      "api": "http://cj.lziapi.com/api.php/provide/vod/",
+      "group": "综合",
+      "latency_ms": 1486,
+      "vods": 20,
+      "searchable": true,
+      "origin": "肥猫(frjbox)",
       "play_state": "bad",
       "consecutive_failures": 0
     }
