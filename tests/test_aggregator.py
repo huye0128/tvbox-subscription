@@ -82,6 +82,15 @@ class ExtractAndDedupeTest(unittest.TestCase):
         self.assertTrue(A.valid_config_body('{"sites": [{"name":"a","api":"http://x.com/api.php/provide/vod"}]}'))
         self.assertTrue(A.valid_config_body("A|http://x.com/api.php/provide/vod"))
 
+    def test_comment_prefixed_config_extracts_apis(self):
+        body = ('// 配置说明\n'
+                '{"sites": [{"name":"甲","type":1,'
+                '"api":"https://x.com/api.php/provide/vod"}]}')
+        self.assertTrue(A.valid_config_body(body))
+        apis = A.extract_cms_apis(body, "测试源")
+        self.assertEqual(len(apis), 1)
+        self.assertEqual(apis[0]["api"], "https://x.com/api.php/provide/vod")
+
 
 class ProbeTest(unittest.TestCase):
 

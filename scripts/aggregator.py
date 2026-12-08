@@ -574,12 +574,7 @@ def extract_cms_apis(text, origin, depth=0, visited=None, max_depth=2):
     if not text:
         return []
     out = []
-    data = None
-    if text[0] in "{[":
-        try:
-            data = json.loads(text)
-        except Exception:
-            data = None
+    data = parse_json_config(text)
     if isinstance(data, list):
         for it in data:
             out.extend(site_from_item(it, origin))
@@ -668,6 +663,33 @@ def atomic_write_text(path, text):
     print("  written:", os.path.relpath(path, ROOT))
 
 
+def parse_json_config(text):
+    """宽容解析 TVBox 配置：支持标准 JSON 与带 // 行注释的变体。
+
+    很多高星仓库的配置首行是 // 说明，标准 json.loads 直接失败。
+    内容校验此前已做注释剥离，但接口提取器没有，导致「判定有效却提取
+    0 个接口」。统一在这里解析，保证校验与提取行为一致。
+    """
+    if not text:
+        return None
+    body = text.lstrip("\ufeff").strip()
+    # 注释可能出现在 JSON 之前（高星仓库常见），先剥掉整行注释再判断类型
+    if not body or body[0] not in "{[":
+        body = re.sub(r"^\s*//.*$", "", body, flags=re.M).strip()
+        if not body or body[0] not in "{[":
+            return None
+    try:
+        return json.loads(body)
+    except Exception:
+        pass
+    # 行尾注释：负向回顾避免误伤 http:// 中的 //
+    body = re.sub(r"(?<!:)\s*//[^\n]*$", "", body, flags=re.M)
+    try:
+        return json.loads(body)
+    except Exception:
+        return None
+
+
 def valid_config_body(body):
     """判断一段响应是否为有效 TVBox 配置，而非 CDN 缓存的 HTML/图片/重定向页。
 
@@ -681,27 +703,15 @@ def valid_config_body(body):
     # HTML / 图片 / 重定向页一律无效（CDN 缓存残留）
     if text[0] in "<\ufffd" or text[:4].lower() in ("<htm", "<!do", "\xff\xd8\xff\xe0"):
         return False
-    if text[0] in "{[":
-        # 先尝试标准解析
-        parsed = None
-        try:
-            parsed = json.loads(text)
-        except Exception:
-            # TVBox 配置常带 // 注释，标准解析器会失败；剥离行注释后重试
-            import re as _re
-            stripped = _re.sub(r"^\s*//.*$", "", text, flags=_re.M)
-            stripped = _re.sub(r"(?<!:)\s*//[^\n]*$", "", stripped, flags=_re.M)
-            try:
-                parsed = json.loads(stripped)
-            except Exception:
-                parsed = None
-        if parsed is not None:
-            if isinstance(parsed, list):
-                return len(parsed) > 0
-            if isinstance(parsed, dict):
-                return any(k in parsed for k in
-                           ("sites", "urls", "api_site", "lives", "spider", "adblock"))
-            return False
+    parsed = parse_json_config(text)
+    if parsed is not None:
+        if isinstance(parsed, list):
+            return len(parsed) > 0
+        if isinstance(parsed, dict):
+            return any(k in parsed for k in
+                       ("sites", "urls", "api_site", "lives", "spider", "adblock"))
+        return False
+    if text[0] in "{[" or text.startswith("//"):
         # 解析不了但确实是 JSON 形态且含配置键 -> 仍视为有效（宽容处理注释等变体）
         import re as _re
         return bool(_re.search(r'"(sites|urls|api_site|lives|spider|adblock)"\s*:', text))

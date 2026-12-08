@@ -1,6 +1,6 @@
 {
   "_comment": "上游配置源清单：采集自 GitHub 上 star 排名靠前的 TVBox 相关项目。origin=auto 为高星自动发现，origin=self 为自建订阅体检（默认不回灌接口、不写进对外多仓），其余为手录稳定源。status 由探活脚本自动回写。",
-  "updated": "2026-12-02",
+  "updated": "2026-12-08",
   "sources": [
     {
       "name": "[自建]本仓库聚合订阅",
@@ -42,6 +42,18 @@
       "discovered": "2026-12-01"
     },
     {
+      "name": "[自动]tvbox-0827",
+      "url": "https://raw.githubusercontent.com/qist/tvbox/master/0827.json",
+      "mirrors": [
+        "https://cdn.jsdelivr.net/gh/qist/tvbox@master/0827.json"
+      ],
+      "upstream": "https://github.com/qist/tvbox",
+      "stars": 13709,
+      "origin": "auto",
+      "enabled": true,
+      "discovered": "2026-12-08"
+    },
+    {
       "name": "[自动]gao-0707",
       "url": "https://raw.githubusercontent.com/gaotianliuyun/gao/master/0707.json",
       "mirrors": [
@@ -52,6 +64,30 @@
       "origin": "auto",
       "enabled": true,
       "discovered": "2026-12-01"
+    },
+    {
+      "name": "[自动]gao-0821",
+      "url": "https://raw.githubusercontent.com/gaotianliuyun/gao/master/0821.json",
+      "mirrors": [
+        "https://cdn.jsdelivr.net/gh/gaotianliuyun/gao@master/0821.json"
+      ],
+      "upstream": "https://github.com/gaotianliuyun/gao",
+      "stars": 8371,
+      "origin": "auto",
+      "enabled": true,
+      "discovered": "2026-12-08"
+    },
+    {
+      "name": "[自动]gao-0825",
+      "url": "https://raw.githubusercontent.com/gaotianliuyun/gao/master/0825.json",
+      "mirrors": [
+        "https://cdn.jsdelivr.net/gh/gaotianliuyun/gao@master/0825.json"
+      ],
+      "upstream": "https://github.com/gaotianliuyun/gao",
+      "stars": 8371,
+      "origin": "auto",
+      "enabled": true,
+      "discovered": "2026-12-08"
     },
     {
       "name": "[自动]files-m",
@@ -88,6 +124,42 @@
       "origin": "auto",
       "enabled": true,
       "discovered": "2026-12-01"
+    },
+    {
+      "name": "[自动]qiren-fongmi",
+      "url": "https://raw.githubusercontent.com/qirenzhidao/tvbox18/main/fongmi.json",
+      "mirrors": [
+        "https://cdn.jsdelivr.net/gh/qirenzhidao/tvbox18@main/fongmi.json"
+      ],
+      "upstream": "https://github.com/qirenzhidao/tvbox18",
+      "stars": 869,
+      "origin": "auto",
+      "enabled": true,
+      "discovered": "2026-12-08"
+    },
+    {
+      "name": "[自动]ysc-laoliubei",
+      "url": "https://raw.githubusercontent.com/Lightconer/tvbox-ysc-config/main/output/laoliubei.json",
+      "mirrors": [
+        "https://cdn.jsdelivr.net/gh/Lightconer/tvbox-ysc-config@main/output/laoliubei.json"
+      ],
+      "upstream": "https://github.com/Lightconer/tvbox-ysc-config",
+      "stars": 636,
+      "origin": "auto",
+      "enabled": true,
+      "discovered": "2026-12-08"
+    },
+    {
+      "name": "[自动]ysc-4k",
+      "url": "https://raw.githubusercontent.com/Lightconer/tvbox-ysc-config/main/output/4k.json",
+      "mirrors": [
+        "https://cdn.jsdelivr.net/gh/Lightconer/tvbox-ysc-config@main/output/4k.json"
+      ],
+      "upstream": "https://github.com/Lightconer/tvbox-ysc-config",
+      "stars": 636,
+      "origin": "auto",
+      "enabled": true,
+      "discovered": "2026-12-08"
     },
     {
       "name": "饭太硬(fty)",
@@ -152,7 +224,8 @@
         "https://cdn.jsdelivr.net/gh/qirenzhidao/tvbox18@main/fan.json"
       ],
       "upstream": "https://github.com/qirenzhidao/tvbox18",
-      "enabled": true
+      "enabled": false,
+      "note": "2026-12-08 全站复检：配置已失效，暂停接入"
     },
     {
       "name": "香雅情(XYQ)",
@@ -170,7 +243,8 @@
         "https://cdn.jsdelivr.net/gh/yoursmile66/TVBox@main/XC.json"
       ],
       "upstream": "https://github.com/yoursmile66/TVBox",
-      "enabled": true
+      "enabled": false,
+      "note": "2026-12-08 全站复检：仓库/配置已不可访问，暂停接入"
     },
     {
       "name": "月光宝盒(max)",
@@ -233,7 +307,8 @@
         "https://cdn.jsdelivr.net/gh/hackyjso/box@main/jzy.txt"
       ],
       "upstream": "https://github.com/hackyjso/box",
-      "enabled": true
+      "enabled": false,
+      "note": "2026-12-08 全站复检：仓库/配置已不可访问，暂停接入"
     },
     {
       "name": "noimank 多仓",

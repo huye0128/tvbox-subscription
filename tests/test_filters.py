@@ -15,7 +15,8 @@ class AdultFilterTest(unittest.TestCase):
 
     def test_adult_names_caught(self):
         for name in ["黄色仓库", "湿乐园", "91-精品", "成人专线", "某站AV", "18+频道",
-                     "NSFW Source", "成人", "色情接口"]:
+                     "NSFW Source", "成人", "色情接口", "R18.json",
+                     "TVBox-zyjk-18"]:
             with self.subTest(name=name):
                 self.assertTrue(is_adult(name), name)
 
@@ -37,6 +38,7 @@ class AdultFilterTest(unittest.TestCase):
             ("鸭鸭", "https://cj.yayazy.net/api.php/provide/vod"),
             ("爱奇艺", "https://iqiyizyapi.com/api.php/provide/vod"),
             ("影视大全", "https://api.example.com/api.php/provide/vod"),
+            ("歧人知道", "https://raw.githubusercontent.com/qirenzhidao/tvbox18/main/fongmi.json"),
         ]
         for name, url in cases:
             with self.subTest(name=name):

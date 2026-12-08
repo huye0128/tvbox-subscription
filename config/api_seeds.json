@@ -1,7 +1,7 @@
 {
   "_comment": "真实 CMS API 种子清单（采集自 GitHub 高星 TVBox 项目的公开源清单，已过滤成人内容）。每日由探活脚本验证并去重。",
-  "updated": "2026-12-01",
-  "count": 76,
+  "updated": "2026-12-08",
+  "count": 78,
   "sources": [
     {
       "name": "360",
@@ -381,6 +381,16 @@
     {
       "name": "闪电 (xsd.sdzyapi.com 2)",
       "api": "https://xsd.sdzyapi.com/api.php/provide/vod",
+      "group": "综合"
+    },
+    {
+      "name": "虎牙采集",
+      "api": "https://www.huyaapi.com/api.php/provide/vod/from/hym3u8",
+      "group": "综合"
+    },
+    {
+      "name": "量子资源",
+      "api": "https://lzizy1.com/api.php/provide/vod/",
       "group": "综合"
     }
   ]

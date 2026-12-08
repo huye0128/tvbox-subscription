@@ -23,7 +23,10 @@ ADULT_RE = re.compile(
     r"|福利|擦边|少妇|熟女|人妻|萝莉|丝袜|制服|诱惑|性感|毛片|成人片"
     r"|91\s*[-_·]?\s*精品|91\s*[-_·]?\s*(?:av|porn)"
     r"|(?<![a-z0-9])(?:av|gav|jav|porn|xxx|nsfw|hentai|erotic|adult|sex|milf|slut)(?![a-z0-9])"
-    r"|18\s*\+",
+    r"|18\s*\+"
+    # R18 / 文件名 R18.json / 仓库名以 -18 结尾（如 TVBox-zyjk-18）
+    r"|(?<![a-z0-9])r\s*18(?![a-z0-9])"
+    r"|(?:^|[-_\s])18(?:$|[-_\s.])",
     re.I,
 )
 
