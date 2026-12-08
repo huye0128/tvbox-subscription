@@ -1,77 +1,57 @@
 {
-  "updated": "2026-12-07 08:04:43 UTC",
+  "updated": "2026-12-08 01:22:59 UTC",
   "summary": {
     "upstream_total": 27,
     "upstream_ok": 24,
     "interfaces_total": 187,
-    "interfaces_ok": 82,
+    "interfaces_ok": 81,
     "core_sites": 24,
     "fast_sites": 12,
     "manual_upstreams": 14
   },
   "playback": {
-    "ok": 29,
+    "ok": 28,
     "unknown": 47,
     "bad": 6,
-    "urls_checked": 159
+    "urls_checked": 157
   },
   "status_counts": {
-    "ok": 82,
-    "limited": 105
+    "ok": 81,
+    "limited": 106
   },
   "status_reasons": {
-    "unreachable": 71,
+    "unreachable": 69,
     "forbidden": 4,
-    "not_api": 24,
+    "not_api": 26,
     "http_404": 2,
-    "bad_status": 2,
-    "http_5xx": 1,
-    "empty": 1
+    "http_5xx": 2,
+    "empty": 1,
+    "bad_status": 2
   },
   "upstreams": {
-    "[自动]tvbox-tvbox": {
+    "[自动]tvbox-0821": {
       "state": "ok",
-      "ms": 43,
-      "url": "https://cdn.jsdelivr.net/gh/jinenge/tvbox@main/tvbox.json",
-      "raw": "https://raw.githubusercontent.com/jinenge/tvbox/main/tvbox.json",
-      "upstream": "https://github.com/jinenge/tvbox",
-      "via": "cdn",
-      "mirror_count": 1,
-      "snapshot": "snapshots/____tvbox-tvbox.json"
-    },
-    "[自动]Tomorrow-caiji": {
-      "state": "ok",
-      "ms": 73,
-      "url": "https://cdn.jsdelivr.net/gh/tushen6/Tomorrow@master/caiji.json",
-      "raw": "https://raw.githubusercontent.com/tushen6/Tomorrow/master/caiji.json",
-      "upstream": "https://github.com/tushen6/Tomorrow",
-      "via": "cdn",
-      "mirror_count": 1,
-      "snapshot": "snapshots/____Tomorrow-caiji.json"
-    },
-    "[自动]files-m": {
-      "state": "ok",
-      "ms": 43,
-      "url": "https://cdn.jsdelivr.net/gh/cyao2q/files@master/m.json",
-      "raw": "https://raw.githubusercontent.com/cyao2q/files/master/m.json",
-      "upstream": "https://github.com/cyao2q/files",
-      "via": "cdn",
-      "mirror_count": 1,
-      "snapshot": "snapshots/____files-m.json"
-    },
-    "饭太硬(极速jsm)": {
-      "state": "ok",
-      "ms": 45,
-      "url": "https://cdn.jsdelivr.net/gh/qist/tvbox@master/jsm.json",
-      "raw": "https://raw.githubusercontent.com/qist/tvbox/master/jsm.json",
+      "ms": 66,
+      "url": "https://cdn.jsdelivr.net/gh/qist/tvbox@master/0821.json",
+      "raw": "https://raw.githubusercontent.com/qist/tvbox/master/0821.json",
       "upstream": "https://github.com/qist/tvbox",
       "via": "cdn",
       "mirror_count": 1,
-      "snapshot": "snapshots/______jsm_.json"
+      "snapshot": "snapshots/____tvbox-0821.json"
+    },
+    "[自动]KatelyaTV-config.example": {
+      "state": "ok",
+      "ms": 82,
+      "url": "https://cdn.jsdelivr.net/gh/katelya77/KatelyaTV@main/config.example.json",
+      "raw": "https://raw.githubusercontent.com/katelya77/KatelyaTV/main/config.example.json",
+      "upstream": "https://github.com/katelya77/KatelyaTV",
+      "via": "cdn",
+      "mirror_count": 1,
+      "snapshot": "snapshots/____KatelyaTV-config.example.json"
     },
     "[自动]tvbox-0825": {
       "state": "ok",
-      "ms": 39,
+      "ms": 34,
       "url": "https://cdn.jsdelivr.net/gh/qist/tvbox@master/0825.json",
       "raw": "https://raw.githubusercontent.com/qist/tvbox/master/0825.json",
       "upstream": "https://github.com/qist/tvbox",
@@ -79,9 +59,19 @@
       "mirror_count": 1,
       "snapshot": "snapshots/____tvbox-0825.json"
     },
+    "饭太硬(极速jsm)": {
+      "state": "ok",
+      "ms": 28,
+      "url": "https://cdn.jsdelivr.net/gh/qist/tvbox@master/jsm.json",
+      "raw": "https://raw.githubusercontent.com/qist/tvbox/master/jsm.json",
+      "upstream": "https://github.com/qist/tvbox",
+      "via": "cdn",
+      "mirror_count": 1,
+      "snapshot": "snapshots/______jsm_.json"
+    },
     "潇洒": {
       "state": "ok",
-      "ms": 41,
+      "ms": 56,
       "url": "https://cdn.jsdelivr.net/gh/qist/tvbox@master/xiaosa/api.json",
       "raw": "https://raw.githubusercontent.com/qist/tvbox/master/xiaosa/api.json",
       "upstream": "https://github.com/qist/tvbox",
@@ -89,49 +79,9 @@
       "mirror_count": 1,
       "snapshot": "snapshots/__.json"
     },
-    "饭太硬(fty)": {
-      "state": "ok",
-      "ms": 41,
-      "url": "https://cdn.jsdelivr.net/gh/qist/tvbox@master/fty.json",
-      "raw": "https://raw.githubusercontent.com/qist/tvbox/master/fty.json",
-      "upstream": "https://github.com/qist/tvbox",
-      "via": "cdn",
-      "mirror_count": 2,
-      "snapshot": "snapshots/____fty_.json"
-    },
-    "OK影视(2hacc)": {
-      "state": "ok",
-      "ms": 33,
-      "url": "https://fastly.jsdelivr.net/gh/2hacc/TVBox@main/oktv.json",
-      "raw": "https://raw.githubusercontent.com/2hacc/TVBox/main/oktv.json",
-      "upstream": "https://github.com/2hacc/TVBox",
-      "via": "cdn",
-      "mirror_count": 2,
-      "snapshot": "snapshots/OK___2hacc_.json"
-    },
-    "歧人知道(tvbox)": {
-      "state": "ok",
-      "ms": 40,
-      "url": "https://cdn.jsdelivr.net/gh/qirenzhidao/tvbox18@main/tvbox.json",
-      "raw": "https://raw.githubusercontent.com/qirenzhidao/tvbox18/main/tvbox.json",
-      "upstream": "https://github.com/qirenzhidao/tvbox18",
-      "via": "cdn",
-      "mirror_count": 1,
-      "snapshot": "snapshots/_____tvbox_.json"
-    },
-    "香雅情(XYQ)": {
-      "state": "ok",
-      "ms": 43,
-      "url": "https://cdn.jsdelivr.net/gh/xyq254245/xyqonlinerule@main/XYQTVBox.json",
-      "raw": "https://raw.githubusercontent.com/xyq254245/xyqonlinerule/main/XYQTVBox.json",
-      "upstream": "https://github.com/xyq254245/xyqonlinerule",
-      "via": "cdn",
-      "mirror_count": 1,
-      "snapshot": "snapshots/____XYQ_.json"
-    },
     "高天流云(js)": {
       "state": "ok",
-      "ms": 53,
+      "ms": 32,
       "url": "https://cdn.jsdelivr.net/gh/gaotianliuyun/gao@master/js.json",
       "raw": "https://raw.githubusercontent.com/gaotianliuyun/gao/master/js.json",
       "upstream": "https://github.com/gaotianliuyun/gao",
@@ -139,15 +89,35 @@
       "mirror_count": 1,
       "snapshot": "snapshots/_____js_.json"
     },
-    "[自动]tvbox-0821": {
+    "[自动]Tomorrow-caiji": {
       "state": "ok",
-      "ms": 53,
-      "url": "https://cdn.jsdelivr.net/gh/qist/tvbox@master/0821.json",
-      "raw": "https://raw.githubusercontent.com/qist/tvbox/master/0821.json",
-      "upstream": "https://github.com/qist/tvbox",
+      "ms": 329,
+      "url": "https://cdn.jsdelivr.net/gh/tushen6/Tomorrow@master/caiji.json",
+      "raw": "https://raw.githubusercontent.com/tushen6/Tomorrow/master/caiji.json",
+      "upstream": "https://github.com/tushen6/Tomorrow",
       "via": "cdn",
       "mirror_count": 1,
-      "snapshot": "snapshots/____tvbox-0821.json"
+      "snapshot": "snapshots/____Tomorrow-caiji.json"
+    },
+    "OK影视(2hacc)": {
+      "state": "ok",
+      "ms": 34,
+      "url": "https://cdn.jsdelivr.net/gh/2hacc/TVBox@main/oktv.json",
+      "raw": "https://raw.githubusercontent.com/2hacc/TVBox/main/oktv.json",
+      "upstream": "https://github.com/2hacc/TVBox",
+      "via": "cdn",
+      "mirror_count": 2,
+      "snapshot": "snapshots/OK___2hacc_.json"
+    },
+    "香雅情(XYQ)": {
+      "state": "ok",
+      "ms": 32,
+      "url": "https://cdn.jsdelivr.net/gh/xyq254245/xyqonlinerule@main/XYQTVBox.json",
+      "raw": "https://raw.githubusercontent.com/xyq254245/xyqonlinerule/main/XYQTVBox.json",
+      "upstream": "https://github.com/xyq254245/xyqonlinerule",
+      "via": "cdn",
+      "mirror_count": 1,
+      "snapshot": "snapshots/____XYQ_.json"
     },
     "歧人知道(fan)": {
       "state": "dead",
@@ -159,6 +129,46 @@
       "mirror_count": 1,
       "snapshot": "snapshots/_____fan_.json"
     },
+    "饭太硬(fty)": {
+      "state": "ok",
+      "ms": 28,
+      "url": "https://cdn.jsdelivr.net/gh/qist/tvbox@master/fty.json",
+      "raw": "https://raw.githubusercontent.com/qist/tvbox/master/fty.json",
+      "upstream": "https://github.com/qist/tvbox",
+      "via": "cdn",
+      "mirror_count": 2,
+      "snapshot": "snapshots/____fty_.json"
+    },
+    "[自动]TVBox-R18": {
+      "state": "ok",
+      "ms": 413,
+      "url": "https://cdn.jsdelivr.net/gh/scovis/TVBox@main/R18.json",
+      "raw": "https://raw.githubusercontent.com/scovis/TVBox/main/R18.json",
+      "upstream": "https://github.com/scovis/TVBox",
+      "via": "cdn",
+      "mirror_count": 1,
+      "snapshot": "snapshots/____TVBox-R18.json"
+    },
+    "[自动]files-m": {
+      "state": "ok",
+      "ms": 544,
+      "url": "https://cdn.jsdelivr.net/gh/cyao2q/files@master/m.json",
+      "raw": "https://raw.githubusercontent.com/cyao2q/files/master/m.json",
+      "upstream": "https://github.com/cyao2q/files",
+      "via": "cdn",
+      "mirror_count": 1,
+      "snapshot": "snapshots/____files-m.json"
+    },
+    "[自动]gao-0707": {
+      "state": "ok",
+      "ms": 556,
+      "url": "https://cdn.jsdelivr.net/gh/gaotianliuyun/gao@master/0707.json",
+      "raw": "https://raw.githubusercontent.com/gaotianliuyun/gao/master/0707.json",
+      "upstream": "https://github.com/gaotianliuyun/gao",
+      "via": "cdn",
+      "mirror_count": 1,
+      "snapshot": "snapshots/____gao-0707.json"
+    },
     "小帅(XC)": {
       "state": "dead",
       "ms": 0,
@@ -169,29 +179,9 @@
       "mirror_count": 1,
       "snapshot": "snapshots/___XC_.json"
     },
-    "[自动]gao-0707": {
-      "state": "ok",
-      "ms": 52,
-      "url": "https://cdn.jsdelivr.net/gh/gaotianliuyun/gao@master/0707.json",
-      "raw": "https://raw.githubusercontent.com/gaotianliuyun/gao/master/0707.json",
-      "upstream": "https://github.com/gaotianliuyun/gao",
-      "via": "cdn",
-      "mirror_count": 1,
-      "snapshot": "snapshots/____gao-0707.json"
-    },
-    "[自动]KatelyaTV-config.example": {
-      "state": "ok",
-      "ms": 75,
-      "url": "https://cdn.jsdelivr.net/gh/katelya77/KatelyaTV@main/config.example.json",
-      "raw": "https://raw.githubusercontent.com/katelya77/KatelyaTV/main/config.example.json",
-      "upstream": "https://github.com/katelya77/KatelyaTV",
-      "via": "cdn",
-      "mirror_count": 1,
-      "snapshot": "snapshots/____KatelyaTV-config.example.json"
-    },
     "DXAW(0)": {
       "state": "ok",
-      "ms": 37,
+      "ms": 65,
       "url": "https://cdn.jsdelivr.net/gh/dxawi/0@main/0.json",
       "raw": "https://raw.githubusercontent.com/dxawi/0/main/0.json",
       "upstream": "https://github.com/dxawi/0",
@@ -199,39 +189,29 @@
       "mirror_count": 1,
       "snapshot": "snapshots/DXAW_0_.json"
     },
-    "noimank 多仓": {
+    "歧人知道(tvbox)": {
       "state": "ok",
-      "ms": 52,
-      "url": "https://cdn.jsdelivr.net/gh/noimank/tvbox@main/tvboxmuti.json",
-      "raw": "https://raw.githubusercontent.com/noimank/tvbox/main/tvboxmuti.json",
-      "upstream": "https://github.com/noimank/tvbox",
+      "ms": 322,
+      "url": "https://cdn.jsdelivr.net/gh/qirenzhidao/tvbox18@main/tvbox.json",
+      "raw": "https://raw.githubusercontent.com/qirenzhidao/tvbox18/main/tvbox.json",
+      "upstream": "https://github.com/qirenzhidao/tvbox18",
       "via": "cdn",
       "mirror_count": 1,
-      "snapshot": "snapshots/noimank___.json"
+      "snapshot": "snapshots/_____tvbox_.json"
     },
-    "一木多线路": {
+    "[自动]tvbox-tvbox": {
       "state": "ok",
-      "ms": 38,
-      "url": "https://cdn.jsdelivr.net/gh/xianyuyimu/TVBOX-@main/TVBox/%E4%B8%80%E6%9C%A8%E5%A4%9A%E7%BA%BF%E8%B7%AF.json",
-      "raw": "https://raw.githubusercontent.com/xianyuyimu/TVBOX-/main/TVBox/%E4%B8%80%E6%9C%A8%E5%A4%9A%E7%BA%BF%E8%B7%AF.json",
-      "upstream": "https://github.com/xianyuyimu/TVBOX-",
+      "ms": 535,
+      "url": "https://cdn.jsdelivr.net/gh/jinenge/tvbox@main/tvbox.json",
+      "raw": "https://raw.githubusercontent.com/jinenge/tvbox/main/tvbox.json",
+      "upstream": "https://github.com/jinenge/tvbox",
       "via": "cdn",
       "mirror_count": 1,
-      "snapshot": "snapshots/_____.json"
-    },
-    "Txtv(0326)": {
-      "state": "ok",
-      "ms": 51,
-      "url": "https://cdn.jsdelivr.net/gh/txtvv/txtv@main/tvbox/0326.json",
-      "raw": "https://raw.githubusercontent.com/txtvv/txtv/main/tvbox/0326.json",
-      "upstream": "https://github.com/txtvv/txtv",
-      "via": "cdn",
-      "mirror_count": 1,
-      "snapshot": "snapshots/Txtv_0326_.json"
+      "snapshot": "snapshots/____tvbox-tvbox.json"
     },
     "猫影视(000)": {
       "state": "ok",
-      "ms": 57,
+      "ms": 88,
       "url": "https://cdn.jsdelivr.net/gh/maoystv/6@main/000.json",
       "raw": "https://raw.githubusercontent.com/maoystv/6/main/000.json",
       "upstream": "https://github.com/maoystv/6",
@@ -239,19 +219,29 @@
       "mirror_count": 1,
       "snapshot": "snapshots/____000_.json"
     },
-    "月光宝盒(max)": {
+    "Txtv(0326)": {
       "state": "ok",
-      "ms": 48,
-      "url": "https://cdn.jsdelivr.net/gh/guot55/yg@main/max.json",
-      "raw": "https://raw.githubusercontent.com/guot55/yg/main/max.json",
-      "upstream": "https://github.com/guot55/yg",
+      "ms": 83,
+      "url": "https://cdn.jsdelivr.net/gh/txtvv/txtv@main/tvbox/0326.json",
+      "raw": "https://raw.githubusercontent.com/txtvv/txtv/main/tvbox/0326.json",
+      "upstream": "https://github.com/txtvv/txtv",
       "via": "cdn",
       "mirror_count": 1,
-      "snapshot": "snapshots/_____max_.json"
+      "snapshot": "snapshots/Txtv_0326_.json"
+    },
+    "一木多线路": {
+      "state": "ok",
+      "ms": 90,
+      "url": "https://cdn.jsdelivr.net/gh/xianyuyimu/TVBOX-@main/TVBox/%E4%B8%80%E6%9C%A8%E5%A4%9A%E7%BA%BF%E8%B7%AF.json",
+      "raw": "https://raw.githubusercontent.com/xianyuyimu/TVBOX-/main/TVBox/%E4%B8%80%E6%9C%A8%E5%A4%9A%E7%BA%BF%E8%B7%AF.json",
+      "upstream": "https://github.com/xianyuyimu/TVBOX-",
+      "via": "cdn",
+      "mirror_count": 1,
+      "snapshot": "snapshots/_____.json"
     },
     "肥猫(frjbox)": {
       "state": "ok",
-      "ms": 59,
+      "ms": 57,
       "url": "https://cdn.jsdelivr.net/gh/kunkka1986/my.img@main/frjbox.json",
       "raw": "https://raw.githubusercontent.com/kunkka1986/my.img/main/frjbox.json",
       "upstream": "https://github.com/kunkka1986/my.img",
@@ -259,25 +249,15 @@
       "mirror_count": 1,
       "snapshot": "snapshots/___frjbox_.json"
     },
-    "[自动]TVBox-R18": {
+    "月光宝盒(max)": {
       "state": "ok",
-      "ms": 597,
-      "url": "https://cdn.jsdelivr.net/gh/scovis/TVBox@main/R18.json",
-      "raw": "https://raw.githubusercontent.com/scovis/TVBox/main/R18.json",
-      "upstream": "https://github.com/scovis/TVBox",
+      "ms": 350,
+      "url": "https://cdn.jsdelivr.net/gh/guot55/yg@main/max.json",
+      "raw": "https://raw.githubusercontent.com/guot55/yg/main/max.json",
+      "upstream": "https://github.com/guot55/yg",
       "via": "cdn",
       "mirror_count": 1,
-      "snapshot": "snapshots/____TVBox-R18.json"
-    },
-    "[自动]TVBox-zyjk-18": {
-      "state": "ok",
-      "ms": 576,
-      "url": "https://cdn.jsdelivr.net/gh/Dong-learn9/TVBox-zyjk@main/18.json",
-      "raw": "https://raw.githubusercontent.com/Dong-learn9/TVBox-zyjk/main/18.json",
-      "upstream": "https://github.com/Dong-learn9/TVBox-zyjk",
-      "via": "cdn",
-      "mirror_count": 1,
-      "snapshot": "snapshots/____TVBox-zyjk-18.json"
+      "snapshot": "snapshots/_____max_.json"
     },
     "hackyjso(jzy)": {
       "state": "dead",
@@ -289,15 +269,35 @@
       "mirror_count": 1,
       "snapshot": "snapshots/hackyjso_jzy_.json"
     },
+    "noimank 多仓": {
+      "state": "ok",
+      "ms": 669,
+      "url": "https://cdn.jsdelivr.net/gh/noimank/tvbox@main/tvboxmuti.json",
+      "raw": "https://raw.githubusercontent.com/noimank/tvbox/main/tvboxmuti.json",
+      "upstream": "https://github.com/noimank/tvbox",
+      "via": "cdn",
+      "mirror_count": 1,
+      "snapshot": "snapshots/noimank___.json"
+    },
     "[自建]本仓库聚合订阅": {
       "state": "ok",
-      "ms": 45,
+      "ms": 197,
       "url": "https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox.json",
       "raw": "https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/tvbox.json",
       "upstream": "https://github.com/huye0128/tvbox-subscription",
       "via": "cdn",
       "mirror_count": 3,
       "snapshot": "snapshots/___________.json"
+    },
+    "[自动]TVBox-zyjk-18": {
+      "state": "ok",
+      "ms": 2674,
+      "url": "https://cdn.jsdelivr.net/gh/Dong-learn9/TVBox-zyjk@main/18.json",
+      "raw": "https://raw.githubusercontent.com/Dong-learn9/TVBox-zyjk/main/18.json",
+      "upstream": "https://github.com/Dong-learn9/TVBox-zyjk",
+      "via": "cdn",
+      "mirror_count": 1,
+      "snapshot": "snapshots/____TVBox-zyjk-18.json"
     }
   },
   "blacklist_suggestions": [
@@ -319,38 +319,11 @@
     }
   ],
   "live_status": {
-    "iptv-api 聚合(m3u)": {
-      "state": "ok",
-      "url": "https://cdn.jsdelivr.net/gh/Guovin/iptv-api@gd/output/result.m3u",
-      "via": "cdn0",
-      "ms": 65,
-      "channels": 1619,
-      "format": "m3u",
-      "raw": "https://raw.githubusercontent.com/Guovin/iptv-api/gd/output/result.m3u",
-      "tried": [
-        {
-          "url": "https://raw.githubusercontent.com/Guovin/iptv-api/gd/output/result.m3u",
-          "via": "raw",
-          "state": "ok",
-          "ms": 420,
-          "channels": 1619,
-          "error": ""
-        },
-        {
-          "url": "https://cdn.jsdelivr.net/gh/Guovin/iptv-api@gd/output/result.m3u",
-          "via": "cdn0",
-          "state": "ok",
-          "ms": 65,
-          "channels": 1619,
-          "error": ""
-        }
-      ]
-    },
     "iptv-api 聚合(txt)": {
       "state": "ok",
       "url": "https://cdn.jsdelivr.net/gh/Guovin/iptv-api@gd/output/result.txt",
       "via": "cdn0",
-      "ms": 410,
+      "ms": 96,
       "channels": 1616,
       "format": "txt",
       "raw": "https://raw.githubusercontent.com/Guovin/iptv-api/gd/output/result.txt",
@@ -359,7 +332,7 @@
           "url": "https://raw.githubusercontent.com/Guovin/iptv-api/gd/output/result.txt",
           "via": "raw",
           "state": "ok",
-          "ms": 181,
+          "ms": 126,
           "channels": 1616,
           "error": ""
         },
@@ -367,8 +340,35 @@
           "url": "https://cdn.jsdelivr.net/gh/Guovin/iptv-api@gd/output/result.txt",
           "via": "cdn0",
           "state": "ok",
-          "ms": 410,
+          "ms": 96,
           "channels": 1616,
+          "error": ""
+        }
+      ]
+    },
+    "iptv-api 聚合(m3u)": {
+      "state": "ok",
+      "url": "https://cdn.jsdelivr.net/gh/Guovin/iptv-api@gd/output/result.m3u",
+      "via": "cdn0",
+      "ms": 190,
+      "channels": 1619,
+      "format": "m3u",
+      "raw": "https://raw.githubusercontent.com/Guovin/iptv-api/gd/output/result.m3u",
+      "tried": [
+        {
+          "url": "https://raw.githubusercontent.com/Guovin/iptv-api/gd/output/result.m3u",
+          "via": "raw",
+          "state": "ok",
+          "ms": 102,
+          "channels": 1619,
+          "error": ""
+        },
+        {
+          "url": "https://cdn.jsdelivr.net/gh/Guovin/iptv-api@gd/output/result.m3u",
+          "via": "cdn0",
+          "state": "ok",
+          "ms": 190,
+          "channels": 1619,
           "error": ""
         }
       ]
@@ -446,491 +446,455 @@
       "name": "豆瓣",
       "api": "https://dbzy.tv/api.php/provide/vod",
       "state": "limited",
-      "streak": 3
+      "streak": 4
     },
     {
       "name": "飘零影院",
       "api": "https://p2100.net/api.php/provide/vod",
       "state": "limited",
-      "streak": 3
+      "streak": 4
     },
     {
       "name": "大地",
       "api": "https://dadiapi.com/api.php",
       "state": "limited",
-      "streak": 3
+      "streak": 4
     },
     {
       "name": "细胞网",
       "api": "https://www.xxibaozyw.com/api.php/provide/vod",
       "state": "limited",
-      "streak": 3
+      "streak": 4
     },
     {
       "name": "香蕉",
       "api": "https://www.xiangjiaozyw.com/api.php/provide/vod",
       "state": "limited",
-      "streak": 3
+      "streak": 4
     },
     {
       "name": "ok",
       "api": "https://api.okzy.com/api.php/provide/vod",
       "state": "limited",
-      "streak": 3
+      "streak": 4
     },
     {
       "name": "u酷",
       "api": "https://api.ukuzy.com/api.php/provide/vod",
       "state": "limited",
-      "streak": 3
+      "streak": 4
     },
     {
       "name": "优质",
       "api": "https://api.yzzy.com/api.php/provide/vod",
       "state": "limited",
-      "streak": 3
+      "streak": 4
     },
     {
       "name": "如意",
       "api": "https://api.ryzy.com/api.php/provide/vod",
       "state": "limited",
-      "streak": 3
+      "streak": 4
     },
     {
       "name": "快车",
       "api": "https://api.kczy.com/api.php/provide/vod",
       "state": "limited",
-      "streak": 3
+      "streak": 4
     },
     {
       "name": "新浪",
       "api": "https://api.xlzy.com/api.php/provide/vod",
       "state": "limited",
-      "streak": 3
+      "streak": 4
     },
     {
       "name": "红牛 (api.hnzy2.com 2)",
       "api": "https://api.hnzy2.com/api.php/provide/vod",
       "state": "limited",
-      "streak": 3
+      "streak": 4
     },
     {
       "name": "金鹰 (api.jyzy.com 2)",
       "api": "https://api.jyzy.com/api.php/provide/vod",
       "state": "limited",
-      "streak": 3
+      "streak": 4
     },
     {
       "name": "闪电",
       "api": "https://api.sdzy.com/api.php/provide/vod",
       "state": "limited",
-      "streak": 3
+      "streak": 4
     },
     {
       "name": "雅集",
       "api": "https://api.yjzy.com/api.php/provide/vod",
       "state": "limited",
-      "streak": 3
+      "streak": 4
     },
     {
       "name": "ck",
       "api": "https://api.ckzy.com/api.php/provide/vod",
       "state": "limited",
-      "streak": 3
+      "streak": 4
     },
     {
       "name": "百万",
       "api": "https://api.bwzyz.com/api.php/provide/vod",
       "state": "limited",
-      "streak": 3
+      "streak": 4
     },
     {
       "name": "优优",
       "api": "https://www.yyzywcj.com/api.php/provide/vod",
       "state": "limited",
-      "streak": 3
+      "streak": 4
     },
     {
       "name": "幸",
       "api": "https://xzybb2.com/api.php/provide/vod",
       "state": "limited",
-      "streak": 3
+      "streak": 4
     },
     {
       "name": "豆瓣 (caiji.dbzy5.com 2)",
       "api": "https://caiji.dbzy5.com/api.php/provide/vod",
       "state": "limited",
-      "streak": 3
+      "streak": 4
     },
     {
       "name": "卧龙",
       "api": "https://wolongzyw.com/api.php/provide/vod",
       "state": "limited",
-      "streak": 3
+      "streak": 4
     },
     {
       "name": "旺旺",
       "api": "https://api.wwzy.tv/api.php/provide/vod",
       "state": "limited",
-      "streak": 3
+      "streak": 4
     },
     {
-      "name": "豆瓣资源",
-      "api": "https://caiji.dbzy.tv/api.php/provide/vod",
-      "state": "limited",
-      "streak": 3
-    },
-    {
-      "name": "豆瓣资源3",
-      "api": "https://caiji.dbzy5.com/api.php/provide/vod/from/dbm3u8/at/josn",
-      "state": "limited",
-      "streak": 3
-    },
-    {
-      "name": "卧龙点播",
-      "api": "https://collect.wolongzyw.com/api.php/provide/vod",
-      "state": "limited",
-      "streak": 3
-    },
-    {
-      "name": "卧龙资源",
-      "api": "https://collect.wolongzy.cc/api.php/provide/vod",
-      "state": "limited",
-      "streak": 3
-    },
-    {
-      "name": "旺旺短剧",
-      "api": "https://wwzy.tv/api.php/provide/vod",
-      "state": "limited",
-      "streak": 3
-    },
-    {
-      "name": "步步高资源",
-      "api": "https://api.yparse.com/api/json",
-      "state": "limited",
-      "streak": 3
-    },
-    {
-      "name": "魔爪资源",
-      "api": "https://mozhuazy.com/api.php/provide/vod",
-      "state": "limited",
-      "streak": 3
-    },
-    {
-      "name": "量子资源",
+      "name": "量子┃采集",
       "api": "https://cj.lziapi.com/api.php/provide/vod/at/xml/",
       "state": "limited",
-      "streak": 3
+      "streak": 4
     },
     {
-      "name": "非凡影视",
+      "name": "非凡┃采集",
       "api": "http://cj.ffzyapi.com/api.php/provide/vod/at/xml/",
       "state": "limited",
-      "streak": 3
+      "streak": 4
     },
     {
-      "name": "影视 • 索尼[直连]",
-      "api": "https://suoniapi.com/api.php/provide/vod/at/xml/",
-      "state": "limited",
-      "streak": 3
-    },
-    {
-      "name": "影视 • 金蝉",
-      "api": "https://zy.jinchancaiji.com/api.php/provide/vod",
-      "state": "limited",
-      "streak": 3
-    },
-    {
-      "name": "影视 • 小绵阳",
-      "api": "https://vs.okcdn100.top/api.php/provide/vod",
-      "state": "limited",
-      "streak": 3
-    },
-    {
-      "name": "海外看",
+      "name": "海外看┃采集",
       "api": "https://haiwaikan.com/api.php/provide/vod",
       "state": "limited",
-      "streak": 3
+      "streak": 4
     },
     {
-      "name": "快帆",
+      "name": "快帆┃采集",
       "api": "https://api.kuaifan.tv/api.php/provide/vod",
       "state": "limited",
-      "streak": 3
-    },
-    {
-      "name": "乐视",
-      "api": "https://leshiapi.com/api.php/provide/vod",
-      "state": "limited",
-      "streak": 3
+      "streak": 4
     },
     {
       "name": "示例视频源",
       "api": "https://your-video-api.com/api.php/provide/vod",
       "state": "limited",
-      "streak": 3
+      "streak": 4
     },
     {
       "name": "另一个示例源",
       "api": "https://another-api.com/api.php/provide/vod",
       "state": "limited",
-      "streak": 3
+      "streak": 4
     },
     {
-      "name": "❤天空资源",
-      "api": "https://m3u8.tiankongapi.com/api.php/provide/vod/from/tkm3u8/?ac=list",
+      "name": "乐视",
+      "api": "https://leshiapi.com/api.php/provide/vod",
       "state": "limited",
-      "streak": 3
+      "streak": 4
     },
     {
-      "name": "❤飞速资源",
-      "api": "https://www.feisuzyapi.com/api.php/provide/vod/?ac=list",
+      "name": "影视 • 索尼[直连]",
+      "api": "https://suoniapi.com/api.php/provide/vod/at/xml/",
       "state": "limited",
-      "streak": 3
+      "streak": 4
     },
     {
-      "name": "❤鱼乐资源",
-      "api": "https://api.yulecj.com/api.php/provide/vod/?ac=list",
+      "name": "影视 • 金蝉",
+      "api": "https://zy.jinchancaiji.com/api.php/provide/vod",
       "state": "limited",
-      "streak": 3
+      "streak": 4
     },
     {
-      "name": "❤fox",
-      "api": "https://api.foxzyapi.com/api.php/provide/vod/?ac=list",
+      "name": "影视 • 小绵阳",
+      "api": "https://vs.okcdn100.top/api.php/provide/vod",
       "state": "limited",
-      "streak": 3
+      "streak": 4
     },
     {
-      "name": "❤猫咪",
-      "api": "http://zy.xiaomaomi.vip/api.php/provide/vod/?ac=list",
+      "name": "豆瓣资源",
+      "api": "https://caiji.dbzy.tv/api.php/provide/vod",
       "state": "limited",
-      "streak": 3
+      "streak": 4
     },
     {
-      "name": "❤快看",
-      "api": "https://kuaikan-api.com/api.php/provide/vod/?ac=list",
+      "name": "豆瓣资源3",
+      "api": "https://caiji.dbzy5.com/api.php/provide/vod/from/dbm3u8/at/josn",
       "state": "limited",
-      "streak": 3
+      "streak": 4
     },
     {
-      "name": "快看┃资源",
-      "api": "https://kuaikan-api.com/api.php/provide/vod/from/kuaikan/",
+      "name": "卧龙点播",
+      "api": "https://collect.wolongzyw.com/api.php/provide/vod",
       "state": "limited",
-      "streak": 3
+      "streak": 4
+    },
+    {
+      "name": "卧龙资源",
+      "api": "https://collect.wolongzy.cc/api.php/provide/vod",
+      "state": "limited",
+      "streak": 4
+    },
+    {
+      "name": "旺旺短剧",
+      "api": "https://wwzy.tv/api.php/provide/vod",
+      "state": "limited",
+      "streak": 4
+    },
+    {
+      "name": "步步高资源",
+      "api": "https://api.yparse.com/api/json",
+      "state": "limited",
+      "streak": 4
+    },
+    {
+      "name": "魔爪资源",
+      "api": "https://mozhuazy.com/api.php/provide/vod",
+      "state": "limited",
+      "streak": 4
     },
     {
       "name": "葡萄资源",
       "api": "https://caiji.putaozy.net/inc/api.php",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "探探资源",
       "api": "https://apittzy.com/api.php/provide/vod/at/xml",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "KK资源网",
       "api": "https://kkzy.me/api.php/provide/vod/at/xmlsea",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "色猫资源",
       "api": "https://api.maozyapi.com/inc/api.php",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "乐播",
       "api": "https://lbapi9.com/api.php/provide/vod/at/xml",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "shayu",
       "api": "https://shayuapi.com/api.php/Seacms/vod/",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "色屌丝",
       "api": "http://sdszyapi.com/home/cjapi/asbb/mc10/vod/xml",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "点点娱乐",
       "api": "https://xx55zyapi.com/home/cjapi/ascf/mc10/vod/xml",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "52AVAV",
       "api": "https://52zyapi.com/home/cjapi/asda/mc10/vod/xml",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "小姐姐资源",
       "api": "https://xjjzyapi.com/home/cjapi/askl/mc10/vod/xml",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "色窝资源",
       "api": "https://sewozyapi.com/api.php/provide/vod/at/xml",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "老鸭",
       "api": "https://api.apilyzy.com/api.php/provide/vod/at/xml",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "花魁",
       "api": "https://caiji.huakuiapi.com/inc/apijson_vod.php",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "大MM资源",
       "api": "https://www.dmmapi.com/home/cjapi/asd2c7/mc10/vod/xml",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "精工厂资源",
       "api": "https://jgczyapi.com/home/cjapi/kld2/mc10/vod/xml",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "芒果",
       "api": "https://mgzyz1.com/api.php/provide/vod/?ac=list",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "色猫",
       "api": "https://caiji.semaozy.net/inc/apijson_vod.php",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "草榴",
       "api": "https://www.caoliuzy.com/api.php/provide/vod/at/json/",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "开云",
       "api": "https://kaiyunzy5.com/inc/apijson_vod.php",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "黄瓜",
       "api": "https://www.avre00.com/api.php/Prodao/vod/?ac=list",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "伊人",
       "api": "https://api.yrzyapi.com/api.php/provide/vod/?ac=list",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "美少女",
       "api": "https://www.msnii.com/api/xml.php",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "淫水机",
       "api": "https://www.xrbsp.com/api/xml.php",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "花椒",
       "api": "https://apihjzy.com/api.php/provide/vod/at/xml/",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "香奶儿",
       "api": "https://www.gdlsp.com/api/xml.php",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "菜云",
       "api": "https://www.caiyunjidi.com/api/vod.php",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "壹壹资源",
       "api": "https://www.221zyz.vip/inc/api.php",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "爱播",
       "api": "https://cj.apiabzy.com/api.php/provide/vod/at/xml/",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "草莓",
       "api": "https://caiji.caomeiapi.com/inc/api.php",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "小湿妹",
       "api": "https://www.afasu.com/api/xml.php",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "久久",
       "api": "http://99zy.pw/api.php/provide/vod/at/xml/",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "秀色",
       "api": "https://api.xiuseapi.com/api.php/provide/vod/at/xml",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "花椒",
       "api": "https://cj.apihjzy.com/inc/api.php",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "辣椒2",
       "api": "http://api.11bat.com/api.php/provide/vod/at/xml/",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "7000影视",
       "api": "https://hd7000.com/api.php/provide/vod/?ac=list",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "色鸭资源",
       "api": "https://api.seyavod.com/api.php/provide/vod/?ac=list",
+      "state": "limited",
+      "streak": 2
+    },
+    {
+      "name": "老色逼资源站",
+      "api": "https://apilsbzy1.com/api.php/provide/vod/?ac=list",
       "state": "limited",
       "streak": 1
     },
@@ -938,139 +902,181 @@
       "name": "羞涩高清",
       "api": "https://xxhd.online//api.php/provide/vod/?ac=list",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "青楼资源",
       "api": "https://qlzy.tv/api.php/provide/vod/?ac=list",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "色南国资源",
       "api": "https://api.sexnguon.com/api.php/provide/vod/?ac=list",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "极致资源",
       "api": "https://jizhiapi.com/api.php/provide/vod/?ac=list",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "好片资源",
       "api": "https://haopianapi.com/api.php/provide/vod/?ac=list",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "开云资源",
       "api": "https://kaiyunzy1.com/inc/apijson_vod.php",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "蛋蛋视频",
       "api": "https://156.249.29.8/inc/apijson_vod.php",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "伊人资源",
       "api": "https://api.yirenziyuan.com/api.php/provide/vod/?ac=list",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "橘猫资源",
       "api": "https://to.to-long.com/api.php/provide/vod/?ac=list",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "花色资源",
       "api": "https://api.huasezy.xyz/api.php/provide/vod/?ac=list",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "蛋蛋视频",
       "api": "http://156.249.29.8/inc/apijson_vod.php",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "雪豹资源",
       "api": "https://api.xbapi.cc/api.php/provide/vod/?ac=list",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "宝塔资源",
       "api": "https://baotazy.com/api.php/provide/vod/",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "滴滴资源",
       "api": "https://api.ddapi.cc/api.php/provide/vod/at/xml",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "草榴资源",
       "api": "https://www.caoliuzyw.com/api.php/provide/vod/at/json/",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "葡萄资源",
       "api": "https://putaozy19.com/inc/api.php",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "老鸭资源",
       "api": "https://api.apilyzy.com/api.php/provide/vod/",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "咪咪资源",
       "api": "http://www.caiji25.com/home/cjapi/p0as/mc10/vod/json",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "KOK资源",
       "api": "https://api.vodkok2.com/api.php/provide/vod/",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "QQ传媒",
       "api": "https://qqcm.sbs/api.php/provide/vod/",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "泡芙资源",
       "api": "http://zmcj88.com/api?ac=list",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "森林资源",
       "api": "https://madoucun.com//api.php/provide/vod/?ac=list",
       "state": "limited",
-      "streak": 1
+      "streak": 2
     },
     {
       "name": "极速官采",
       "api": "http://gc.zhuijuba.vip/api.php/provide/vod/",
       "state": "limited",
-      "streak": 1
+      "streak": 2
+    },
+    {
+      "name": "快看┃资源",
+      "api": "https://kuaikan-api.com/api.php/provide/vod/from/kuaikan/",
+      "state": "limited",
+      "streak": 4
+    },
+    {
+      "name": "❤天空资源",
+      "api": "https://m3u8.tiankongapi.com/api.php/provide/vod/from/tkm3u8/?ac=list",
+      "state": "limited",
+      "streak": 4
+    },
+    {
+      "name": "❤飞速资源",
+      "api": "https://www.feisuzyapi.com/api.php/provide/vod/?ac=list",
+      "state": "limited",
+      "streak": 4
+    },
+    {
+      "name": "❤鱼乐资源",
+      "api": "https://api.yulecj.com/api.php/provide/vod/?ac=list",
+      "state": "limited",
+      "streak": 4
+    },
+    {
+      "name": "❤fox",
+      "api": "https://api.foxzyapi.com/api.php/provide/vod/?ac=list",
+      "state": "limited",
+      "streak": 4
+    },
+    {
+      "name": "❤猫咪",
+      "api": "http://zy.xiaomaomi.vip/api.php/provide/vod/?ac=list",
+      "state": "limited",
+      "streak": 4
+    },
+    {
+      "name": "❤快看",
+      "api": "https://kuaikan-api.com/api.php/provide/vod/?ac=list",
+      "state": "limited",
+      "streak": 4
     }
   ],
   "gatekeeper": {

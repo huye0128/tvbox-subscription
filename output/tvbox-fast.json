@@ -22,26 +22,6 @@
       "quality": "online"
     },
     {
-      "key": "ckzyme84f41efe",
-      "name": "CK资源",
-      "type": 1,
-      "api": "https://ckzy.me/api.php/provide/vod",
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 1,
-      "changeSource": 1,
-      "filterable": 1,
-      "ext": "",
-      "group": "综合",
-      "style": {
-        "type": "rect",
-        "ratio": 0.75
-      },
-      "timeout": 8,
-      "hide": 0,
-      "quality": "online"
-    },
-    {
       "key": "jyzyapicom2ad9c59a",
       "name": "金鹰资源",
       "type": 1,
@@ -62,30 +42,10 @@
       "quality": "online"
     },
     {
-      "key": "xrbspcom6301d92b",
-      "name": "清水源",
+      "key": "ckzyme84f41efe",
+      "name": "CK资源",
       "type": 1,
-      "api": "https://www.xrbsp.com/api/json.php",
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 1,
-      "changeSource": 1,
-      "filterable": 1,
-      "ext": "",
-      "group": "综合",
-      "style": {
-        "type": "rect",
-        "ratio": 0.75
-      },
-      "timeout": 8,
-      "hide": 0,
-      "quality": "online"
-    },
-    {
-      "key": "gdlspcom5b27aee0",
-      "name": "香系源",
-      "type": 1,
-      "api": "https://www.gdlsp.com/api/json.php",
+      "api": "https://ckzy.me/api.php/provide/vod",
       "searchable": 1,
       "quickSearch": 1,
       "changeable": 1,
@@ -122,10 +82,30 @@
       "quality": "online"
     },
     {
-      "key": "jinyingzycom35175d3e",
-      "name": "金鹰点播",
+      "key": "caijimoduapicc66f1d0e5",
+      "name": "魔都动漫",
       "type": 1,
-      "api": "https://jinyingzy.com/api.php/provide/vod",
+      "api": "https://caiji.moduapi.cc/api.php/provide/vod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "changeSource": 1,
+      "filterable": 1,
+      "ext": "",
+      "group": "动漫",
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "timeout": 8,
+      "hide": 0,
+      "quality": "online"
+    },
+    {
+      "key": "slapibfcom9fe11742",
+      "name": "森林",
+      "type": 1,
+      "api": "https://slapibf.com/api.php/provide/vod",
       "searchable": 1,
       "quickSearch": 1,
       "changeable": 1,
@@ -162,10 +142,10 @@
       "quality": "online"
     },
     {
-      "key": "slapibfcom9fe11742",
-      "name": "森林",
+      "key": "xrbspcom6301d92b",
+      "name": "清水源",
       "type": 1,
-      "api": "https://slapibf.com/api.php/provide/vod",
+      "api": "https://www.xrbsp.com/api/json.php",
       "searchable": 1,
       "quickSearch": 1,
       "changeable": 1,
@@ -173,26 +153,6 @@
       "filterable": 1,
       "ext": "",
       "group": "综合",
-      "style": {
-        "type": "rect",
-        "ratio": 0.75
-      },
-      "timeout": 8,
-      "hide": 0,
-      "quality": "online"
-    },
-    {
-      "key": "caijimoduapicc66f1d0e5",
-      "name": "魔都动漫",
-      "type": 1,
-      "api": "https://caiji.moduapi.cc/api.php/provide/vod",
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 1,
-      "changeSource": 1,
-      "filterable": 1,
-      "ext": "",
-      "group": "动漫",
       "style": {
         "type": "rect",
         "ratio": 0.75
@@ -222,10 +182,50 @@
       "quality": "online"
     },
     {
-      "key": "aosikazycoma3d09d51",
-      "name": "奥斯卡",
+      "key": "jinyingzycom35175d3e",
+      "name": "金鹰点播",
       "type": 1,
-      "api": "https://aosikazy.com/api.php/provide/vod/?ac=list",
+      "api": "https://jinyingzy.com/api.php/provide/vod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "changeSource": 1,
+      "filterable": 1,
+      "ext": "",
+      "group": "综合",
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "timeout": 8,
+      "hide": 0,
+      "quality": "online"
+    },
+    {
+      "key": "hongniuzy2comf0fc843e",
+      "name": "红牛",
+      "type": 1,
+      "api": "http://hongniuzy2.com/api.php/provide/vod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "changeSource": 1,
+      "filterable": 1,
+      "ext": "",
+      "group": "综合",
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "timeout": 8,
+      "hide": 0,
+      "quality": "online"
+    },
+    {
+      "key": "gdlspcom5b27aee0",
+      "name": "香系源",
+      "type": 1,
+      "api": "https://www.gdlsp.com/api/json.php",
       "searchable": 1,
       "quickSearch": 1,
       "changeable": 1,
