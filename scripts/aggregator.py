@@ -1177,6 +1177,21 @@ def build_upstream_card(tvbox, multi, report, stamp):
     }
 
 
+def split_quarantine(ok_sites):
+    """把播放实拉判 bad 的源隔离出去：不进入任何订阅档位与可用清单。
+
+    bad 表示抽样播放地址全部硬失败（404/5xx/落地页），客户端点了也放不出来。
+    与 unknown（未验证、可能因网络差异抽不到）区别对待：unknown 保留，bad 隔离。
+    """
+    active, quarantined = [], []
+    for s in ok_sites:
+        if (s.get("probe") or {}).get("play_state") == "bad":
+            quarantined.append(s)
+        else:
+            active.append(s)
+    return active, quarantined
+
+
 def build_outputs(sites, upstream_status, live_cfg, dry_run=False, upstream_cfg=None,
                   live_status=None):
     print("[3/4] 生成订阅文件...")
@@ -1189,8 +1204,14 @@ def build_outputs(sites, upstream_status, live_cfg, dry_run=False, upstream_cfg=
     # 连续失败次数：与上一期历史对比累计（last-good-wins，连接层失败不额外加倍）
     hist.build_fail_streaks(sites, hist.load_last_history(OUTPUT_DIR))
     ok_sites = [s for s in sites if s.get("probe", {}).get("state") == "ok"]
+    # 禁播隔离：播放实拉判 bad 的源从所有订阅档位与可用清单中剔除，
+    # 单独写入 quarantine.json 供核对；避免用户导入后点到「搜得到却放不了」的源。
+    active_sites, quarantined_sites = split_quarantine(ok_sites)
+    if quarantined_sites:
+        print("  禁播隔离 %d 个: %s" % (
+            len(quarantined_sites), ", ".join(s["name"] for s in quarantined_sites[:6])))
     # 首屏排位：免登在线优先，其次 CMS 采集，广告/网盘/需授权靠后；同级按延迟
-    for s in ok_sites:
+    for s in active_sites:
         s["quality"] = site_quality(s["name"], s["api"], s.get("group", ""))
     # 综合排位：免登在线 > 播放地址实拉可播 > 可搜 > 低延迟 > 片量多。
     # play_state=bad（抽样全为 404/5xx）只降权不剔除，避免网络差异误杀。
@@ -1202,10 +1223,10 @@ def build_outputs(sites, upstream_status, live_cfg, dry_run=False, upstream_cfg=
                 0 if searchable else 1,
                 pr.get("ms") or 99999, -pr.get("vods", 0), s["name"])
 
-    ok_sites.sort(key=_rank)
+    active_sites.sort(key=_rank)
 
     used, tvbox_sites = set(), []
-    for idx, s in enumerate(ok_sites):
+    for idx, s in enumerate(active_sites):
         key = re.sub(r"[^a-z0-9]", "", s["id"].lower()) or "cms"
         if key in used:
             i = 2
@@ -1278,20 +1299,27 @@ def build_outputs(sites, upstream_status, live_cfg, dry_run=False, upstream_cfg=
     multi_manual = {"urls": manual_urls or list(multi_urls)}
 
     # 极速档按综合排位取前 N 名（不再用单一延迟阈值）；播放实拉结果汇总进报告。
-    play_stats = {"ok": 0, "unknown": 0, "bad": 0, "urls_checked": 0}
-    for s in ok_sites:
+    play_stats = {"ok": 0, "unknown": 0, "bad": 0, "urls_checked": 0,
+                  "quarantined": len(quarantined_sites)}
+    for s in active_sites:
         pr = s.get("probe", {})
         key = pr.get("play_state", "unknown")
         play_stats[key if key in ("ok", "unknown", "bad") else "unknown"] += 1
         play_stats["urls_checked"] += pr.get("play_checked", 0)
 
-    healthy = {"updated": stamp, "total": len(ok_sites),
-               "sites": [{"name": s["name"], "api": s["api"], "group": s.get("group", "综合"),
-                          "latency_ms": s["probe"].get("ms", 0), "vods": s["probe"].get("vods", 0),
-                          "searchable": bool(s["probe"].get("searchable")), "origin": s["origin"],
-                          "play_state": s["probe"].get("play_state", "unknown"),
-                          "consecutive_failures": s.get("consecutive_failures", 0)}
-                         for s in ok_sites]}
+    def _site_row(s):
+        return {"name": s["name"], "api": s["api"], "group": s.get("group", "综合"),
+                "latency_ms": s["probe"].get("ms", 0), "vods": s["probe"].get("vods", 0),
+                "searchable": bool(s["probe"].get("searchable")), "origin": s["origin"],
+                "play_state": s["probe"].get("play_state", "unknown"),
+                "consecutive_failures": s.get("consecutive_failures", 0)}
+
+    healthy = {"updated": stamp, "total": len(active_sites),
+               "sites": [_site_row(s) for s in active_sites]}
+    # 禁播隔离清单：单独产物，不进入任何订阅档位，供人工核对/复核恢复。
+    quarantine = {"updated": stamp, "total": len(quarantined_sites),
+                  "reason": "播放地址实拉抽检全部硬失败（404/5xx/落地页），已从订阅中隔离",
+                  "sites": [_site_row(s) for s in quarantined_sites]}
 
     counts, reasons = {}, {}
     for s in sites:
@@ -1313,7 +1341,8 @@ def build_outputs(sites, upstream_status, live_cfg, dry_run=False, upstream_cfg=
               "summary": {"upstream_total": len(upstream_status),
                           "upstream_ok": sum(1 for v in upstream_status.values()
                                              if v["state"] in ("ok", "cached")),
-                          "interfaces_total": len(sites), "interfaces_ok": len(ok_sites),
+                          "interfaces_total": len(sites), "interfaces_ok": len(active_sites),
+                          "quarantined": len(quarantined_sites),
                           "core_sites": len(tvbox["sites"]),
                           "fast_sites": len(tvbox_fast["sites"]),
                           "manual_upstreams": len(manual_urls)},
@@ -1349,14 +1378,14 @@ def build_outputs(sites, upstream_status, live_cfg, dry_run=False, upstream_cfg=
     tvbox_fast["lives"] = lives
 
     txt = "# TVBox 接口清单 %s\n" % stamp + "".join(
-        "%s|%s\n" % (s["name"], s["api"]) for s in ok_sites)
+        "%s|%s\n" % (s["name"], s["api"]) for s in active_sites)
 
     # Gatekeeper 硬门禁：任一规则失败即中止发布，避免坏配置推送给客户端
     import gatekeeper
     passed, gate_report = gatekeeper.validate_all(
-        tvbox, multi, healthy, report, live_out, sites=ok_sites,
+        tvbox, multi, healthy, report, live_out, sites=active_sites,
         tvbox_fast=tvbox_fast, tvbox_full=tvbox_full,
-        multi_manual=multi_manual)
+        multi_manual=multi_manual, quarantine=quarantine)
     print(gatekeeper.format_report(gate_report))
     report["gatekeeper"] = gate_report
     if not passed:
@@ -1377,6 +1406,7 @@ def build_outputs(sites, upstream_status, live_cfg, dry_run=False, upstream_cfg=
     atomic_write_json(os.path.join(OUTPUT_DIR, "multi-manual.json"), multi_manual)
     atomic_write_json(os.path.join(OUTPUT_DIR, "tvbox-fast.json"), tvbox_fast)
     atomic_write_json(os.path.join(OUTPUT_DIR, "healthy.json"), healthy)
+    atomic_write_json(os.path.join(OUTPUT_DIR, "quarantine.json"), quarantine)
     atomic_write_json(os.path.join(OUTPUT_DIR, "status.json"), report)
     atomic_write_json(os.path.join(OUTPUT_DIR, "live.json"), live_out)
     # 上游接入卡：把本仓库可被别人当作上游引用的固定地址集中发布

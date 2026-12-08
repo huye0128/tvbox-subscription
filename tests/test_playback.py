@@ -183,6 +183,39 @@ class ThreeTierTest(unittest.TestCase):
             multi_manual={"urls": []})
         self.assertIn("R17_TIER_SUBSET", [f["rule"] for f in rep["failures"]])
 
+    def test_split_quarantine_isolates_bad_only(self):
+        sites = [
+            {"name": "可播", "api": "https://a.com/api.php/provide/vod",
+             "probe": {"state": "ok", "play_state": "ok"}},
+            {"name": "未验证", "api": "https://b.com/api.php/provide/vod",
+             "probe": {"state": "ok", "play_state": "unknown"}},
+            {"name": "禁播", "api": "https://c.com/api.php/provide/vod",
+             "probe": {"state": "ok", "play_state": "bad"}},
+        ]
+        active, quarantined = A.split_quarantine(sites)
+        self.assertEqual([s["name"] for s in active], ["可播", "未验证"])
+        self.assertEqual([s["name"] for s in quarantined], ["禁播"])
+
+    def test_gatekeeper_rejects_quarantined_leak(self):
+        core = [{"key": "a%d" % i, "name": "源%02d" % i,
+                 "api": "https://x.com/api.php/provide/vod",
+                 "searchable": 1, "quickSearch": 1, "quality": "online"}
+                for i in range(12)]
+        tvbox = {"spider": "", "sites": core, "lives": [], "parses": [],
+                 "flags": [], "version": "1.0"}
+        quarantine = {"sites": [{"name": "禁播", "api": "https://bad.com/api.php/provide/vod"}]}
+        clean = G.validate_all(tvbox, {"urls": []}, {"sites": []},
+                               {"summary": {}}, {"lives": []}, sites=core,
+                               quarantine={"sites": []})
+        self.assertTrue(all(r["pass"] for r in clean[1]["rules"]
+                            if r["rule"] == "R23_BAD_ISOLATED"))
+        leaked_tvbox = dict(tvbox, sites=[dict(core[0], api="https://bad.com/api.php/provide/vod")]
+                            + core[1:])
+        dirty = G.validate_all(leaked_tvbox, {"urls": []}, {"sites": []},
+                               {"summary": {}}, {"lives": []}, sites=core,
+                               quarantine=quarantine)
+        self.assertIn("R23_BAD_ISOLATED", [f["rule"] for f in dirty[1]["failures"]])
+
 
 if __name__ == "__main__":
     unittest.main()

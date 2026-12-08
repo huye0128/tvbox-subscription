@@ -27,6 +27,7 @@
   R20 FongMi 换源字段 changeable 存在且合法
   R21 站点海报样式 style 为 rect + 合法比例
   R22 首页站点（sites[0]）不得为播放实拉判坏源
+  R23 禁播隔离：quarantine 中的 bad 源不得出现在任何订阅档位/可用清单
 
 用法：
     from gatekeeper import validate_all
@@ -271,8 +272,27 @@ def validate_other(multi, healthy, status, live, rules):
         _check(rules, "R6b_STATUS_STRUCTURE", True)
 
 
+def validate_quarantine(tvbox, tvbox_fast, tvbox_full, healthy, quarantine, rules):
+    """R23：被隔离的禁播源不得泄漏到任何订阅档位或可用清单。"""
+    if not quarantine:
+        _check(rules, "R23_BAD_ISOLATED", True)
+        return
+    bad = {s.get("api") for s in quarantine.get("sites", []) if s.get("api")}
+    leaked = []
+    for label, cfg in (("tvbox", tvbox), ("tvbox-fast", tvbox_fast),
+                       ("tvbox-full", tvbox_full), ("healthy", healthy)):
+        if not cfg:
+            continue
+        hit = bad & {s.get("api") for s in cfg.get("sites", [])}
+        if hit:
+            leaked.extend("%s:%s" % (label, u) for u in sorted(hit)[:2])
+    _check(rules, "R23_BAD_ISOLATED", not leaked,
+           "禁播源泄漏: %s" % leaked[:4] if leaked else "")
+
+
 def validate_all(tvbox, multi, healthy, status, live, sites=None,
-                 tvbox_fast=None, multi_manual=None, tvbox_full=None):
+                 tvbox_fast=None, multi_manual=None, tvbox_full=None,
+                 quarantine=None):
     """返回 (passed, report)。report 包含逐条规则与失败列表。"""
     rules = []
     validate_tvbox(tvbox, rules, sites=sites)
@@ -281,6 +301,7 @@ def validate_all(tvbox, multi, healthy, status, live, sites=None,
                     tvbox_full=tvbox_full)
     validate_live(tvbox, live, status, rules)
     validate_mirrors(multi, status, rules)
+    validate_quarantine(tvbox, tvbox_fast, tvbox_full, healthy, quarantine, rules)
     failures = [r for r in rules if not r["pass"]]
     return not failures, {"rules": rules, "failures": failures,
                           "passed": len(rules) - len(failures), "total": len(rules)}
@@ -309,6 +330,7 @@ if __name__ == "__main__":
         _load("healthy.json", {}), _load("status.json", {}), _load("live.json", {}),
         tvbox_fast=_load("tvbox-fast.json", None),
         tvbox_full=_load("tvbox-full.json", None),
-        multi_manual=_load("multi-manual.json", None))
+        multi_manual=_load("multi-manual.json", None),
+        quarantine=_load("quarantine.json", None))
     print(format_report(rep))
     sys.exit(0 if passed else 1)
