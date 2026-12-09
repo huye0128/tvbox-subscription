@@ -1275,7 +1275,10 @@ def build_outputs(sites, upstream_status, live_cfg, dry_run=False, upstream_cfg=
 
     def _single(site_list):
         out = {"spider": "", "sites": [dict(x) for x in site_list], "lives": [],
-               "parses": [], "flags": list(FLAGS), "version": "1.0"}
+               "parses": [], "flags": list(FLAGS), "version": "1.0",
+               # 构建标识：用户可据此判断是否拿到最新订阅；同时让内容随每次
+               # 刷新变化，避免 CDN 对 @main 别名长期命中旧缓存条目。
+               "build": stamp}
         if _asset_base:
             out["wallpaper"] = _asset_base + "wallpaper.jpg"
             out["logo"] = _asset_base + "logo.png"
