@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-09 02:34:34 UTC",
+  "updated": "2026-12-09 11:17:44 UTC",
   "total": 6,
   "reason": "播放地址实拉抽检全部硬失败（404/5xx/落地页），已从订阅中隔离",
   "sites": [
@@ -7,7 +7,7 @@
       "name": "🥑┃量子┃资源",
       "api": "https://lzizy1.com/api.php/provide/vod/",
       "group": "综合",
-      "latency_ms": 905,
+      "latency_ms": 1024,
       "vods": 20,
       "searchable": true,
       "origin": "seed",
@@ -15,24 +15,35 @@
       "consecutive_failures": 0
     },
     {
-      "name": "量子",
+      "name": "量子资源",
       "api": "https://cj.lziapi.com/api.php/provide/vod",
       "group": "综合",
-      "latency_ms": 1792,
+      "latency_ms": 2096,
       "vods": 20,
       "searchable": true,
-      "origin": "[重建]qist/0825.json",
+      "origin": "[重建]tushen6/caiji.json",
       "play_state": "bad",
       "consecutive_failures": 0
     },
     {
-      "name": "暴風",
+      "name": "暴风资源",
       "api": "https://bfzyapi.com/api.php/provide/vod",
       "group": "综合",
-      "latency_ms": 793,
+      "latency_ms": 860,
       "vods": 20,
       "searchable": true,
-      "origin": "[重建]qist/0825.json",
+      "origin": "[重建]tushen6/caiji.json",
+      "play_state": "bad",
+      "consecutive_failures": 0
+    },
+    {
+      "name": "量子┃资源",
+      "api": "http://cj.lziapi.com/api.php/provide/vod/",
+      "group": "综合",
+      "latency_ms": 1395,
+      "vods": 20,
+      "searchable": true,
+      "origin": "肥猫(frjbox)",
       "play_state": "bad",
       "consecutive_failures": 0
     },
@@ -40,7 +51,7 @@
       "name": "🕹️淘片┃采集",
       "api": "https://taopianapi.com/cjapi/mc/vod/json.html",
       "group": "综合",
-      "latency_ms": 553,
+      "latency_ms": 525,
       "vods": 2,
       "searchable": true,
       "origin": "[重建]Lightconer/laoliubei.json",
@@ -51,21 +62,10 @@
       "name": "🌪️暴风影音",
       "api": "https://app.bfzyapi.com/api.php/provide/vod/",
       "group": "综合",
-      "latency_ms": 712,
+      "latency_ms": 996,
       "vods": 20,
       "searchable": true,
       "origin": "[重建]Lightconer/laoliubei.json",
-      "play_state": "bad",
-      "consecutive_failures": 0
-    },
-    {
-      "name": "❤量子资源2",
-      "api": "http://cj.lziapi.com/api.php/provide/vod/",
-      "group": "综合",
-      "latency_ms": 1366,
-      "vods": 20,
-      "searchable": true,
-      "origin": "🚀1-心魔在线",
       "play_state": "bad",
       "consecutive_failures": 0
     }
