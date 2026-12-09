@@ -2,30 +2,10 @@
   "spider": "",
   "sites": [
     {
-      "key": "ffzytv4d6422f0",
-      "name": "影视 • 非凡[直连]",
+      "key": "bhziyuancome80270d8",
+      "name": "百花",
       "type": 1,
-      "api": "http://ffzy.tv/api.php/provide/vod/",
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 1,
-      "changeSource": 1,
-      "filterable": 1,
-      "ext": "",
-      "group": "影视",
-      "style": {
-        "type": "rect",
-        "ratio": 0.75
-      },
-      "timeout": 8,
-      "hide": 0,
-      "quality": "online"
-    },
-    {
-      "key": "zuidazymea4bf45cb",
-      "name": "最大",
-      "type": 1,
-      "api": "http://zuidazy.me/api.php/provide/vod",
+      "api": "https://bhziyuan.com/api.php/provide/vod",
       "searchable": 1,
       "quickSearch": 1,
       "changeable": 1,
@@ -39,27 +19,10 @@
       },
       "timeout": 8,
       "hide": 0,
-      "quality": "online"
-    },
-    {
-      "key": "xrbspcom6301d92b",
-      "name": "清水源",
-      "type": 1,
-      "api": "https://www.xrbsp.com/api/json.php",
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 1,
-      "changeSource": 1,
-      "filterable": 1,
-      "ext": "",
-      "group": "综合",
-      "style": {
-        "type": "rect",
-        "ratio": 0.75
-      },
-      "timeout": 8,
-      "hide": 0,
-      "quality": "online"
+      "quality": "online",
+      "latency_ms": 445,
+      "play_state": "ok",
+      "grade": "fast"
     },
     {
       "key": "gdlspcom5b27aee0",
@@ -79,13 +42,16 @@
       },
       "timeout": 8,
       "hide": 0,
-      "quality": "online"
+      "quality": "online",
+      "latency_ms": 874,
+      "play_state": "ok",
+      "grade": "fast"
     },
     {
-      "key": "ckzyme84f41efe",
-      "name": "CK资源",
+      "key": "xrbspcom6301d92b",
+      "name": "清水源",
       "type": 1,
-      "api": "https://ckzy.me/api.php/provide/vod",
+      "api": "https://www.xrbsp.com/api/json.php",
       "searchable": 1,
       "quickSearch": 1,
       "changeable": 1,
@@ -99,13 +65,16 @@
       },
       "timeout": 8,
       "hide": 0,
-      "quality": "online"
+      "quality": "online",
+      "latency_ms": 960,
+      "play_state": "ok",
+      "grade": "fast"
     },
     {
-      "key": "tyyszycom89b4bdb9",
-      "name": "影视 • 天涯",
+      "key": "ffzytv4d6422f0",
+      "name": "影视 • 非凡[直连]",
       "type": 1,
-      "api": "http://tyyszy.com/api.php/provide/vod",
+      "api": "http://ffzy.tv/api.php/provide/vod/",
       "searchable": 1,
       "quickSearch": 1,
       "changeable": 1,
@@ -119,13 +88,16 @@
       },
       "timeout": 8,
       "hide": 0,
-      "quality": "online"
+      "quality": "online",
+      "latency_ms": 1091,
+      "play_state": "ok",
+      "grade": "fast"
     },
     {
-      "key": "apiguangsuapicom4e75b644",
-      "name": "❤光速资源",
+      "key": "360zyzzcom426223a1",
+      "name": "360 (360zyzz.com 2)",
       "type": 1,
-      "api": "https://api.guangsuapi.com/api.php/provide/vod/from/gsm3u8/",
+      "api": "https://360zyzz.com/api.php/provide/vod",
       "searchable": 1,
       "quickSearch": 1,
       "changeable": 1,
@@ -139,13 +111,16 @@
       },
       "timeout": 8,
       "hide": 0,
-      "quality": "online"
+      "quality": "online",
+      "latency_ms": 1185,
+      "play_state": "ok",
+      "grade": "fast"
     },
     {
-      "key": "apiguangsuapicom462ef6ab",
-      "name": "光速",
+      "key": "360zycom681a4ef4",
+      "name": "360资源",
       "type": 1,
-      "api": "https://api.guangsuapi.com/api.php/provide/vod",
+      "api": "https://360zy.com/api.php/provide/vod",
       "searchable": 1,
       "quickSearch": 1,
       "changeable": 1,
@@ -159,7 +134,102 @@
       },
       "timeout": 8,
       "hide": 0,
-      "quality": "online"
+      "quality": "online",
+      "latency_ms": 1242,
+      "play_state": "ok",
+      "grade": "fast"
+    },
+    {
+      "key": "apiguangsuapicombfe3ee93",
+      "name": "🎥┃光速┃资源",
+      "type": 1,
+      "api": "https://api.guangsuapi.com/api.php/provide/vod/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "changeSource": 1,
+      "filterable": 1,
+      "ext": "",
+      "group": "综合",
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "timeout": 8,
+      "hide": 0,
+      "quality": "online",
+      "latency_ms": 1344,
+      "play_state": "ok",
+      "grade": "fast"
+    },
+    {
+      "key": "mdzyapicoma8fedf19",
+      "name": "魔都资源",
+      "type": 1,
+      "api": "https://www.mdzyapi.com/api.php/provide/vod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "changeSource": 1,
+      "filterable": 1,
+      "ext": "",
+      "group": "综合",
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "timeout": 8,
+      "hide": 0,
+      "quality": "online",
+      "latency_ms": 1346,
+      "play_state": "ok",
+      "grade": "fast"
+    },
+    {
+      "key": "huyaapicom27bc68f7",
+      "name": "虎牙资源",
+      "type": 1,
+      "api": "https://www.huyaapi.com/api.php/provide/vod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "changeSource": 1,
+      "filterable": 1,
+      "ext": "",
+      "group": "综合",
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "timeout": 8,
+      "hide": 0,
+      "quality": "online",
+      "latency_ms": 1358,
+      "play_state": "ok",
+      "grade": "fast"
+    },
+    {
+      "key": "ffzytvc86bc059",
+      "name": "非凡2",
+      "type": 1,
+      "api": "https://ffzy.tv/api.php/provide/vod/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "changeSource": 1,
+      "filterable": 1,
+      "ext": "",
+      "group": "综合",
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "timeout": 8,
+      "hide": 0,
+      "quality": "online",
+      "latency_ms": 1394,
+      "play_state": "ok",
+      "grade": "fast"
     },
     {
       "key": "ffzy5tv42bf7166",
@@ -179,7 +249,10 @@
       },
       "timeout": 8,
       "hide": 0,
-      "quality": "online"
+      "quality": "online",
+      "latency_ms": 1449,
+      "play_state": "ok",
+      "grade": "fast"
     },
     {
       "key": "apiffzyapicom0cdf4a19",
@@ -199,47 +272,10 @@
       },
       "timeout": 8,
       "hide": 0,
-      "quality": "online"
-    },
-    {
-      "key": "slapibfcom9fe11742",
-      "name": "森林",
-      "type": 1,
-      "api": "https://slapibf.com/api.php/provide/vod",
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 1,
-      "changeSource": 1,
-      "filterable": 1,
-      "ext": "",
-      "group": "综合",
-      "style": {
-        "type": "rect",
-        "ratio": 0.75
-      },
-      "timeout": 8,
-      "hide": 0,
-      "quality": "online"
-    },
-    {
-      "key": "hsckzy888com6168b734",
-      "name": "X色仓库",
-      "type": 1,
-      "api": "https://hsckzy888.com/api.php/provide/vod",
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 1,
-      "changeSource": 1,
-      "filterable": 1,
-      "ext": "",
-      "group": "综合",
-      "style": {
-        "type": "rect",
-        "ratio": 0.75
-      },
-      "timeout": 8,
-      "hide": 0,
-      "quality": "online"
+      "quality": "online",
+      "latency_ms": 1472,
+      "play_state": "ok",
+      "grade": "fast"
     }
   ],
   "lives": [

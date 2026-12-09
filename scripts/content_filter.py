@@ -21,6 +21,9 @@ import urllib.parse
 ADULT_RE = re.compile(
     r"成人|色情|黄色|淫秽|淫乱|强奸|性爱|做爱|自慰|偷拍|艳照|湿乐园|番号|麻豆|玉兔"
     r"|福利|擦边|少妇|熟女|人妻|萝莉|丝袜|制服|诱惑|性感|毛片|成人片"
+    # X色仓库 / 色仓库：明确成人向命名。刻意不使用「色资源/色影视/色站」等
+    # 泛词，否则会误杀「特色资源」「色彩影视」这类正常名称。
+    r"|(?<![a-z0-9])x\s*色|色仓库"
     r"|91\s*[-_·]?\s*精品|91\s*[-_·]?\s*(?:av|porn)"
     r"|(?<![a-z0-9])(?:av|gav|jav|porn|xxx|nsfw|hentai|erotic|adult|sex|milf|slut)(?![a-z0-9])"
     r"|18\s*\+"
@@ -33,7 +36,8 @@ ADULT_RE = re.compile(
 # 成人站常见域名形态：xxavs.com / jav9.com / av01.tv / 91porn.me 等
 ADULT_HOST_RE = re.compile(
     r"(?<![a-z0-9])(?:[a-z0-9-]{0,3}av(?:[0-9]|s|day|fun|tv|so|me|one)?"
-    r"|91(?:av|porn))\.(?:com|net|org|me|tv|cc|xyz|top|club|vip|io|la|su)(?![a-z0-9])",
+    r"|91(?:av|porn|jp)[a-z0-9]*|hsck(?:zy)?\d*)"
+    r"\.(?:com|net|org|me|tv|cc|xyz|top|club|vip|io|la|su)(?![a-z0-9])",
     re.I,
 )
 

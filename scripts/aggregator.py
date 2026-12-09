@@ -50,6 +50,7 @@ SNAPSHOT_DIR = os.path.join(OUTPUT_DIR, "snapshots")
 from content_filter import is_adult  # noqa: E402  (同目录模块，脚本方式运行时可直接导入)
 import history as hist  # noqa: E402  (连续失败/历史快照/广告降权/失败域名建议)
 import repo_info  # noqa: E402  (仓库信息推断 + 配置占位符展开，全项目共用)
+import quality as Q  # noqa: E402  (稳定/高速准入阈值，与 rebuild.py、gatekeeper.py 共用)
 
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/120.0 Safari/537.36")
@@ -1193,7 +1194,7 @@ def split_quarantine(ok_sites):
 
 
 def build_outputs(sites, upstream_status, live_cfg, dry_run=False, upstream_cfg=None,
-                  live_status=None):
+                  live_status=None, strict_gate=False):
     print("[3/4] 生成订阅文件...")
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
     # 首屏视觉资源：壁纸与 Logo 随仓库 slug/分支自动生成，fork 后无需改代码。
@@ -1235,6 +1236,11 @@ def build_outputs(sites, upstream_status, live_cfg, dry_run=False, upstream_cfg=
             key = "%s%d" % (key, i)
         used.add(key)
         sr = s["probe"]
+        # 稳定/高速分级：阈值来自 quality.py，写入产物供 Gatekeeper R25/R26 硬校验。
+        # grade=reject（太慢或播放失效）的源不进入任何订阅档位。
+        latency_ms = sr.get("ms", 0)
+        play_state = sr.get("play_state", "unknown")
+        grade = Q.classify(latency_ms, play_state) or "reject"
         # 聚搜放宽：标准 CMS 接口(api.php/provide/vod)默认支持 wd 搜索，
         # 即使探测时未命中 wd 参数（探测词无结果）也应开启快搜/聚搜。
         searchable = bool(sr.get("searchable")) or bool(_CMS_RE.search(s["api"]))
@@ -1259,6 +1265,10 @@ def build_outputs(sites, upstream_status, live_cfg, dry_run=False, upstream_cfg=
             # 质量标签写入产物，便于 gatekeeper 独立运行时校验首屏排位
             # （TVBox 客户端会忽略未知字段）
             "quality": s["quality"],
+            # 稳定/高速指标：Gatekeeper strict 模式逐档硬校验
+            "latency_ms": latency_ms,
+            "play_state": play_state,
+            "grade": grade,
         })
     FLAGS = ["youku", "qq", "iqiyi", "qiyi", "letv", "sohu", "tudou",
              "pptv", "mgtv", "wasu", "bilibili"]
@@ -1271,11 +1281,25 @@ def build_outputs(sites, upstream_status, live_cfg, dry_run=False, upstream_cfg=
             out["logo"] = _asset_base + "logo.png"
         return out
 
-    # 三档：默认精选（首屏快）、全量（资源最全）、极速（最快）。
-    # 三者共用同一份排序，天然满足 fast ⊆ core ⊆ full。
-    tvbox_full = _single(tvbox_sites)
-    tvbox = _single(tvbox_sites[:CORE_SITES])
-    tvbox_fast = _single(tvbox_sites[:FAST_SITES])
+    # 三档按「稳定 + 高速」分层，阈值来自 quality.py：
+    #   极速档只收 grade=fast（播放实拉 ok 且 <= FAST_MAX_MS）
+    #   精选档收 grade=fast/core（播放实拉 ok 且 <= CORE_MAX_MS）
+    #   全量档收全部达标源（grade != reject）
+    # 档位大小自适应，不为凑数递补慢源/未验证源；三者天然满足 fast ⊆ core ⊆ full。
+    graded = [x for x in tvbox_sites if x.get("grade") != "reject"]
+    fast_pool = [x for x in graded if x["grade"] == "fast"][:FAST_SITES]
+    core_pool = [x for x in graded if x["grade"] in ("fast", "core")][:CORE_SITES]
+    # 结构兜底：完全没有高速源时（如 --skip-probe / 单测假数据）回退到达标池，
+    # 保持三档非空与包含关系；严格模式下这类源仍会被 R26 判定不合格并拒绝发布。
+    if not fast_pool:
+        fast_pool = core_pool[:FAST_SITES] or graded[:FAST_SITES]
+    if not core_pool:
+        core_pool = graded[:CORE_SITES]
+    if not graded:
+        graded = list(tvbox_sites)
+    tvbox_full = _single(graded)
+    tvbox = _single(core_pool)
+    tvbox_fast = _single(fast_pool)
 
     # 双轨多仓：全量聚合 + 人工精选（只含 origin!=auto 的手录/高质上游）
     # 借鉴 juhe-subhub：自动发现源会随上游变动漂移，提供不含自动发现源的稳定集合。
@@ -1345,6 +1369,16 @@ def build_outputs(sites, upstream_status, live_cfg, dry_run=False, upstream_cfg=
                           "quarantined": len(quarantined_sites),
                           "core_sites": len(tvbox["sites"]),
                           "fast_sites": len(tvbox_fast["sites"]),
+                          "full_sites": len(tvbox_full["sites"]),
+                          "grade_fast": sum(1 for s in tvbox_full["sites"]
+                                            if s.get("grade") == "fast"),
+                          "grade_core": sum(1 for s in tvbox_full["sites"]
+                                            if s.get("grade") == "core"),
+                          "grade_full": sum(1 for s in tvbox_full["sites"]
+                                            if s.get("grade") == "full"),
+                          "speed_thresholds_ms": {"fast": Q.FAST_MAX_MS,
+                                                  "core": Q.CORE_MAX_MS,
+                                                  "full": Q.FULL_MAX_MS},
                           "manual_upstreams": len(manual_urls)},
               "playback": play_stats,
               "status_counts": counts, "status_reasons": reasons, "upstreams": upstream_status,
@@ -1377,15 +1411,17 @@ def build_outputs(sites, upstream_status, live_cfg, dry_run=False, upstream_cfg=
     tvbox_full["lives"] = lives
     tvbox_fast["lives"] = lives
 
+    # 接口清单与全量档保持一致（只含达标源），便于人工逐条核对
     txt = "# TVBox 接口清单 %s\n" % stamp + "".join(
-        "%s|%s\n" % (s["name"], s["api"]) for s in active_sites)
+        "%s|%s\n" % (s["name"], s["api"]) for s in tvbox_full["sites"])
 
     # Gatekeeper 硬门禁：任一规则失败即中止发布，避免坏配置推送给客户端
     import gatekeeper
     passed, gate_report = gatekeeper.validate_all(
         tvbox, multi, healthy, report, live_out, sites=active_sites,
         tvbox_fast=tvbox_fast, tvbox_full=tvbox_full,
-        multi_manual=multi_manual, quarantine=quarantine)
+        multi_manual=multi_manual, quarantine=quarantine,
+        strict=strict_gate)
     print(gatekeeper.format_report(gate_report))
     report["gatekeeper"] = gate_report
     if not passed:
@@ -1483,7 +1519,8 @@ def main():
 
     print("[4/4] 写出产物")
     report = build_outputs(sites, upstream_status, live_cfg, args.dry_run,
-                           upstream_cfg=upstream_cfg, live_status=live_status)
+                           upstream_cfg=upstream_cfg, live_status=live_status,
+                           strict_gate=True)
 
     # 生成静态状态看板（失败不影响订阅产物）
     if not args.dry_run:
