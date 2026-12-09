@@ -26,7 +26,7 @@
       "desc": "仅手录稳定源，不受自动发现漂移影响"
     },
     "single": {
-      "url": "https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox.json",
+      "url": "https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox-current.json",
       "format": "tvbox-single",
       "fill_into": "配置地址(单仓)",
       "desc": "综合排位前 24 个优质站点（推荐），内置直播"

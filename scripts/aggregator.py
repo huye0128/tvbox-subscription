@@ -1155,7 +1155,7 @@ def build_upstream_card(tvbox, multi, report, stamp):
                          "一次加载全部有效上游配置，推荐"),
             "multi_manual": feed(cdn + "multi-manual.json", "tvbox-multi", "配置地址(多仓)",
                                  "仅手录稳定源，不受自动发现漂移影响"),
-            "single": feed(cdn + "tvbox.json", "tvbox-single", "配置地址(单仓)",
+            "single": feed(cdn + "tvbox-current.json", "tvbox-single", "配置地址(单仓)",
                            "综合排位前 %d 个优质站点（推荐），内置直播" % core_count),
             "full": feed(cdn + "tvbox-full.json", "tvbox-single", "配置地址(单仓)",
                          "全部 %d 个探活站点，资源最全但首屏较慢" % full_count),

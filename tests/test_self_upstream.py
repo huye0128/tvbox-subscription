@@ -145,7 +145,7 @@ class UpstreamCardTest(unittest.TestCase):
         self.assertEqual(card["stats"]["upstreams"], 20)
         self.assertEqual(
             card["feeds"]["single"]["url"],
-            "https://cdn.jsdelivr.net/gh/me/tvbox@main/output/tvbox.json")
+            "https://cdn.jsdelivr.net/gh/me/tvbox@main/output/tvbox-current.json")
         self.assertEqual(
             card["feeds"]["live_m3u"]["url"],
             "https://cdn.jsdelivr.net/gh/me/tvbox@main/output/live.m3u")
