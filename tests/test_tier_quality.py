@@ -73,6 +73,12 @@ class TierQualityTest(unittest.TestCase):
         self.assertTrue({s["name"] for s in fast} <= {s["name"] for s in core})
         self.assertTrue({s["name"] for s in core} <= {s["name"] for s in full})
 
+    def test_current_alias_matches_core(self):
+        """固定别名与精选档内容完全一致，绕开 CDN 对 tvbox.json 的旧缓存。"""
+        w = capture(make_sites())
+        self.assertIn("tvbox-current.json", w)
+        self.assertEqual(w["tvbox-current.json"], w["tvbox.json"])
+
     def test_quality_fields_written(self):
         w = capture(make_sites())
         for s in w["tvbox.json"]["sites"]:

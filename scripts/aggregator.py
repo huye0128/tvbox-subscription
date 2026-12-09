@@ -1440,6 +1440,9 @@ def build_outputs(sites, upstream_status, live_cfg, dry_run=False, upstream_cfg=
         return report
 
     atomic_write_json(os.path.join(OUTPUT_DIR, "tvbox.json"), tvbox)
+    # 固定别名：与精选档内容完全一致、每天同步刷新。jsDelivr 偶发对热点路径
+    # tvbox.json 的 @main 缓存刷新失效，用一条无历史缓存的新路径保证立即可用。
+    atomic_write_json(os.path.join(OUTPUT_DIR, "tvbox-current.json"), tvbox)
     atomic_write_json(os.path.join(OUTPUT_DIR, "tvbox-full.json"), tvbox_full)
     atomic_write_json(os.path.join(OUTPUT_DIR, "multi.json"), multi)
     atomic_write_json(os.path.join(OUTPUT_DIR, "multi-manual.json"), multi_manual)

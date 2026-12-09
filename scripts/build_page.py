@@ -455,7 +455,9 @@ def main():
         cdn_base = "https://cdn.jsdelivr.net/gh/%s@%s/output/" % (slug, branch)
         multi_cdn_url, multi_url = urls["multi_cdn"], urls["multi"]
         manual_cdn_url, manual_url = urls["manual_cdn"], urls["multi_manual"]
-        tvbox_url, fast_url = urls["tvbox"], urls["fast"]
+        # 主推荐走无缓存历史的固定别名；urls["tvbox"] 仍保留供其他引用使用
+        tvbox_url = cdn_base + "tvbox-current.json"
+        fast_url = urls["fast"]
         live_json_url = cdn_base + "live.json"
         full_url = cdn_base + "tvbox-full.json"
         wallpaper_url = cdn_base.replace("/output/", "/assets/") + "wallpaper.jpg"

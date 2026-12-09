@@ -39,13 +39,15 @@ TVBox / 影视仓 / FongMi →「设置 → 配置地址」，任选一条：
 
 | 用途 | 地址 |
 | --- | --- |
-| 单仓精选（推荐） | `https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox.json` |
+| 单仓精选（推荐） | `https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox-current.json` |
 | 单仓极速 | `https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox-fast.json` |
 | 单仓全量 | `https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox-full.json` |
 | 多仓聚合 | `https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/multi.json` |
 | 多仓精选（仅稳定源） | `https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/multi-manual.json` |
 
 > 站点越多，TVBox 打开分类时并发请求越多、首屏越慢。若导入多仓后加载或搜索不理想，改用「单仓精选」或「单仓极速」；想要冷门资源覆盖再换「单仓全量」。
+
+> `tvbox-current.json` 与旧的 `tvbox.json` 内容完全一致、每天同步刷新，只是换了一条不会被 CDN 旧缓存卡住的路径。已导入旧地址的客户端仍可继续使用；若发现拿到的是旧版本，改填 `tvbox-current.json` 并清空 App 缓存即可。
 
 > 订阅自带首屏壁纸、Logo 与统一海报样式。换地址后请清空 App 缓存或重启，首屏才会重新加载。
 
