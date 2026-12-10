@@ -76,7 +76,7 @@ jobs:
       - name: Purge jsDelivr cache
         if: always()
         run: |
-          for p in output/tvbox.json output/tvbox-current.json output/tvbox-fast.json output/tvbox-full.json \
+          for p in output/tvbox.json output/tvbox-current.json output/tvbox-compat.json output/tvbox-fast.json output/tvbox-full.json \
                    output/multi.json output/multi-manual.json output/live.txt \
                    output/live.json output/status.json output/healthy.json \
                    output/quarantine.json output/sources.txt index.html; do

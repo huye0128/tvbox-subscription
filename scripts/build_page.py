@@ -457,6 +457,7 @@ def main():
         manual_cdn_url, manual_url = urls["manual_cdn"], urls["multi_manual"]
         # 主推荐走无缓存历史的固定别名；urls["tvbox"] 仍保留供其他引用使用
         tvbox_url = cdn_base + "tvbox-current.json"
+        compat_url = cdn_base + "tvbox-compat.json"
         fast_url = urls["fast"]
         live_json_url = cdn_base + "live.json"
         full_url = cdn_base + "tvbox-full.json"
@@ -468,6 +469,7 @@ def main():
         cdn_base = ""
         multi_cdn_url = multi_url = manual_cdn_url = manual_url = "未检测到仓库地址"
         tvbox_url = fast_url = live_json_url = full_url = "未检测到仓库地址"
+        compat_url = "未检测到仓库地址"
         wallpaper_url = ""
         repo_url = ""
         repo_button = ""
@@ -482,6 +484,7 @@ def main():
         _feed_row("单仓精选（推荐）", "综合排位前 24 名，首屏快、搜索不卡，内置直播",
                   tvbox_url, "推荐", "ok"),
         _feed_row("单仓极速", "综合排位前 12 名，打开最快", fast_url, "最快", "ok"),
+        _feed_row("单仓兼容（老设备）", "剔除诊断字段与外链资源，兼容旧内核 / SSL 报错", compat_url),
         _feed_row("单仓全量", "全部探活站点，资源最全但首屏较慢", full_url, "全量"),
         _feed_row("多仓聚合", "一次加载全部上游，站点多、首屏较慢", multi_cdn_url),
         _feed_row("多仓聚合 · raw", "实时无缓存，更新即时", multi_url),

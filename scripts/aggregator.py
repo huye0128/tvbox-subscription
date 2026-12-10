@@ -1193,6 +1193,25 @@ def split_quarantine(ok_sites):
     return active, quarantined
 
 
+# 老设备兼容版：剔除本项目新增的诊断字段与外链视觉资源，只保留 TVBox 标准字段。
+COMPAT_DROP_ROOT_KEYS = ("build", "wallpaper", "logo")
+COMPAT_DROP_SITE_KEYS = ("grade", "latency_ms", "play_state", "quality", "timeout")
+
+
+def make_compat_config(tvbox):
+    """从精选档派生最小字段配置，供旧 TVBox 内核 / 解析配置失败时兜底。
+
+    站点与精选档完全一致、每天同步刷新；去掉诊断字段避免旧内核严格解析失败，
+    去掉外链壁纸/Logo 避免首屏二次 HTTPS 请求在老设备上再次握手失败。
+    """
+    out = {k: v for k, v in tvbox.items() if k not in COMPAT_DROP_ROOT_KEYS}
+    out["sites"] = [
+        {k: v for k, v in s.items() if k not in COMPAT_DROP_SITE_KEYS}
+        for s in tvbox.get("sites", [])
+    ]
+    return out
+
+
 def build_outputs(sites, upstream_status, live_cfg, dry_run=False, upstream_cfg=None,
                   live_status=None, strict_gate=False):
     print("[3/4] 生成订阅文件...")
@@ -1443,6 +1462,9 @@ def build_outputs(sites, upstream_status, live_cfg, dry_run=False, upstream_cfg=
     # 固定别名：与精选档内容完全一致、每天同步刷新。jsDelivr 偶发对热点路径
     # tvbox.json 的 @main 缓存刷新失效，用一条无历史缓存的新路径保证立即可用。
     atomic_write_json(os.path.join(OUTPUT_DIR, "tvbox-current.json"), tvbox)
+    # 老设备兼容版：与精选档同源、每天同步，供「解析配置失败」/旧内核兜底
+    atomic_write_json(os.path.join(OUTPUT_DIR, "tvbox-compat.json"),
+                      make_compat_config(tvbox))
     atomic_write_json(os.path.join(OUTPUT_DIR, "tvbox-full.json"), tvbox_full)
     atomic_write_json(os.path.join(OUTPUT_DIR, "multi.json"), multi)
     atomic_write_json(os.path.join(OUTPUT_DIR, "multi-manual.json"), multi_manual)

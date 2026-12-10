@@ -42,6 +42,7 @@ TVBox / 影视仓 / FongMi →「设置 → 配置地址」，任选一条：
 | 单仓精选（推荐） | `https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox-current.json` |
 | 单仓极速 | `https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox-fast.json` |
 | 单仓全量 | `https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox-full.json` |
+| 单仓兼容（老设备） | `https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox-compat.json` |
 | 多仓聚合 | `https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/multi.json` |
 | 多仓精选（仅稳定源） | `https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/multi-manual.json` |
 
@@ -89,6 +90,32 @@ https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/
 2. 启用 GitHub Actions，并手动运行一次工作流。
 3. Settings → Pages 选择 `main` 分支根目录，即可拥有自己的介绍页。
 4. 订阅地址会根据你的仓库自动生成，无需改代码；每天自动刷新（双时定时 + 漏跑自检补刷）。
+
+### 5. 导入失败排查（SSL / 解析配置失败）
+
+电视上出现「拉取配置失败 / SSL handshake aborted … Connection reset by peer」或「解析配置失败」时，先明确一点：**订阅本身是好的** —— 线上 jsDelivr / raw / jsdmirror / fastly 实测均返回同一份 14KB 合法 JSON，报错发生在电视盒子到网络这一段。
+
+按顺序处理：
+
+1. **核对盒子系统时间**。日期或年份不对会导致证书校验失败，表现正是 `SSL handshake aborted`。开启自动同步或手动调准后重试。
+2. **换一条国内可直连线路**。把主地址的 CDN 前缀整体替换，文件名不变（以下前缀均已实测直连返回正确 JSON）：
+
+   | 线路 | 前缀 |
+   | --- | --- |
+   | jsDelivr 国内镜像 | `https://cdn.jsdmirror.com/gh/huye0128/tvbox-subscription@main/output/` |
+   | ghfast 代理 | `https://ghfast.top/https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/` |
+   | ghproxy 代理 | `https://ghproxy.net/https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/` |
+   | gh-proxy 代理 | `https://gh-proxy.com/https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/` |
+   | raw 直连 | `https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/` |
+
+3. **换网络 / 换 DNS**。盒子 DNS 改为 `223.5.5.5` 或 `119.29.29.29`；用手机热点试一次，可排除运营商对 GitHub CDN 的 TLS 干扰。
+4. **改用兼容版** `tvbox-compat.json`：站点与精选档完全一致，但剔除了诊断字段与外链壁纸/Logo，只保留 TVBox 标准字段，兼容旧内核；也避免首屏二次 HTTPS 请求再次握手失败。
+5. **升级客户端**。Android 5/6 老盒子默认只启用 TLS 1.0/1.1，而这些 CDN 只接受 TLS 1.2+，必然握手失败 —— 装较新的 TVBox / FongMi 版本可根治。
+6. **清空 App 缓存后重启**。「解析配置失败」常是上次拉到半截内容被缓存，清缓存重新导入即可。
+
+> 所有公网 `http://` 线路都会 301 跳回 `https://`，**把 https 改成 http 不能绕过 TLS 问题**。
+
+**彻底绕开公网（老盒子最稳）**：在局域网内用纯 HTTP 提供配置，不经 TLS、不经公网。在电脑上运行 `python scripts/serve_local.py`，控制台会打印可直接填入电视的 `http://192.168.x.x:8080/tvbox-compat.json`。要求电脑与电视同一 Wi-Fi、保持脚本运行；也可把 `output/tvbox-compat.json` 拷到 U 盘 / 盒子存储用本地路径导入（视客户端版本支持）。
 
 ---
 
