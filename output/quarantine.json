@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-10 14:29:05 UTC",
+  "updated": "2026-12-11 00:39:28 UTC",
   "total": 6,
   "reason": "播放地址实拉抽检全部硬失败（404/5xx/落地页），已从订阅中隔离",
   "sites": [
@@ -7,7 +7,7 @@
       "name": "🥑┃量子┃资源",
       "api": "https://lzizy1.com/api.php/provide/vod/",
       "group": "综合",
-      "latency_ms": 988,
+      "latency_ms": 426,
       "vods": 20,
       "searchable": true,
       "origin": "seed",
@@ -15,24 +15,24 @@
       "consecutive_failures": 0
     },
     {
-      "name": "暴風",
-      "api": "https://bfzyapi.com/api.php/provide/vod",
+      "name": "量子资源",
+      "api": "https://cj.lziapi.com/api.php/provide/vod",
       "group": "综合",
-      "latency_ms": 965,
+      "latency_ms": 1224,
       "vods": 20,
       "searchable": true,
-      "origin": "[重建]qirenzhidao/fongmi.json",
+      "origin": "[重建]tushen6/caiji.json",
       "play_state": "bad",
       "consecutive_failures": 0
     },
     {
-      "name": "量子",
-      "api": "https://cj.lziapi.com/api.php/provide/vod",
+      "name": "暴风资源",
+      "api": "https://bfzyapi.com/api.php/provide/vod",
       "group": "综合",
-      "latency_ms": 1632,
+      "latency_ms": 406,
       "vods": 20,
       "searchable": true,
-      "origin": "[重建]qirenzhidao/fongmi.json",
+      "origin": "[重建]tushen6/caiji.json",
       "play_state": "bad",
       "consecutive_failures": 0
     },
@@ -40,7 +40,7 @@
       "name": "🕹️淘片┃采集",
       "api": "https://taopianapi.com/cjapi/mc/vod/json.html",
       "group": "综合",
-      "latency_ms": 469,
+      "latency_ms": 459,
       "vods": 2,
       "searchable": true,
       "origin": "[重建]Lightconer/laoliubei.json",
@@ -51,7 +51,7 @@
       "name": "🌪️暴风影音",
       "api": "https://app.bfzyapi.com/api.php/provide/vod/",
       "group": "综合",
-      "latency_ms": 979,
+      "latency_ms": 402,
       "vods": 20,
       "searchable": true,
       "origin": "[重建]Lightconer/laoliubei.json",
@@ -59,13 +59,13 @@
       "consecutive_failures": 0
     },
     {
-      "name": "量子┃资源",
+      "name": "❤量子资源2",
       "api": "http://cj.lziapi.com/api.php/provide/vod/",
       "group": "综合",
-      "latency_ms": 1163,
+      "latency_ms": 958,
       "vods": 20,
       "searchable": true,
-      "origin": "肥猫(frjbox)",
+      "origin": "🚀1-心魔在线",
       "play_state": "bad",
       "consecutive_failures": 0
     }
