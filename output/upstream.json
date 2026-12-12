@@ -2,15 +2,15 @@
   "name": "tvbox-subscription TVBox 聚合订阅",
   "repo": "https://github.com/huye0128/tvbox-subscription",
   "branch": "main",
-  "updated": "2026-12-11 15:02:43 UTC",
+  "updated": "2026-12-12 00:46:37 UTC",
   "schema": "tvbox-upstream-card/1",
   "note": "本文件是上游接入索引，不是 TVBox 配置；请把 feeds 里的地址填进客户端「配置地址 / 直播地址」，不要填本文件。",
   "stats": {
-    "sites": 78,
+    "sites": 82,
     "upstreams": 30,
     "live_channels": 1615,
     "upstream_ok": 31,
-    "interfaces_ok": 78
+    "interfaces_ok": 82
   },
   "feeds": {
     "multi": {
@@ -35,7 +35,7 @@
       "url": "https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox-full.json",
       "format": "tvbox-single",
       "fill_into": "配置地址(单仓)",
-      "desc": "全部 78 个探活站点，资源最全但首屏较慢"
+      "desc": "全部 82 个探活站点，资源最全但首屏较慢"
     },
     "fast": {
       "url": "https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox-fast.json",
