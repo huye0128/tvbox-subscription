@@ -20,15 +20,15 @@
       "timeout": 8,
       "hide": 0,
       "quality": "online",
-      "latency_ms": 107,
+      "latency_ms": 109,
       "play_state": "ok",
       "grade": "fast"
     },
     {
-      "key": "ckzyme84f41efe",
-      "name": "CK资源",
+      "key": "ckzymebc540302",
+      "name": "ckzyCK资源",
       "type": 1,
-      "api": "https://ckzy.me/api.php/provide/vod",
+      "api": "https://ckzy.me/api.php/provide/vod/",
       "searchable": 1,
       "quickSearch": 1,
       "changeable": 1,
@@ -43,7 +43,7 @@
       "timeout": 8,
       "hide": 0,
       "quality": "online",
-      "latency_ms": 117,
+      "latency_ms": 125,
       "play_state": "ok",
       "grade": "fast"
     },
@@ -66,7 +66,7 @@
       "timeout": 8,
       "hide": 0,
       "quality": "online",
-      "latency_ms": 136,
+      "latency_ms": 171,
       "play_state": "ok",
       "grade": "fast"
     },
@@ -89,53 +89,7 @@
       "timeout": 8,
       "hide": 0,
       "quality": "online",
-      "latency_ms": 172,
-      "play_state": "ok",
-      "grade": "fast"
-    },
-    {
-      "key": "hongniuzy2comb76a940e",
-      "name": "🎥┃红牛┃资源",
-      "type": 1,
-      "api": "https://www.hongniuzy2.com/api.php/provide/vod/",
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 1,
-      "changeSource": 1,
-      "filterable": 1,
-      "ext": "",
-      "group": "综合",
-      "style": {
-        "type": "rect",
-        "ratio": 0.75
-      },
-      "timeout": 8,
-      "hide": 0,
-      "quality": "online",
-      "latency_ms": 180,
-      "play_state": "ok",
-      "grade": "fast"
-    },
-    {
-      "key": "xrbspcom6301d92b",
-      "name": "清水源",
-      "type": 1,
-      "api": "https://www.xrbsp.com/api/json.php",
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 1,
-      "changeSource": 1,
-      "filterable": 1,
-      "ext": "",
-      "group": "综合",
-      "style": {
-        "type": "rect",
-        "ratio": 0.75
-      },
-      "timeout": 8,
-      "hide": 0,
-      "quality": "online",
-      "latency_ms": 184,
+      "latency_ms": 198,
       "play_state": "ok",
       "grade": "fast"
     },
@@ -158,22 +112,22 @@
       "timeout": 8,
       "hide": 0,
       "quality": "online",
-      "latency_ms": 205,
+      "latency_ms": 211,
       "play_state": "ok",
       "grade": "fast"
     },
     {
-      "key": "caijimoduapicc66f1d0e5",
-      "name": "魔都动漫",
+      "key": "hongniuzy2comb76a940e",
+      "name": "🎥┃红牛┃资源",
       "type": 1,
-      "api": "https://caiji.moduapi.cc/api.php/provide/vod",
+      "api": "https://www.hongniuzy2.com/api.php/provide/vod/",
       "searchable": 1,
       "quickSearch": 1,
       "changeable": 1,
       "changeSource": 1,
       "filterable": 1,
       "ext": "",
-      "group": "动漫",
+      "group": "综合",
       "style": {
         "type": "rect",
         "ratio": 0.75
@@ -181,7 +135,7 @@
       "timeout": 8,
       "hide": 0,
       "quality": "online",
-      "latency_ms": 246,
+      "latency_ms": 248,
       "play_state": "ok",
       "grade": "fast"
     },
@@ -204,7 +158,30 @@
       "timeout": 8,
       "hide": 0,
       "quality": "online",
-      "latency_ms": 251,
+      "latency_ms": 282,
+      "play_state": "ok",
+      "grade": "fast"
+    },
+    {
+      "key": "caijimoduapicc66f1d0e5",
+      "name": "魔都动漫",
+      "type": 1,
+      "api": "https://caiji.moduapi.cc/api.php/provide/vod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "changeSource": 1,
+      "filterable": 1,
+      "ext": "",
+      "group": "动漫",
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "timeout": 8,
+      "hide": 0,
+      "quality": "online",
+      "latency_ms": 347,
       "play_state": "ok",
       "grade": "fast"
     },
@@ -227,7 +204,53 @@
       "timeout": 8,
       "hide": 0,
       "quality": "online",
-      "latency_ms": 265,
+      "latency_ms": 354,
+      "play_state": "ok",
+      "grade": "fast"
+    },
+    {
+      "key": "xrbspcom6301d92b",
+      "name": "清水源",
+      "type": 1,
+      "api": "https://www.xrbsp.com/api/json.php",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "changeSource": 1,
+      "filterable": 1,
+      "ext": "",
+      "group": "综合",
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "timeout": 8,
+      "hide": 0,
+      "quality": "online",
+      "latency_ms": 371,
+      "play_state": "ok",
+      "grade": "fast"
+    },
+    {
+      "key": "gdlspcom5b27aee0",
+      "name": "香系源",
+      "type": 1,
+      "api": "https://www.gdlsp.com/api/json.php",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "changeSource": 1,
+      "filterable": 1,
+      "ext": "",
+      "group": "综合",
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "timeout": 8,
+      "hide": 0,
+      "quality": "online",
+      "latency_ms": 397,
       "play_state": "ok",
       "grade": "fast"
     },
@@ -250,30 +273,7 @@
       "timeout": 8,
       "hide": 0,
       "quality": "online",
-      "latency_ms": 362,
-      "play_state": "ok",
-      "grade": "fast"
-    },
-    {
-      "key": "m3u8apiyhzycom898414e6",
-      "name": "樱花资源",
-      "type": 1,
-      "api": "https://m3u8.apiyhzy.com/api.php/provide/vod",
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 1,
-      "changeSource": 1,
-      "filterable": 1,
-      "ext": "",
-      "group": "综合",
-      "style": {
-        "type": "rect",
-        "ratio": 0.75
-      },
-      "timeout": 8,
-      "hide": 0,
-      "quality": "online",
-      "latency_ms": 389,
+      "latency_ms": 409,
       "play_state": "ok",
       "grade": "fast"
     }
@@ -331,7 +331,7 @@
     "bilibili"
   ],
   "version": "1.0",
-  "build": "2026-12-12 00:46:37 UTC",
+  "build": "2026-12-12 14:48:04 UTC",
   "wallpaper": "https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/assets/wallpaper.jpg",
   "logo": "https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/assets/logo.png"
 }
