@@ -2,10 +2,10 @@
   "spider": "",
   "sites": [
     {
-      "key": "ckzyme84f41efe",
-      "name": "CK资源",
+      "key": "jyzyapicom2ad9c59a",
+      "name": "金鹰资源",
       "type": 1,
-      "api": "https://ckzy.me/api.php/provide/vod",
+      "api": "https://jyzyapi.com/api.php/provide/vod",
       "searchable": 1,
       "quickSearch": 1,
       "changeable": 1,
@@ -38,100 +38,10 @@
       "hide": 0
     },
     {
-      "key": "jyzyapicom2ad9c59a",
-      "name": "金鹰资源",
+      "key": "ckzymebc540302",
+      "name": "ckzyCK资源",
       "type": 1,
-      "api": "https://jyzyapi.com/api.php/provide/vod",
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 1,
-      "changeSource": 1,
-      "filterable": 1,
-      "ext": "",
-      "group": "综合",
-      "style": {
-        "type": "rect",
-        "ratio": 0.75
-      },
-      "hide": 0
-    },
-    {
-      "key": "slapibfcom946b103a",
-      "name": "♥森林(直连)",
-      "type": 1,
-      "api": "https://slapibf.com/api.php/provide/vod/?ac=list",
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 1,
-      "changeSource": 1,
-      "filterable": 1,
-      "ext": "",
-      "group": "综合",
-      "style": {
-        "type": "rect",
-        "ratio": 0.75
-      },
-      "hide": 0
-    },
-    {
-      "key": "hongniuzy2comb76a940e",
-      "name": "🎥┃红牛┃资源",
-      "type": 1,
-      "api": "https://www.hongniuzy2.com/api.php/provide/vod/",
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 1,
-      "changeSource": 1,
-      "filterable": 1,
-      "ext": "",
-      "group": "综合",
-      "style": {
-        "type": "rect",
-        "ratio": 0.75
-      },
-      "hide": 0
-    },
-    {
-      "key": "155apicome156d0e6",
-      "name": "♥155(直连)",
-      "type": 1,
-      "api": "https://155api.com/api.php/provide/vod/?ac=list",
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 1,
-      "changeSource": 1,
-      "filterable": 1,
-      "ext": "",
-      "group": "综合",
-      "style": {
-        "type": "rect",
-        "ratio": 0.75
-      },
-      "hide": 0
-    },
-    {
-      "key": "jinyingzycom35175d3e",
-      "name": "金鹰点播",
-      "type": 1,
-      "api": "https://jinyingzy.com/api.php/provide/vod",
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 1,
-      "changeSource": 1,
-      "filterable": 1,
-      "ext": "",
-      "group": "综合",
-      "style": {
-        "type": "rect",
-        "ratio": 0.75
-      },
-      "hide": 0
-    },
-    {
-      "key": "hongniuzy2comf0fc843e",
-      "name": "红牛",
-      "type": 1,
-      "api": "http://hongniuzy2.com/api.php/provide/vod",
+      "api": "https://ckzy.me/api.php/provide/vod/",
       "searchable": 1,
       "quickSearch": 1,
       "changeable": 1,
@@ -164,10 +74,100 @@
       "hide": 0
     },
     {
+      "key": "155apicome156d0e6",
+      "name": "♥155(直连)",
+      "type": 1,
+      "api": "https://155api.com/api.php/provide/vod/?ac=list",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "changeSource": 1,
+      "filterable": 1,
+      "ext": "",
+      "group": "综合",
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "hide": 0
+    },
+    {
+      "key": "slapibfcom946b103a",
+      "name": "♥森林(直连)",
+      "type": 1,
+      "api": "https://slapibf.com/api.php/provide/vod/?ac=list",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "changeSource": 1,
+      "filterable": 1,
+      "ext": "",
+      "group": "综合",
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "hide": 0
+    },
+    {
       "key": "mdzyapicoma8fedf19",
       "name": "魔都资源",
       "type": 1,
       "api": "https://www.mdzyapi.com/api.php/provide/vod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "changeSource": 1,
+      "filterable": 1,
+      "ext": "",
+      "group": "综合",
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "hide": 0
+    },
+    {
+      "key": "hongniuzy2comb76a940e",
+      "name": "🎥┃红牛┃资源",
+      "type": 1,
+      "api": "https://www.hongniuzy2.com/api.php/provide/vod/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "changeSource": 1,
+      "filterable": 1,
+      "ext": "",
+      "group": "综合",
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "hide": 0
+    },
+    {
+      "key": "m3u8apiyhzycom898414e6",
+      "name": "樱花资源",
+      "type": 1,
+      "api": "https://m3u8.apiyhzy.com/api.php/provide/vod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "changeSource": 1,
+      "filterable": 1,
+      "ext": "",
+      "group": "综合",
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "hide": 0
+    },
+    {
+      "key": "hongniuzy2comf0fc843e",
+      "name": "红牛",
+      "type": 1,
+      "api": "http://hongniuzy2.com/api.php/provide/vod",
       "searchable": 1,
       "quickSearch": 1,
       "changeable": 1,
@@ -200,30 +200,12 @@
       "hide": 0
     },
     {
-      "key": "xrbspcom6301d92b",
-      "name": "清水源",
+      "key": "jinyingzycom35175d3e",
+      "name": "金鹰点播",
       "type": 1,
-      "api": "https://www.xrbsp.com/api/json.php",
+      "api": "https://jinyingzy.com/api.php/provide/vod",
       "searchable": 1,
       "quickSearch": 1,
-      "changeable": 1,
-      "changeSource": 1,
-      "filterable": 1,
-      "ext": "",
-      "group": "综合",
-      "style": {
-        "type": "rect",
-        "ratio": 0.75
-      },
-      "hide": 0
-    },
-    {
-      "key": "m3u8apiyhzycom898414e6",
-      "name": "樱花资源",
-      "type": 1,
-      "api": "https://m3u8.apiyhzy.com/api.php/provide/vod",
-      "searchable": 1,
-      "quickSearch": 0,
       "changeable": 1,
       "changeSource": 1,
       "filterable": 1,
@@ -254,28 +236,10 @@
       "hide": 0
     },
     {
-      "key": "91mdme8446dbb0",
-      "name": "91md",
+      "key": "lbapi9com23dcbf66",
+      "name": "lbapi9乐播资源",
       "type": 1,
-      "api": "https://91md.me/api.php/provide/vod/from/mdm3u8/",
-      "searchable": 1,
-      "quickSearch": 0,
-      "changeable": 1,
-      "changeSource": 1,
-      "filterable": 1,
-      "ext": "",
-      "group": "综合",
-      "style": {
-        "type": "rect",
-        "ratio": 0.75
-      },
-      "hide": 0
-    },
-    {
-      "key": "apiddapiccca35e33d",
-      "name": "♥滴滴(直连)",
-      "type": 1,
-      "api": "https://api.ddapi.cc/api.php/provide/vod/?ac=list",
+      "api": "https://lbapi9.com/api.php/provide/vod/",
       "searchable": 1,
       "quickSearch": 0,
       "changeable": 1,
@@ -308,64 +272,28 @@
       "hide": 0
     },
     {
+      "key": "xrbspcom6301d92b",
+      "name": "清水源",
+      "type": 1,
+      "api": "https://www.xrbsp.com/api/json.php",
+      "searchable": 1,
+      "quickSearch": 0,
+      "changeable": 1,
+      "changeSource": 1,
+      "filterable": 1,
+      "ext": "",
+      "group": "综合",
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "hide": 0
+    },
+    {
       "key": "ikunzyapicomba7926e6",
-      "name": "ikun资源",
+      "name": "🐓┃爱坤┃资源",
       "type": 1,
       "api": "https://ikunzyapi.com/api.php/provide/vod",
-      "searchable": 1,
-      "quickSearch": 0,
-      "changeable": 1,
-      "changeSource": 1,
-      "filterable": 1,
-      "ext": "",
-      "group": "综合",
-      "style": {
-        "type": "rect",
-        "ratio": 0.75
-      },
-      "hide": 0
-    },
-    {
-      "key": "360zyzzcom426223a1",
-      "name": "360 (360zyzz.com 2)",
-      "type": 1,
-      "api": "https://360zyzz.com/api.php/provide/vod",
-      "searchable": 1,
-      "quickSearch": 0,
-      "changeable": 1,
-      "changeSource": 1,
-      "filterable": 1,
-      "ext": "",
-      "group": "综合",
-      "style": {
-        "type": "rect",
-        "ratio": 0.75
-      },
-      "hide": 0
-    },
-    {
-      "key": "apiljcom526272f4",
-      "name": "apilj辣椒",
-      "type": 1,
-      "api": "http://apilj.com/api.php/provide/vod/at/json/",
-      "searchable": 1,
-      "quickSearch": 0,
-      "changeable": 1,
-      "changeSource": 1,
-      "filterable": 1,
-      "ext": "",
-      "group": "综合",
-      "style": {
-        "type": "rect",
-        "ratio": 0.75
-      },
-      "hide": 0
-    },
-    {
-      "key": "bhziyuancome80270d8",
-      "name": "百花",
-      "type": 1,
-      "api": "https://bhziyuan.com/api.php/provide/vod",
       "searchable": 1,
       "quickSearch": 0,
       "changeable": 1,
@@ -398,10 +326,10 @@
       "hide": 0
     },
     {
-      "key": "lzizy1com3394e422",
-      "name": "🥑┃量子┃资源",
+      "key": "apiljcom526272f4",
+      "name": "apilj辣椒",
       "type": 1,
-      "api": "https://lzizy1.com/api.php/provide/vod/",
+      "api": "http://apilj.com/api.php/provide/vod/at/json/",
       "searchable": 1,
       "quickSearch": 0,
       "changeable": 1,
@@ -416,10 +344,82 @@
       "hide": 0
     },
     {
-      "key": "jingpinxcom6d4b4209",
-      "name": "★精品下(直连)",
+      "key": "apiddapiccca35e33d",
+      "name": "♥滴滴(直连)",
       "type": 1,
-      "api": "http://www.jingpinx.com/api.php/provide/vod/?ac=list",
+      "api": "https://api.ddapi.cc/api.php/provide/vod/?ac=list",
+      "searchable": 1,
+      "quickSearch": 0,
+      "changeable": 1,
+      "changeSource": 1,
+      "filterable": 1,
+      "ext": "",
+      "group": "综合",
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "hide": 0
+    },
+    {
+      "key": "91mdme8446dbb0",
+      "name": "91md",
+      "type": 1,
+      "api": "https://91md.me/api.php/provide/vod/from/mdm3u8/",
+      "searchable": 1,
+      "quickSearch": 0,
+      "changeable": 1,
+      "changeSource": 1,
+      "filterable": 1,
+      "ext": "",
+      "group": "综合",
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "hide": 0
+    },
+    {
+      "key": "bhziyuancome80270d8",
+      "name": "百花",
+      "type": 1,
+      "api": "https://bhziyuan.com/api.php/provide/vod",
+      "searchable": 1,
+      "quickSearch": 0,
+      "changeable": 1,
+      "changeSource": 1,
+      "filterable": 1,
+      "ext": "",
+      "group": "综合",
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "hide": 0
+    },
+    {
+      "key": "360zyzzcom426223a1",
+      "name": "360 (360zyzz.com 2)",
+      "type": 1,
+      "api": "https://360zyzz.com/api.php/provide/vod",
+      "searchable": 1,
+      "quickSearch": 0,
+      "changeable": 1,
+      "changeSource": 1,
+      "filterable": 1,
+      "ext": "",
+      "group": "综合",
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "hide": 0
+    },
+    {
+      "key": "apiljcom1ce953e0",
+      "name": "apilj辣椒资源",
+      "type": 1,
+      "api": "https://apilj.com/api.php/provide/vod/at/json/",
       "searchable": 1,
       "quickSearch": 0,
       "changeable": 1,
