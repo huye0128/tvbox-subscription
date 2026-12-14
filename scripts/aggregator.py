@@ -51,6 +51,7 @@ from content_filter import is_adult  # noqa: E402  (同目录模块，脚本方�
 import history as hist  # noqa: E402  (连续失败/历史快照/广告降权/失败域名建议)
 import repo_info  # noqa: E402  (仓库信息推断 + 配置占位符展开，全项目共用)
 import quality as Q  # noqa: E402  (稳定/高速准入阈值，与 rebuild.py、gatekeeper.py 共用)
+import gatekeeper  # noqa: E402  (发布前硬门禁，模块顶层导入便于测试隔离)
 
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/120.0 Safari/537.36")
@@ -1213,7 +1214,7 @@ def make_compat_config(tvbox):
 
 
 def build_outputs(sites, upstream_status, live_cfg, dry_run=False, upstream_cfg=None,
-                  live_status=None, strict_gate=False):
+                  live_status=None, strict_gate=False, skip_gate=False):
     print("[3/4] 生成订阅文件...")
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
     # 首屏视觉资源：壁纸与 Logo 随仓库 slug/分支自动生成，fork 后无需改代码。
@@ -1223,7 +1224,26 @@ def build_outputs(sites, upstream_status, live_cfg, dry_run=False, upstream_cfg=
                    if _slug else "")
     # 连续失败次数：与上一期历史对比累计（last-good-wins，连接层失败不额外加倍）
     hist.build_fail_streaks(sites, hist.load_last_history(OUTPUT_DIR))
-    ok_sites = [s for s in sites if s.get("probe", {}).get("state") == "ok"]
+    # 速度门槛在「每日刷新」同样生效（此前只在重建时生效，导致慢源回流）：
+    # grade=reject（超过 FULL_MAX_MS 或播放失效）的源不进可用清单、不进订阅。
+    def _daily_grade(s):
+        pr = s.get("probe", {})
+        return Q.classify(pr.get("ms", 0), pr.get("play_state", "unknown"))
+
+    rejected_slow = []
+    ok_sites = []
+    for s in sites:
+        if s.get("probe", {}).get("state") != "ok":
+            continue
+        if _daily_grade(s) is None:
+            rejected_slow.append(s)
+            continue
+        ok_sites.append(s)
+    if rejected_slow:
+        print("  速度/播放门槛淘汰 %d 个: %s" % (
+            len(rejected_slow),
+            ", ".join("%s(%dms)" % (x["name"], x["probe"].get("ms", 0))
+                      for x in rejected_slow[:6])))
     # 禁播隔离：播放实拉判 bad 的源从所有订阅档位与可用清单中剔除，
     # 单独写入 quarantine.json 供核对；避免用户导入后点到「搜得到却放不了」的源。
     active_sites, quarantined_sites = split_quarantine(ok_sites)
@@ -1437,13 +1457,17 @@ def build_outputs(sites, upstream_status, live_cfg, dry_run=False, upstream_cfg=
     txt = "# TVBox 接口清单 %s\n" % stamp + "".join(
         "%s|%s\n" % (s["name"], s["api"]) for s in tvbox_full["sites"])
 
-    # Gatekeeper 硬门禁：任一规则失败即中止发布，避免坏配置推送给客户端
-    import gatekeeper
-    passed, gate_report = gatekeeper.validate_all(
-        tvbox, multi, healthy, report, live_out, sites=active_sites,
-        tvbox_fast=tvbox_fast, tvbox_full=tvbox_full,
-        multi_manual=multi_manual, quarantine=quarantine,
-        strict=strict_gate)
+    # Gatekeeper 硬门禁：任一规则失败即中止发布，避免坏配置推送给客户端。
+    # skip_gate 仅用于单元测试隔离聚合逻辑；生产 CLI 路径绝不传该开关。
+    if skip_gate:
+        passed, gate_report = True, {"rules": [], "failures": [], "passed": 0,
+                                     "total": 0, "strict": strict_gate, "skipped": True}
+    else:
+        passed, gate_report = gatekeeper.validate_all(
+            tvbox, multi, healthy, report, live_out, sites=active_sites,
+            tvbox_fast=tvbox_fast, tvbox_full=tvbox_full,
+            multi_manual=multi_manual, quarantine=quarantine,
+            strict=strict_gate)
     print(gatekeeper.format_report(gate_report))
     report["gatekeeper"] = gate_report
     if not passed:

@@ -1,6 +1,6 @@
 {
   "_comment": "从零重建的上游清单：以本次全站实测的有效配置仓库为主，保留原有仍启用的稳定源作为多仓兜底；origin=self 为自建订阅体检，不回灌接口、不写进对外多仓。",
-  "updated": "2026-12-09",
+  "updated": "2026-12-14",
   "sources": [
     {
       "name": "[自建]本仓库聚合订阅",
@@ -18,16 +18,40 @@
       "note": "自身订阅只做每日可达性体检；不回灌 CMS 接口、不写进对外多仓，避免自引用闭环。想让别人在多仓列表里看到本订阅，把 include_in_multi 改为 true。"
     },
     {
-      "name": "[重建]gaotianliuyun/0825.json",
-      "url": "https://raw.githubusercontent.com/gaotianliuyun/gao/master/0825.json",
+      "name": "[重建]gaotianliuyun/0821.json",
+      "url": "https://raw.githubusercontent.com/gaotianliuyun/gao/master/0821.json",
       "mirrors": [
-        "https://cdn.jsdelivr.net/gh/gaotianliuyun/gao@master/0825.json"
+        "https://cdn.jsdelivr.net/gh/gaotianliuyun/gao@master/0821.json"
       ],
       "upstream": "https://github.com/gaotianliuyun/gao",
       "stars": 0,
       "origin": "rebuild",
       "enabled": true,
-      "discovered": "2026-12-09"
+      "discovered": "2026-12-14"
+    },
+    {
+      "name": "[重建]qist/0821.json",
+      "url": "https://raw.githubusercontent.com/qist/tvbox/master/0821.json",
+      "mirrors": [
+        "https://cdn.jsdelivr.net/gh/qist/tvbox@master/0821.json"
+      ],
+      "upstream": "https://github.com/qist/tvbox",
+      "stars": 0,
+      "origin": "rebuild",
+      "enabled": true,
+      "discovered": "2026-12-14"
+    },
+    {
+      "name": "[重建]jinenge/tvbox.json",
+      "url": "https://raw.githubusercontent.com/jinenge/tvbox/main/tvbox.json",
+      "mirrors": [
+        "https://cdn.jsdelivr.net/gh/jinenge/tvbox@main/tvbox.json"
+      ],
+      "upstream": "https://github.com/jinenge/tvbox",
+      "stars": 0,
+      "origin": "rebuild",
+      "enabled": true,
+      "discovered": "2026-12-14"
     },
     {
       "name": "[重建]Lightconer/4k.json",
@@ -39,7 +63,19 @@
       "stars": 0,
       "origin": "rebuild",
       "enabled": true,
-      "discovered": "2026-12-09"
+      "discovered": "2026-12-14"
+    },
+    {
+      "name": "[重建]xyq254245/XYQTVBox.json",
+      "url": "https://raw.githubusercontent.com/xyq254245/xyqonlinerule/main/XYQTVBox.json",
+      "mirrors": [
+        "https://cdn.jsdelivr.net/gh/xyq254245/xyqonlinerule@main/XYQTVBox.json"
+      ],
+      "upstream": "https://github.com/xyq254245/xyqonlinerule",
+      "stars": 0,
+      "origin": "rebuild",
+      "enabled": true,
+      "discovered": "2026-12-14"
     },
     {
       "name": "[重建]tushen6/caiji.json",
@@ -48,6 +84,90 @@
         "https://cdn.jsdelivr.net/gh/tushen6/Tomorrow@master/caiji.json"
       ],
       "upstream": "https://github.com/tushen6/Tomorrow",
+      "stars": 0,
+      "origin": "rebuild",
+      "enabled": true,
+      "discovered": "2026-12-14"
+    },
+    {
+      "name": "[重建]xiongjian83/19.json",
+      "url": "https://raw.githubusercontent.com/xiongjian83/TvBox/main/19.json",
+      "mirrors": [
+        "https://cdn.jsdelivr.net/gh/xiongjian83/TvBox@main/19.json"
+      ],
+      "upstream": "https://github.com/xiongjian83/TvBox",
+      "stars": 0,
+      "origin": "rebuild",
+      "enabled": true,
+      "discovered": "2026-12-14"
+    },
+    {
+      "name": "[重建]katelya77/config.example.json",
+      "url": "https://raw.githubusercontent.com/katelya77/KatelyaTV/main/config.example.json",
+      "mirrors": [
+        "https://cdn.jsdelivr.net/gh/katelya77/KatelyaTV@main/config.example.json"
+      ],
+      "upstream": "https://github.com/katelya77/KatelyaTV",
+      "stars": 0,
+      "origin": "rebuild",
+      "enabled": true,
+      "discovered": "2026-12-14"
+    },
+    {
+      "name": "[重建]guot55/XYQTVBox.json",
+      "url": "https://raw.githubusercontent.com/guot55/yg/main/XYQTVBox.json",
+      "mirrors": [
+        "https://cdn.jsdelivr.net/gh/guot55/yg@main/XYQTVBox.json"
+      ],
+      "upstream": "https://github.com/guot55/yg",
+      "stars": 0,
+      "origin": "rebuild",
+      "enabled": true,
+      "discovered": "2026-12-14"
+    },
+    {
+      "name": "[重建]qirenzhidao/fongmi.json",
+      "url": "https://raw.githubusercontent.com/qirenzhidao/tvbox18/main/fongmi.json",
+      "mirrors": [
+        "https://cdn.jsdelivr.net/gh/qirenzhidao/tvbox18@main/fongmi.json"
+      ],
+      "upstream": "https://github.com/qirenzhidao/tvbox18",
+      "stars": 0,
+      "origin": "rebuild",
+      "enabled": true,
+      "discovered": "2026-12-14"
+    },
+    {
+      "name": "[重建]dxawi/0.json",
+      "url": "https://raw.githubusercontent.com/dxawi/0/main/0.json",
+      "mirrors": [
+        "https://cdn.jsdelivr.net/gh/dxawi/0@main/0.json"
+      ],
+      "upstream": "https://github.com/dxawi/0",
+      "stars": 0,
+      "origin": "rebuild",
+      "enabled": true,
+      "discovered": "2026-12-14"
+    },
+    {
+      "name": "[重建]rtian001/4k.json",
+      "url": "https://raw.githubusercontent.com/rtian001/tvbox/main/output/4k.json",
+      "mirrors": [
+        "https://cdn.jsdelivr.net/gh/rtian001/tvbox@main/output/4k.json"
+      ],
+      "upstream": "https://github.com/rtian001/tvbox",
+      "stars": 0,
+      "origin": "rebuild",
+      "enabled": true,
+      "discovered": "2026-12-14"
+    },
+    {
+      "name": "[重建]gaotianliuyun/0825.json",
+      "url": "https://raw.githubusercontent.com/gaotianliuyun/gao/master/0825.json",
+      "mirrors": [
+        "https://cdn.jsdelivr.net/gh/gaotianliuyun/gao@master/0825.json"
+      ],
+      "upstream": "https://github.com/gaotianliuyun/gao",
       "stars": 0,
       "origin": "rebuild",
       "enabled": true,
@@ -78,90 +198,6 @@
       "discovered": "2026-12-09"
     },
     {
-      "name": "[重建]guot55/XYQTVBox.json",
-      "url": "https://raw.githubusercontent.com/guot55/yg/main/XYQTVBox.json",
-      "mirrors": [
-        "https://cdn.jsdelivr.net/gh/guot55/yg@main/XYQTVBox.json"
-      ],
-      "upstream": "https://github.com/guot55/yg",
-      "stars": 0,
-      "origin": "rebuild",
-      "enabled": true,
-      "discovered": "2026-12-09"
-    },
-    {
-      "name": "[重建]xyq254245/XYQTVBox.json",
-      "url": "https://raw.githubusercontent.com/xyq254245/xyqonlinerule/main/XYQTVBox.json",
-      "mirrors": [
-        "https://cdn.jsdelivr.net/gh/xyq254245/xyqonlinerule@main/XYQTVBox.json"
-      ],
-      "upstream": "https://github.com/xyq254245/xyqonlinerule",
-      "stars": 0,
-      "origin": "rebuild",
-      "enabled": true,
-      "discovered": "2026-12-09"
-    },
-    {
-      "name": "[重建]xiongjian83/19.json",
-      "url": "https://raw.githubusercontent.com/xiongjian83/TvBox/main/19.json",
-      "mirrors": [
-        "https://cdn.jsdelivr.net/gh/xiongjian83/TvBox@main/19.json"
-      ],
-      "upstream": "https://github.com/xiongjian83/TvBox",
-      "stars": 0,
-      "origin": "rebuild",
-      "enabled": true,
-      "discovered": "2026-12-09"
-    },
-    {
-      "name": "[重建]qirenzhidao/fongmi.json",
-      "url": "https://raw.githubusercontent.com/qirenzhidao/tvbox18/main/fongmi.json",
-      "mirrors": [
-        "https://cdn.jsdelivr.net/gh/qirenzhidao/tvbox18@main/fongmi.json"
-      ],
-      "upstream": "https://github.com/qirenzhidao/tvbox18",
-      "stars": 0,
-      "origin": "rebuild",
-      "enabled": true,
-      "discovered": "2026-12-09"
-    },
-    {
-      "name": "[重建]rtian001/4k.json",
-      "url": "https://raw.githubusercontent.com/rtian001/tvbox/main/output/4k.json",
-      "mirrors": [
-        "https://cdn.jsdelivr.net/gh/rtian001/tvbox@main/output/4k.json"
-      ],
-      "upstream": "https://github.com/rtian001/tvbox",
-      "stars": 0,
-      "origin": "rebuild",
-      "enabled": true,
-      "discovered": "2026-12-09"
-    },
-    {
-      "name": "[重建]dxawi/0.json",
-      "url": "https://raw.githubusercontent.com/dxawi/0/main/0.json",
-      "mirrors": [
-        "https://cdn.jsdelivr.net/gh/dxawi/0@main/0.json"
-      ],
-      "upstream": "https://github.com/dxawi/0",
-      "stars": 0,
-      "origin": "rebuild",
-      "enabled": true,
-      "discovered": "2026-12-09"
-    },
-    {
-      "name": "[重建]gaotianliuyun/0821.json",
-      "url": "https://raw.githubusercontent.com/gaotianliuyun/gao/master/0821.json",
-      "mirrors": [
-        "https://cdn.jsdelivr.net/gh/gaotianliuyun/gao@master/0821.json"
-      ],
-      "upstream": "https://github.com/gaotianliuyun/gao",
-      "stars": 0,
-      "origin": "rebuild",
-      "enabled": true,
-      "discovered": "2026-12-09"
-    },
-    {
       "name": "[重建]Lightconer/laoliubei.json",
       "url": "https://raw.githubusercontent.com/Lightconer/tvbox-ysc-config/main/output/laoliubei.json",
       "mirrors": [
@@ -172,18 +208,6 @@
       "origin": "rebuild",
       "enabled": true,
       "discovered": "2026-12-09"
-    },
-    {
-      "name": "[自动]tvbox-0821",
-      "url": "https://raw.githubusercontent.com/qist/tvbox/master/0821.json",
-      "mirrors": [
-        "https://cdn.jsdelivr.net/gh/qist/tvbox@master/0821.json"
-      ],
-      "upstream": "https://github.com/qist/tvbox",
-      "stars": 13463,
-      "origin": "auto",
-      "enabled": true,
-      "discovered": "2026-12-01"
     },
     {
       "name": "[自动]tvbox-0827",
@@ -217,18 +241,6 @@
       ],
       "upstream": "https://github.com/cyao2q/files",
       "stars": 3203,
-      "origin": "auto",
-      "enabled": true,
-      "discovered": "2026-12-01"
-    },
-    {
-      "name": "[自动]KatelyaTV-config.example",
-      "url": "https://raw.githubusercontent.com/katelya77/KatelyaTV/main/config.example.json",
-      "mirrors": [
-        "https://cdn.jsdelivr.net/gh/katelya77/KatelyaTV@main/config.example.json"
-      ],
-      "upstream": "https://github.com/katelya77/KatelyaTV",
-      "stars": 2866,
       "origin": "auto",
       "enabled": true,
       "discovered": "2026-12-01"

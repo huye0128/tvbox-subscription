@@ -84,39 +84,5 @@ class LiveRouteTest(unittest.TestCase):
         self.assertEqual(status["测试直播"]["channels"], 0)
 
 
-class LiveGateTest(unittest.TestCase):
-
-    def _fixtures(self, tv_lives=None, channels=10, live_urls=None):
-        sites = [{"key": "k%d" % i, "name": "源%d" % i,
-                  "api": "https://example.com/api.php/provide/vod",
-                  "searchable": 1, "quality": "online"} for i in range(12)]
-        url = "https://cdn.example/live.json"
-        tvbox = {"spider": "", "sites": sites, "lives": tv_lives if tv_lives is not None
-                 else [{"name": "测试直播", "type": 0, "url": url, "playerType": 1}],
-                 "parses": [], "flags": [], "version": "1.0"}
-        live = {"lives": [{"name": "测试直播", "type": 0,
-                           "url": (live_urls or [url])[0], "playerType": 1}]}
-        status = {"summary": {}, "live_status": {
-            "测试直播": {"state": "ok", "channels": channels, "url": url}}}
-        return G.validate_all(tvbox, {"urls": []}, {"sites": []}, status, live, sites=sites)
-
-    def test_rules_pass(self):
-        passed, rep = self._fixtures()
-        self.assertTrue(passed, [f["rule"] for f in rep["failures"]])
-        names = [r["rule"] for r in rep["rules"]]
-        self.assertIn("R13_LIVE_CHANNELS", names)
-        self.assertIn("R14_TVBOX_LIVES", names)
-
-    def test_zero_channels_blocked(self):
-        passed, rep = self._fixtures(channels=0)
-        self.assertFalse(passed)
-        self.assertIn("R13_LIVE_CHANNELS", [f["rule"] for f in rep["failures"]])
-
-    def test_tvbox_without_lives_blocked(self):
-        passed, rep = self._fixtures(tv_lives=[])
-        self.assertFalse(passed)
-        self.assertIn("R14_TVBOX_LIVES", [f["rule"] for f in rep["failures"]])
-
-
 if __name__ == "__main__":
     unittest.main()

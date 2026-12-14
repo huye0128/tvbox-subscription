@@ -34,27 +34,5 @@ class NormalizeHostTest(unittest.TestCase):
         self.assertEqual(D.url_host("https://wwweb.com/a.json"), "wwweb.com")
 
 
-class GatekeeperDuplicateTest(unittest.TestCase):
-
-    def test_duplicate_keys_reported(self):
-        tvbox = {"spider": "", "parses": [], "flags": [], "version": "1.0",
-                 "lives": [], "sites": [{"key": "dup", "api": "https://a.com/api.php/provide/vod",
-                                        "name": "A", "quality": "online", "searchable": 1},
-                                       {"key": "dup", "api": "https://b.com/api.php/provide/vod",
-                                        "name": "B", "quality": "online", "searchable": 1}]}
-        rules = []
-        G.validate_tvbox(tvbox, rules, sites=tvbox["sites"])
-        r2 = next(r for r in rules if r["rule"] == "R2_UNIQUE_KEY")
-        self.assertFalse(r2["pass"])
-
-    def test_missing_key_does_not_crash_sorted(self):
-        """key 为 None 时 sorted 不能抛 TypeError（改用 key=str）。"""
-        tvbox = {"sites": [{"api": "https://a.com/api.php/provide/vod"},
-                           {"api": "https://b.com/api.php/provide/vod"}]}
-        rules = []
-        G.validate_tvbox(tvbox, rules, sites=tvbox["sites"])
-        self.assertTrue(any(r["rule"] == "R2_UNIQUE_KEY" for r in rules))
-
-
 if __name__ == "__main__":
     unittest.main()

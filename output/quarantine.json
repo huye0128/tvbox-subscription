@@ -1,29 +1,6 @@
 {
-  "updated": "2026-12-09 02:19:46 UTC",
-  "total": 2,
+  "updated": "2026-12-14 01:47:48 UTC",
+  "total": 0,
   "reason": "播放地址实拉抽检全部硬失败（404/5xx/落地页），已从订阅中隔离",
-  "sites": [
-    {
-      "name": "U酷资源2",
-      "api": "https://api.ukuapi88.com/api.php/provide/vod",
-      "group": "综合",
-      "latency_ms": 5841,
-      "vods": 3,
-      "searchable": true,
-      "origin": "[重建]tushen6/caiji.json",
-      "play_state": "bad",
-      "consecutive_failures": 0
-    },
-    {
-      "name": "🕹️淘片┃采集",
-      "api": "https://taopianapi.com/cjapi/mc/vod/json.html",
-      "group": "综合",
-      "latency_ms": 1243,
-      "vods": 2,
-      "searchable": true,
-      "origin": "[重建]Lightconer/laoliubei.json",
-      "play_state": "bad",
-      "consecutive_failures": 0
-    }
-  ]
+  "sites": []
 }

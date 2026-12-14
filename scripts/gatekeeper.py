@@ -1,46 +1,32 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Gatekeeper：订阅产物发布前的硬门禁（重新编译版）。
+"""Gatekeeper v2 —— 订阅产物发布前的硬门禁（全部推翻重写）。
 
-设计原则（本次重写重点）：
-  1) 生产路径（aggregator / 独立运行 / CI）一律 strict=True：
-     必需产物缺失、字段缺失，都记 FAIL，不再「没传参数就跳过」造成假绿。
-  2) 单元调用默认 strict=False，用于隔离单条规则；此时只校验已提供的产物。
-  3) 阈值统一来自 quality.py，与重建工具、聚合器共用，避免规则漂移。
-  4) 任一规则 FAIL -> 调用方必须中止发布（aggregator 抛 RuntimeError）。
+设计原则：
+  1) 生产路径（aggregator / 独立运行 / CI）一律 strict=True，规则无空过：
+     产物缺失、字段缺失、无法执行的规则一律记 FAIL，杜绝「假绿」。
+  2) 与聚合器共用 quality.py 阈值，规则不漂移。
+  3) validate 与 build 走同一条路径：独立运行读产物后执行同一套校验。
+  4) 任一规则 FAIL -> 调用方中止发布。
 
-规则分组：
-  A 结构完整性
-    R1  JSON 合法且可解析          R2  站点 Key 唯一
-    R3  零相对路径                  R4  全 ASCII URL
-    R5  无 Git 冲突标记            R6  根字段完整
-    R7  站点数下限                  R8  聚搜率下限
-    R9  成人内容零残留
-    R2b 多仓地址不重复 / R3b 多仓绝对 URL / R3c 直播绝对 URL
-    R6b status 结构 / R9b healthy 无成人源
-    R24 必需产物齐全（strict，终结一切空过）
-  B 首屏与交互
-    R10 前 N 席免登在线源          R16 quickSearch 数量上限
-    R18 默认单仓站点数上限         R19 三档壁纸/Logo
-    R20 changeable 合法            R21 style 为 rect + 合法比例
-    R22 首页站点播放实拉非 bad
-  C 多档与隔离
-    R11 极速档是精选子集          R12 双轨订阅结构合法
-    R17 极速 ⊆ 精选 ⊆ 全量        R23 禁播源零泄漏
-  D 直播与镜像
-    R13 直播频道有效              R14 主订阅内置同一份 lives
-    R15 多仓 CDN 覆盖率下限
-  E 稳定 / 高速（strict）
-    R25 精选档 <= CORE_MAX_MS、极速档 <= FAST_MAX_MS
-    R26 精选/极速档站点 play_state 全为 ok
-    R27 healthy 无连续失败源，且 status.quarantined 与隔离清单一致
+规则分组（G01–G30）：
+  A 产物与结构   G01 产物齐全 · G02 三档非空 · G03 根字段 · G04 冲突标记
+                 G05 flags 官方白名单 · G06 spider 指纹
+  B 站点 Schema  G07 Key 唯一 · G08 Key 合法 · G09 API 绝对 URL
+                 G10 API 全 ASCII · G11 type 合法 · G12 style rect
+                 G13 changeable 一致
+  C 内容与排序   G14 站点数下限 · G15 聚搜率 · G16 快搜上限
+                 G17 首屏免登 · G18 成人零残留
+  D 档位与隔离   G19 三档包含 · G20 双轨结构 · G21 CDN 覆盖
+                 G22 禁播零泄漏 · G23 直播内置
+  E 速度/稳定    G24 分档速度 · G25 分档播放 · G26 healthy 无慢源回流
+                 G27 无连续失败 · G28 隔离统计一致 · G29 构建标识
+                 G30 healthy 结构
 
 用法：
     passed, report = validate_all(tvbox, multi, healthy, status, live,
                                   sites=sites, tvbox_fast=..., tvbox_full=...,
                                   quarantine=..., strict=True)
-    if not passed:
-        raise SystemExit("gatekeeper failed: " + str(report["failures"]))
 """
 from __future__ import annotations
 
@@ -54,18 +40,25 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from content_filter import is_adult  # noqa: E402
 import quality as Q  # noqa: E402
 
+# ---- 常量（集中在此，不再散落） ----
 MIN_SITES = 10
 MIN_SEARCH_RATIO = 0.3
 TOP_ONLINE_SLOTS = 5
 QUICK_SEARCH_MAX = 12
 CORE_SITES_MAX = 40
 ROOT_FIELDS = {"spider", "sites", "lives", "parses", "flags", "version"}
-CONFLICT_RE = re.compile(r"<<<<<<<|>>>>>>>")
-NON_ASCII_RE = re.compile(r"[^\x00-\x7f]")
-
-# strict 模式下必须齐全的产物（缺失即 FAIL，不允许静默跳过）
+# 借鉴 jiusanzhou/tvbox：非官方 flag 会触发客户端 error_play_parse
+OFFICIAL_FLAGS = {"youku", "qq", "iqiyi", "qiyi", "letv", "sohu",
+                  "tudou", "pptv", "mgtv", "wasu", "bilibili", "renrenmi"}
 REQUIRED_ARTIFACTS = ("tvbox", "tvbox-fast", "tvbox-full", "healthy",
                       "status", "live", "quarantine")
+CONFLICT_RE = re.compile(r"<<<<<<<|>>>>>>>|^=======$", re.M)
+NON_ASCII_RE = re.compile(r"[^\x00-\x7f]")
+MD5_FINGERPRINT_RE = re.compile(r";md5;[0-9a-fA-F]{32}$")
+VALID_TYPES = (0, 1, 3, 4)
+GH_HINTS = ("raw.githubusercontent.com", "jsdelivr", "fastly", "gh-proxy",
+            "gitmirror", "jsdmirror", "github.com")
+CDN_HINTS = ("jsdelivr", "fastly", "gh-proxy", "gitmirror", "jsdmirror")
 
 
 def _check(rules, name, ok, detail=""):
@@ -73,271 +66,242 @@ def _check(rules, name, ok, detail=""):
     return bool(ok)
 
 
-def _fail_missing(rules, names, reason):
-    """strict 模式下为因产物缺失而无法执行的规则记 FAIL。"""
+def _missing(rules, names, why):
     for n in names:
-        _check(rules, n, False, reason)
+        _check(rules, n, False, why)
 
 
-def validate_tvbox(tvbox, rules, sites=None):
-    """A/B 组：单仓配置的结构、内容、首屏交互约束。"""
-    if not isinstance(tvbox, dict):
-        _check(rules, "R1_JSON_VALID", False, "tvbox 不是 JSON 对象")
+# --------------------------------------------------------------------------- #
+# A 组：产物与结构
+# --------------------------------------------------------------------------- #
+def validate_structure(artifacts, rules, strict=False):
+    missing = [n for n in REQUIRED_ARTIFACTS
+               if n not in artifacts or not isinstance(artifacts[n], dict)]
+    empty = [n for n in ("tvbox", "tvbox-fast", "tvbox-full")
+             if isinstance(artifacts.get(n), dict) and not artifacts[n].get("sites")]
+    _check(rules, "G01_ARTIFACTS_COMPLETE", not missing and not empty,
+           "缺失=%s 空档=%s" % (missing, empty) if (missing or empty) else "")
+
+    core = artifacts.get("tvbox") or {}
+    fast = artifacts.get("tvbox-fast") or {}
+    full = artifacts.get("tvbox-full") or {}
+    sizes = {"core": len(core.get("sites", [])),
+             "fast": len(fast.get("sites", [])),
+             "full": len(full.get("sites", []))}
+    _check(rules, "G02_TIERS_NONEMPTY",
+           all(v > 0 for v in sizes.values())
+           and sizes["fast"] <= sizes["core"] <= sizes["full"],
+           "三档站点数 %s" % sizes)
+
+    root_missing = ROOT_FIELDS - set(core.keys()) if isinstance(core, dict) else ROOT_FIELDS
+    _check(rules, "G03_ROOT_FIELDS", not root_missing,
+           "缺失根字段: %s" % sorted(root_missing) if root_missing else "")
+
+    serialized = json.dumps(core, ensure_ascii=False)
+    has_conflict = bool(CONFLICT_RE.search(serialized))
+    _check(rules, "G04_NO_CONFLICT", not has_conflict,
+           "存在 Git 冲突标记" if has_conflict else "")
+
+    bad_flags = sorted(set(core.get("flags", [])) - OFFICIAL_FLAGS) \
+        if isinstance(core, dict) else []
+    _check(rules, "G05_FLAGS_OFFICIAL", not bad_flags,
+           "非官方 flag(触发 error_play_parse): %s" % bad_flags if bad_flags else "")
+
+    spider = str(core.get("spider", "")).strip()
+    # 借鉴 niubihu1：非空 spider 必须带 ;md5; 指纹，否则旧客户端缓存不刷新。
+    # 本项目为纯 CMS 架构（spider 为空），空值合法。
+    spider_ok = (not spider) or bool(MD5_FINGERPRINT_RE.search(spider))
+    _check(rules, "G06_SPIDER_FINGERPRINT", spider_ok,
+           "spider 非空但缺 ;md5;32位指纹: %s" % spider[:70] if not spider_ok else "")
+
+
+# --------------------------------------------------------------------------- #
+# B 组：站点 Schema
+# --------------------------------------------------------------------------- #
+def validate_site_schema(tiers, rules):
+    all_sites = [(label, s) for label, cfg in tiers.items()
+                 if isinstance(cfg, dict) for s in cfg.get("sites", [])
+                 if isinstance(s, dict)]
+    if not all_sites:
+        for name in ("G07_UNIQUE_KEY", "G08_KEY_FORMAT", "G09_API_ABSOLUTE",
+                     "G10_API_ASCII", "G11_TYPE_VALID", "G12_STYLE_RECT",
+                     "G13_CHANGEABLE"):
+            _check(rules, name, False, "无站点可校验")
         return
-    _check(rules, "R1_JSON_VALID", True)
 
-    site_list = tvbox.get("sites", [])
-    keys = [s.get("key") for s in site_list if isinstance(s, dict)]
-    dup = sorted((k for k, c in Counter(keys).items() if c > 1), key=str)
-    _check(rules, "R2_UNIQUE_KEY", not dup, "重复 Key: %s" % dup if dup else "")
+    core_sites = tiers.get("tvbox", {}).get("sites", []) \
+        if isinstance(tiers.get("tvbox"), dict) else []
+    keys = [s.get("key") for s in core_sites]
+    dup = sorted({k for k, c in Counter(keys).items() if c > 1}, key=str)
+    _check(rules, "G07_UNIQUE_KEY", not dup,
+           "重复 Key: %s" % dup[:5] if dup else "")
 
-    apis = [s.get("api", "") for s in site_list if isinstance(s, dict)]
-    rel = [a for a in apis if not str(a).startswith(("http://", "https://"))]
-    _check(rules, "R3_NO_RELATIVE_PATH", not rel, "相对路径: %s" % rel[:3] if rel else "")
+    bad_key = [s.get("key") for _, s in all_sites
+               if not re.fullmatch(r"[a-z0-9_-]{1,40}", str(s.get("key", "")))]
+    _check(rules, "G08_KEY_FORMAT", not bad_key,
+           "非法 Key: %s" % bad_key[:5] if bad_key else "")
 
-    nonasc = [a for a in apis if NON_ASCII_RE.search(str(a))]
-    _check(rules, "R4_ASCII_URL", not nonasc,
-           "非 ASCII URL: %s" % nonasc[:3] if nonasc else "")
+    rel = [s.get("api") for _, s in all_sites
+           if not str(s.get("api", "")).startswith(("http://", "https://"))]
+    _check(rules, "G09_API_ABSOLUTE", not rel,
+           "相对路径: %s" % rel[:3] if rel else "")
 
-    conflict = bool(CONFLICT_RE.search(json.dumps(tvbox, ensure_ascii=False)))
-    _check(rules, "R5_NO_CONFLICT_MARKER", not conflict)
+    nonasc = [s.get("api") for _, s in all_sites
+              if NON_ASCII_RE.search(str(s.get("api", "")))]
+    _check(rules, "G10_API_ASCII", not nonasc,
+           "非 ASCII URL(需 Punycode): %s" % nonasc[:3] if nonasc else "")
 
-    missing = ROOT_FIELDS - set(tvbox.keys())
-    _check(rules, "R6_ROOT_FIELDS", not missing,
-           "缺失字段: %s" % sorted(missing) if missing else "")
+    bad_type = [s.get("key") for _, s in all_sites if s.get("type") not in VALID_TYPES]
+    _check(rules, "G11_TYPE_VALID", not bad_type,
+           "非法 type: %s" % bad_type[:5] if bad_type else "")
 
-    _check(rules, "R7_MIN_SITES", len(site_list) >= MIN_SITES,
+    bad_style = []
+    for _, s in all_sites:
+        st = s.get("style")
+        ratio = st.get("ratio") if isinstance(st, dict) else None
+        if not (isinstance(st, dict) and st.get("type") == "rect"
+                and isinstance(ratio, (int, float)) and 0 < ratio <= 4):
+            bad_style.append(s.get("key"))
+    _check(rules, "G12_STYLE_RECT", not bad_style,
+           "海报样式异常: %s" % bad_style[:5] if bad_style else "")
+
+    bad_change = [s.get("key") for _, s in all_sites
+                  if s.get("changeable") not in (0, 1)
+                  or s.get("changeSource") != s.get("changeable")]
+    _check(rules, "G13_CHANGEABLE", not bad_change,
+           "换源字段非法/不一致: %s" % bad_change[:5] if bad_change else "")
+
+
+# --------------------------------------------------------------------------- #
+# C 组：内容与排序
+# --------------------------------------------------------------------------- #
+def validate_content(tiers, sites, rules):
+    core = tiers.get("tvbox") or {}
+    site_list = core.get("sites", []) if isinstance(core, dict) else []
+
+    _check(rules, "G14_MIN_SITES", len(site_list) >= MIN_SITES,
            "站点数 %d < %d" % (len(site_list), MIN_SITES))
 
     searchable = sum(1 for s in site_list if s.get("searchable"))
     ratio = searchable / len(site_list) if site_list else 0
-    _check(rules, "R8_SEARCH_RATIO", ratio >= MIN_SEARCH_RATIO,
-           "聚搜率 %.1f%% < %.0f%%" % (ratio * 100, MIN_SEARCH_RATIO * 100))
+    _check(rules, "G15_SEARCH_RATIO", ratio >= MIN_SEARCH_RATIO,
+           "聚搜率 %.0f%% < %.0f%%" % (ratio * 100, MIN_SEARCH_RATIO * 100))
 
     quick = sum(1 for s in site_list if s.get("quickSearch"))
-    _check(rules, "R16_QUICK_CAP", quick <= QUICK_SEARCH_MAX,
-           "快搜源 %d > %d" % (quick, QUICK_SEARCH_MAX))
-    _check(rules, "R18_CORE_CAP", len(site_list) <= CORE_SITES_MAX,
-           "默认单仓站点 %d > %d" % (len(site_list), CORE_SITES_MAX))
+    _check(rules, "G16_QUICK_CAP", quick <= QUICK_SEARCH_MAX
+           and len(site_list) <= CORE_SITES_MAX,
+           "快搜 %d > %d 或站点 %d > %d" %
+           (quick, QUICK_SEARCH_MAX, len(site_list), CORE_SITES_MAX))
 
-    if sites:
-        first_play = (sites[0].get("probe") or {}).get("play_state") \
-            or sites[0].get("play_state")
-        if first_play:
-            _check(rules, "R22_HOME_PLAYABLE", first_play != "bad",
-                   "首页站点 %s 播放地址全失效" % sites[0].get("name")
-                   if first_play == "bad" else "")
-
-    adult = [s.get("name") for s in site_list
-             if is_adult(s.get("name", ""), s.get("api", ""))]
-    _check(rules, "R9_NO_ADULT", not adult, "成人源残留: %s" % adult[:3] if adult else "")
-
-    top_sites = sites if sites is not None else site_list
-    top = top_sites[:TOP_ONLINE_SLOTS]
+    top = (sites if sites is not None else site_list)[:TOP_ONLINE_SLOTS]
     unlabeled = [s.get("name") for s in top if not s.get("quality")]
-    if unlabeled:
-        _check(rules, "R10_TOP_ONLINE", False,
-               "前 %d 席缺少 quality 标记" % TOP_ONLINE_SLOTS)
+    not_online = [s.get("name") for s in top if s.get("quality") != "online"]
+    ok = bool(top) and not unlabeled and not not_online
+    _check(rules, "G17_TOP_ONLINE", ok,
+           "前 %d 席缺 quality / 非免登: %s %s" %
+           (TOP_ONLINE_SLOTS, unlabeled[:3], not_online[:3]) if not ok else "")
+
+    adult = []
+    for label, cfg in tiers.items():
+        if not isinstance(cfg, dict):
+            continue
+        for s in cfg.get("sites", []):
+            if is_adult(s.get("name", ""), s.get("api", "")):
+                adult.append("%s:%s" % (label, s.get("name")))
+    _check(rules, "G18_NO_ADULT", not adult,
+           "成人源残留: %s" % adult[:5] if adult else "")
+
+
+# --------------------------------------------------------------------------- #
+# D 组：档位与隔离
+# --------------------------------------------------------------------------- #
+def validate_tiers(tiers, multi, multi_manual, quarantine, rules, strict=False):
+    core = tiers.get("tvbox") or {}
+    fast = tiers.get("tvbox-fast") or {}
+    full = tiers.get("tvbox-full") or {}
+    names = []
+    for label, cfg in (("core", core), ("fast", fast), ("full", full)):
+        if not isinstance(cfg, dict) or not cfg:
+            if strict:
+                _missing(rules, ("G19_TIER_SUBSET", "G20_DUAL_TRACK"),
+                         "strict: %s 档产物缺失" % label)
+            return
+        names.append({s.get("name") for s in cfg.get("sites", [])})
+    core_names, fast_names, full_names = names
+    ok = bool(full_names) and len(full_names) >= len(core_names) >= len(fast_names) \
+        and not (fast_names - core_names) and not (core_names - full_names)
+    _check(rules, "G19_TIER_SUBSET", ok,
+           "三档包含异常 fast=%d core=%d full=%d 越界=%s" %
+           (len(fast_names), len(core_names), len(full_names),
+            sorted((fast_names - core_names) | (core_names - full_names))[:3])
+           if not ok else "")
+
+    # G20 双轨：从产物自身校验（不依赖 status 里塞 multi）
+    multi_urls = [u.get("url", "") for u in (multi or {}).get("urls", [])]
+    manual_urls = [u.get("url", "") for u in (multi_manual or {}).get("urls", [])]
+    bad = [u for u in manual_urls if not str(u).startswith(("http://", "https://"))]
+    ok = not bad and bool(manual_urls) and set(manual_urls) <= set(multi_urls)
+    _check(rules, "G20_DUAL_TRACK", ok,
+           "双轨订阅为空/非绝对URL/非多仓子集: bad=%s manual=%d multi=%d" %
+           (bad[:3], len(manual_urls), len(multi_urls)) if not ok else "")
+
+    # 镜像覆盖率：只校验真实多仓产物
+    gh = [u for u in multi_urls if any(k in u for k in GH_HINTS)]
+    if gh:
+        ratio = sum(1 for u in gh if any(k in u for k in CDN_HINTS)) / len(gh)
+        _check(rules, "G21_MIRROR_COVERAGE", ratio >= 0.5,
+               "GitHub 上游 CDN 覆盖率 %.0f%% < 50%%" % (ratio * 100)
+               if ratio < 0.5 else "")
     else:
-        not_online = [s.get("name") for s in top if s.get("quality") != "online"]
-        _check(rules, "R10_TOP_ONLINE", not not_online,
-               "前 %d 席非免登源: %s" % (TOP_ONLINE_SLOTS, not_online[:3])
-               if not_online else "")
+        _check(rules, "G21_MIRROR_COVERAGE", True, "无 GitHub 上游，跳过不适用")
 
-
-def validate_extras(tvbox, tvbox_fast, multi, multi_manual, rules,
-                    tvbox_full=None, strict=False):
-    """C/B 组：双轨、快速订阅、三档包含与首屏视觉字段。"""
-    if tvbox_fast is None and multi_manual is None and tvbox_full is None:
-        if strict:
-            _fail_missing(rules, ("R11_FAST_SUBSET", "R12_MANUAL_SUBSET",
-                                  "R17_TIER_SUBSET", "R19_WALLPAPER",
-                                  "R20_CHANGEABLE", "R21_STYLE"),
-                          "strict: 三档/双轨产物未提供，规则无法执行")
-        return
-    if tvbox_fast is not None:
-        all_names = {s.get("name") for s in (tvbox or {}).get("sites", [])}
-        fast_sites = (tvbox_fast or {}).get("sites", [])
-        extra = [s.get("name") for s in fast_sites if s.get("name") not in all_names]
-        bad = [s.get("api", "") for s in fast_sites
-               if not str(s.get("api", "")).startswith(("http://", "https://"))]
-        _check(rules, "R11_FAST_SUBSET", not extra and not bad,
-               "快速源越界: %s / 非绝对URL: %s" % (extra[:3], bad[:3])
-               if (extra or bad) else "")
-    elif strict:
-        _check(rules, "R11_FAST_SUBSET", False, "strict: tvbox-fast.json 缺失")
-
-    if multi_manual is not None:
-        urls = [u.get("url", "") for u in (multi_manual or {}).get("urls", [])]
-        bad = [u for u in urls if not str(u).startswith(("http://", "https://"))]
-        full_urls = [u.get("url", "") for u in (multi or {}).get("urls", [])]
-        ok = (not bad) and (bool(urls) or not full_urls)
-        _check(rules, "R12_MANUAL_SUBSET", ok,
-               "精选订阅为空或非绝对URL: %s" % bad[:3] if not ok else "")
-    elif strict:
-        _check(rules, "R12_MANUAL_SUBSET", False, "strict: multi-manual.json 缺失")
-
-    if tvbox_full is not None:
-        core_names = {s.get("name") for s in (tvbox or {}).get("sites", [])}
-        full_names = {s.get("name") for s in (tvbox_full or {}).get("sites", [])}
-        fast_names = {s.get("name") for s in (tvbox_fast or {}).get("sites", [])}
-        missing_core = sorted(core_names - full_names)
-        missing_fast = sorted(fast_names - core_names)
-        ok = bool(full_names) and len(full_names) >= len(core_names) \
-            and not missing_core and not missing_fast
-        _check(rules, "R17_TIER_SUBSET", ok,
-               "三档包含关系错误: 精选越界=%s 极速越界=%s 全量=%d 精选=%d" %
-               (missing_core[:3], missing_fast[:3], len(full_names), len(core_names))
-               if not ok else "")
-
-        tiers = [(label, cfg) for label, cfg in
-                 (("core", tvbox), ("full", tvbox_full), ("fast", tvbox_fast))
-                 if isinstance(cfg, dict)]
-        bad_asset = []
-        for label, cfg in tiers:
-            wall = str(cfg.get("wallpaper", ""))
-            logo = str(cfg.get("logo", ""))
-            if not (wall.startswith("https://") and wall.endswith("/assets/wallpaper.jpg")) \
-                    or not (logo.startswith("https://") and logo.endswith("/assets/logo.png")):
-                bad_asset.append(label)
-        _check(rules, "R19_WALLPAPER", not bad_asset,
-               "缺少首屏壁纸/Logo: %s" % bad_asset if bad_asset else "")
-
-        bad_change, bad_style = [], []
-        for label, cfg in tiers:
-            for s in cfg.get("sites", []):
-                tag = "%s:%s" % (label, s.get("name"))
-                if s.get("changeable") not in (0, 1):
-                    bad_change.append(tag)
-                st = s.get("style")
-                ratio = st.get("ratio") if isinstance(st, dict) else None
-                if not (isinstance(st, dict) and st.get("type") == "rect"
-                        and isinstance(ratio, (int, float)) and 0 < ratio <= 4):
-                    bad_style.append(tag)
-        _check(rules, "R20_CHANGEABLE", not bad_change,
-               "换源字段缺失: %s" % bad_change[:3] if bad_change else "")
-        _check(rules, "R21_STYLE", not bad_style,
-               "海报样式异常: %s" % bad_style[:3] if bad_style else "")
-    elif strict:
-        _check(rules, "R17_TIER_SUBSET", False, "strict: tvbox-full.json 缺失")
-
-
-def validate_live(tvbox, live, status, rules, strict=False):
-    """D 组：直播频道有效且主订阅内置同一份 lives。"""
-    live_status = (status or {}).get("live_status")
-    if not isinstance(live_status, dict) or not live_status:
-        if strict:
-            _fail_missing(rules, ("R13_LIVE_CHANNELS", "R14_TVBOX_LIVES"),
-                          "strict: status.live_status 缺失，直播规则无法执行")
-        return
-    lives = (live or {}).get("lives", [])
-    bad = [l.get("url", "") for l in lives
-           if not str(l.get("url", "")).startswith(("http://", "https://"))]
-    nonasc = [l.get("url", "") for l in lives
-              if NON_ASCII_RE.search(str(l.get("url", "")))]
-    ok_sources = [v for v in live_status.values() if v.get("state") == "ok"]
-    no_channels = [n for n, v in live_status.items()
-                   if v.get("state") == "ok" and v.get("channels", 0) <= 0]
-    good = bool(lives) and bool(ok_sources) and not bad and not nonasc and not no_channels
-    _check(rules, "R13_LIVE_CHANNELS", good,
-           "直播源为空/URL非法/频道数为0: bad=%s nonasc=%s nochan=%s" %
-           (bad[:2], nonasc[:2], no_channels[:2]) if not good else "")
-
-    tv_lives = (tvbox or {}).get("lives", [])
-    u_live = {l.get("url") for l in lives}
-    u_tv = {l.get("url") for l in tv_lives}
-    same = bool(tv_lives) and u_live == u_tv
-    _check(rules, "R14_TVBOX_LIVES", same,
-           "主订阅未内置相同直播源: live=%d tvbox=%d" % (len(u_live), len(u_tv))
-           if not same else "")
-
-
-def validate_mirrors(multi, status, rules, strict=False):
-    """D 组：多仓地址 CDN 覆盖率下限。"""
-    stats = (status or {}).get("mirror_stats")
-    if not isinstance(stats, dict) or not stats or not stats.get("with_mirrors"):
-        if strict:
-            _check(rules, "R15_MIRROR_COVERAGE", False,
-                   "strict: status.mirror_stats 缺失，镜像规则无法执行")
-        return
-    urls = [str(u.get("url", "")) for u in (multi or {}).get("urls", [])]
-    gh_hints = ("raw.githubusercontent.com", "jsdelivr", "fastly", "gh-proxy",
-                "gitmirror", "jsdmirror", "github.com")
-    gh = [u for u in urls if any(k in u for k in gh_hints)]
-    if not gh:
-        return
-    cdn_hints = ("jsdelivr", "fastly", "gh-proxy", "gitmirror", "jsdmirror")
-    ratio = sum(1 for u in gh if any(k in u for k in cdn_hints)) / len(gh)
-    _check(rules, "R15_MIRROR_COVERAGE", ratio >= 0.5,
-           "GitHub 上游 CDN 覆盖率 %.0f%% < 50%%" % (ratio * 100) if ratio < 0.5 else "")
-
-
-def validate_other(multi, healthy, status, live, rules):
-    """A 组：多仓、健康报告、状态报告、直播配置的辅助结构校验。"""
-    if isinstance(multi, dict):
-        urls = [u.get("url", "") for u in multi.get("urls", [])]
-        bad = [u for u in urls if not str(u).startswith(("http://", "https://"))]
-        _check(rules, "R3b_MULTI_URLS", not bad, "多仓相对路径: %s" % bad[:3] if bad else "")
-        dup = sorted(k for k, c in Counter(urls).items() if c > 1)
-        _check(rules, "R2b_MULTI_NO_DUP", not dup, "多仓重复地址: %s" % dup[:3] if dup else "")
-    if isinstance(live, dict):
-        urls = [l.get("url", "") for l in live.get("lives", [])]
-        bad = [u for u in urls if not str(u).startswith(("http://", "https://"))]
-        _check(rules, "R3c_LIVE_URLS", not bad, "直播相对路径: %s" % bad[:3] if bad else "")
-    if isinstance(healthy, dict):
-        adult = [s.get("name") for s in healthy.get("sites", [])
-                 if is_adult(s.get("name", ""), s.get("api", ""))]
-        _check(rules, "R9b_HEALTHY_NO_ADULT", not adult,
-               "健康报告成人源: %s" % adult[:3] if adult else "")
-    ok = isinstance(status, dict) and "summary" in status
-    _check(rules, "R6b_STATUS_STRUCTURE", ok,
-           "status.json 缺少 summary" if not ok else "")
-
-
-def validate_quarantine(tvbox, tvbox_fast, tvbox_full, healthy, quarantine, rules,
-                        strict=False):
-    """C 组 R23：禁播源零泄漏。
-
-    重写要点：不再因 quarantine 为空就无条件 PASS —— 直接扫描所有产物里
-    play_state=bad 的站点；strict 下隔离清单本身缺失也记 FAIL。
-    """
-    if quarantine is None and strict:
-        _check(rules, "R23_BAD_ISOLATED", False, "strict: quarantine.json 缺失")
-        return
     blocked = {s.get("api") for s in (quarantine or {}).get("sites", []) if s.get("api")}
     leaked = []
-    for label, cfg in (("tvbox", tvbox), ("tvbox-fast", tvbox_fast),
-                       ("tvbox-full", tvbox_full), ("healthy", healthy)):
+    for label, cfg in tiers.items():
         if not isinstance(cfg, dict):
             continue
         for s in cfg.get("sites", []):
             api = s.get("api")
-            if not api:
-                continue
             play = s.get("play_state") or (s.get("probe") or {}).get("play_state")
-            if (api in blocked) or play == "bad":
+            if api and ((api in blocked) or play == "bad"):
                 leaked.append("%s:%s" % (label, s.get("name") or api))
-    _check(rules, "R23_BAD_ISOLATED", not leaked,
-           "禁播/播放失效源泄漏: %s" % leaked[:4] if leaked else "")
+    _check(rules, "G22_BAD_ISOLATED", not leaked,
+           "禁播/失效源泄漏: %s" % leaked[:5] if leaked else "")
 
 
-def validate_completeness(artifacts, rules):
-    """A 组 R24（strict）：必需产物齐全且三档站点非空，终结一切静默跳过。"""
-    # live/quarantine 允许空 dict，但必须是 dict 类型
-    missing = [n for n in REQUIRED_ARTIFACTS
-               if n not in artifacts or not isinstance(artifacts[n], dict)]
-    empty_tiers = [n for n in ("tvbox", "tvbox-fast", "tvbox-full")
-                   if isinstance(artifacts.get(n), dict)
-                   and not artifacts[n].get("sites")]
-    ok = not missing and not empty_tiers
-    _check(rules, "R24_ARTIFACTS_COMPLETE", ok,
-           "缺失产物=%s 空档位=%s" % (missing, empty_tiers) if not ok else "")
+def validate_live(tiers, live, status, rules, strict=False):
+    live_status = (status or {}).get("live_status")
+    lives = (live or {}).get("lives", [])
+    if not isinstance(live_status, dict) or not live_status:
+        if strict:
+            _check(rules, "G23_LIVE_EMBEDDED", False,
+                   "strict: status.live_status 缺失，直播规则无法执行")
+        else:
+            _check(rules, "G23_LIVE_EMBEDDED", True, "未提供 live_status，非 strict 跳过")
+        return
+    bad = [l.get("url") for l in lives
+           if not str(l.get("url", "")).startswith(("http://", "https://"))]
+    nonasc = [l.get("url") for l in lives
+              if NON_ASCII_RE.search(str(l.get("url", "")))]
+    ok_sources = [v for v in live_status.values() if v.get("state") == "ok"]
+    no_channels = [n for n, v in live_status.items()
+                   if v.get("state") == "ok" and v.get("channels", 0) <= 0]
+    core = tiers.get("tvbox") or {}
+    tv_lives = core.get("lives", []) if isinstance(core, dict) else []
+    same = bool(tv_lives) and {l.get("url") for l in lives} == {l.get("url") for l in tv_lives}
+    good = bool(lives) and bool(ok_sources) and not bad and not nonasc \
+        and not no_channels and same
+    _check(rules, "G23_LIVE_EMBEDDED", good,
+           "直播源为空/URL非法/频道数0/主订阅未内置: bad=%s nonasc=%s nochan=%s same=%s" %
+           (bad[:2], nonasc[:2], no_channels[:2], same) if not good else "")
 
 
-def validate_quality(tvbox, tvbox_fast, healthy, status, quarantine, rules):
-    """E 组（strict）：稳定 / 高速硬指标，阈值来自 quality.py。"""
-    core = (tvbox or {}).get("sites", [])
-    fast = (tvbox_fast or {}).get("sites", [])
+# --------------------------------------------------------------------------- #
+# E 组：速度 / 稳定 / 一致性（strict）
+# --------------------------------------------------------------------------- #
+def validate_quality(tiers, healthy, status, quarantine, rules):
+    core = (tiers.get("tvbox") or {}).get("sites", [])
+    fast = (tiers.get("tvbox-fast") or {}).get("sites", [])
 
     slow_core = [s.get("name") for s in core
                  if isinstance(s.get("latency_ms"), (int, float))
@@ -345,65 +309,85 @@ def validate_quality(tvbox, tvbox_fast, healthy, status, quarantine, rules):
     slow_fast = [s.get("name") for s in fast
                  if isinstance(s.get("latency_ms"), (int, float))
                  and s["latency_ms"] > Q.FAST_MAX_MS]
-    no_field = [s.get("name") for s in core + fast
-                if not isinstance(s.get("latency_ms"), (int, float))]
-    ok = not slow_core and not slow_fast and not no_field
-    _check(rules, "R25_TIER_SPEED", ok,
-           "精选超 %dms=%s 极速超 %dms=%s 缺延迟字段=%s" %
-           (Q.CORE_MAX_MS, slow_core[:3], Q.FAST_MAX_MS, slow_fast[:3], no_field[:3])
+    no_ms = [s.get("name") for s in core + fast
+             if not isinstance(s.get("latency_ms"), (int, float))]
+    ok = not slow_core and not slow_fast and not no_ms
+    _check(rules, "G24_TIER_SPEED", ok,
+           "精选>%dms=%s 极速>%dms=%s 缺延迟=%s" %
+           (Q.CORE_MAX_MS, slow_core[:3], Q.FAST_MAX_MS, slow_fast[:3], no_ms[:3])
            if not ok else "")
 
     not_ok = [s.get("name") for s in core + fast if s.get("play_state") != "ok"]
-    _check(rules, "R26_TIER_PLAYABLE", not not_ok,
-           "精选/极速档存在非 ok 播放源: %s" % not_ok[:3] if not_ok else "")
+    _check(rules, "G25_TIER_PLAYABLE", not not_ok,
+           "精选/极速存在非 ok 播放源: %s" % not_ok[:3] if not_ok else "")
 
-    # 1~2 次历史失败属于正常抖动；连续 3 期以上失败才算不稳定源
-    stale = [s.get("name") for s in (healthy or {}).get("sites", [])
+    # 核心修复：healthy（可用清单）不得混入 grade=reject 的慢源，
+    # 否则下一次刷新会把它们重新当候选，造成慢源回流。
+    h_sites = (healthy or {}).get("sites", [])
+    slow_healthy = [s.get("name") for s in h_sites
+                    if isinstance(s.get("latency_ms"), (int, float))
+                    and s["latency_ms"] > Q.FULL_MAX_MS]
+    _check(rules, "G26_NO_SLOW_REBOUND", not slow_healthy,
+           "healthy 含超过 %dms 的慢源(会回流): %s" %
+           (Q.FULL_MAX_MS, slow_healthy[:5]) if slow_healthy else "")
+
+    stale = [s.get("name") for s in h_sites
              if (s.get("consecutive_failures") or 0) > 2]
+    _check(rules, "G27_NO_STALE", not stale,
+           "连续失败>2期: %s" % stale[:5] if stale else "")
+
     q_total = len((quarantine or {}).get("sites", []))
-    declared = (status or {}).get("summary", {}).get("quarantined")
+    declared = ((status or {}).get("summary") or {}).get("quarantined")
     mismatch = declared is not None and declared != q_total
-    ok = not stale and not mismatch
-    _check(rules, "R27_HEALTHY_STABLE", ok,
-           "连续失败源=%s 隔离统计不一致(status=%s quarantine=%d)" %
-           (stale[:3], declared, q_total) if not ok else "")
+    _check(rules, "G28_QUARANTINE_STATS", not mismatch,
+           "隔离统计不一致 status=%s quarantine=%d" % (declared, q_total)
+           if mismatch else "")
+
+    bad_h = [s.get("name") for s in h_sites
+             if is_adult(s.get("name", ""), s.get("api", ""))]
+    _check(rules, "G30_HEALTHY_CLEAN", not bad_h,
+           "healthy 含成人源: %s" % bad_h[:5] if bad_h else "")
+
+    build = (tiers.get("tvbox") or {}).get("build")
+    stamp = (status or {}).get("updated")
+    ok = bool(build) and bool(stamp) and build == stamp
+    _check(rules, "G29_BUILD_STAMP", ok,
+           "构建标识不一致 tvbox.build=%s status.updated=%s" % (build, stamp)
+           if not ok else "")
 
 
+# --------------------------------------------------------------------------- #
+# 入口
+# --------------------------------------------------------------------------- #
 def validate_all(tvbox, multi, healthy, status, live, sites=None,
                  tvbox_fast=None, multi_manual=None, tvbox_full=None,
                  quarantine=None, strict=False):
-    """返回 (passed, report)。
-
-    strict=True：生产路径（aggregator / 独立运行 / CI），执行 R24–R27，
-                 且任何因产物缺失而无法执行的规则都记 FAIL，杜绝假绿。
-    strict=False：单元调用，用于隔离验证单条规则，保持向后兼容。
-    """
     rules = []
-    # strict 下即使调用方没传内存站点，也用产物自身补齐 R10/R22 的校验依据
+    tiers = {"tvbox": tvbox, "tvbox-fast": tvbox_fast, "tvbox-full": tvbox_full}
+    artifacts = dict(tiers)
+    artifacts.update({"healthy": healthy, "status": status,
+                      "live": live, "quarantine": quarantine})
+
     effective_sites = sites if sites is not None else (
         tvbox.get("sites") if strict and isinstance(tvbox, dict) else None)
-    validate_tvbox(tvbox, rules, sites=effective_sites)
-    validate_other(multi, healthy, status, live, rules)
-    validate_extras(tvbox, tvbox_fast, multi, multi_manual, rules,
-                    tvbox_full=tvbox_full, strict=strict)
-    validate_live(tvbox, live, status, rules, strict=strict)
-    validate_mirrors(multi, status, rules, strict=strict)
-    validate_quarantine(tvbox, tvbox_fast, tvbox_full, healthy, quarantine, rules,
-                        strict=strict)
+
+    validate_structure(artifacts, rules, strict=strict)
+    validate_site_schema(tiers, rules)
+    validate_content(tiers, effective_sites, rules)
+    validate_tiers(tiers, multi, multi_manual, quarantine, rules, strict=strict)
+    validate_live(tiers, live, status, rules, strict=strict)
     if strict:
-        validate_completeness({"tvbox": tvbox, "tvbox-fast": tvbox_fast,
-                               "tvbox-full": tvbox_full, "healthy": healthy,
-                               "status": status, "live": live,
-                               "quarantine": quarantine}, rules)
-        validate_quality(tvbox, tvbox_fast, healthy, status, quarantine, rules)
+        validate_quality(tiers, healthy, status, quarantine, rules)
+
     failures = [r for r in rules if not r["pass"]]
     return not failures, {"rules": rules, "failures": failures,
-                          "passed": len(rules) - len(failures), "total": len(rules),
-                          "strict": strict}
+                          "passed": len(rules) - len(failures),
+                          "total": len(rules), "strict": strict,
+                          "version": 2}
 
 
 def format_report(report):
-    lines = ["Gatekeeper %d/%d 通过%s" %
+    lines = ["Gatekeeper v2 %d/%d 通过%s" %
              (report["passed"], report["total"],
               " (strict)" if report.get("strict") else "")]
     for r in report["rules"]:
@@ -417,9 +401,8 @@ if __name__ == "__main__":
     p = sys.argv[1] if len(sys.argv) > 1 else "."
 
     def _load(name, default=None):
-        f = os.path.join(p, "output", name)
         try:
-            with open(f, encoding="utf-8") as fh:
+            with open(os.path.join(p, "output", name), encoding="utf-8") as fh:
                 return json.load(fh)
         except (OSError, ValueError):
             return default

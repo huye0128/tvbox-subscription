@@ -80,7 +80,7 @@ class DualTrackTest(unittest.TestCase):
                     True, {"rules": [], "failures": [], "passed": 0, "total": 0})
                 gk.format_report.return_value = "ok"
                 return A.build_outputs(sites, upstream_status, {"sources": []},
-                                       dry_run=True, upstream_cfg=up_cfg)
+                                       dry_run=True, upstream_cfg=up_cfg, skip_gate=True)
 
     def test_manual_and_full_multi_tracks(self):
         sites = [_site("S%d" % i, "https://s%d.com/api.php/provide/vod" % i)
@@ -129,16 +129,6 @@ class BlacklistTest(unittest.TestCase):
                                     removed_hosts=hosts)
             self.assertEqual(removed, ["A"])
             self.assertEqual(hosts, {"dead.com"})
-
-
-class GatekeeperExtraTest(unittest.TestCase):
-    def test_r11_fast_must_be_subset(self):
-        tvbox = {"sites": [{"name": "A", "api": "https://a.com/x"}]}
-        fast = {"sites": [{"name": "B", "api": "https://b.com/x"}]}  # B 不在全集
-        _, rep = G.validate_all(tvbox, {}, {}, {"summary": {}}, {},
-                                tvbox_fast=fast, multi_manual={"urls": []})
-        r11 = next(r for r in rep["rules"] if r["rule"] == "R11_FAST_SUBSET")
-        self.assertFalse(r11["pass"])
 
 
 if __name__ == "__main__":

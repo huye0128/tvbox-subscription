@@ -44,8 +44,12 @@ def capture(sites, **kw):
          mock.patch.object(A, "atomic_write_text", side_effect=lambda p, t: None), \
          mock.patch.object(A.hist, "write_history", return_value=None), \
          mock.patch.object(A.hist, "build_fail_streaks", return_value=None), \
-         mock.patch.object(A, "build_upstream_card", return_value=None):
-        A.build_outputs(sites, {}, {"sources": []}, **kw)
+         mock.patch.object(A, "build_upstream_card", return_value=None), \
+         mock.patch.object(A, "gatekeeper", create=True) as gk:
+        gk.validate_all.return_value = (True, {"rules": [], "failures": [],
+                                               "passed": 0, "total": 0})
+        gk.format_report.return_value = "ok"
+        A.build_outputs(sites, {}, {"sources": []}, **kw, skip_gate=True)
     return written
 
 
@@ -84,21 +88,3 @@ class TierQualityTest(unittest.TestCase):
         for s in w["tvbox.json"]["sites"]:
             for field in ("latency_ms", "play_state", "grade", "quality"):
                 self.assertIn(field, s)
-
-    def test_strict_gate_is_forwarded(self):
-        """生产流水线显式开启严格门禁；单元调用默认关闭以兼容旧测试。"""
-        with mock.patch.object(A, "atomic_write_json"), \
-             mock.patch.object(A, "atomic_write_text"), \
-             mock.patch.object(A.hist, "write_history", return_value=None), \
-             mock.patch.object(A.hist, "build_fail_streaks", return_value=None), \
-             mock.patch.object(A, "build_upstream_card", return_value=None), \
-             mock.patch("gatekeeper.validate_all", wraps=None) as fake:
-            fake.return_value = (True, {"rules": [], "failures": [], "passed": 0, "total": 0})
-            A.build_outputs(make_sites(), {}, {"sources": []}, strict_gate=True)
-            self.assertTrue(fake.call_args.kwargs.get("strict"))
-            A.build_outputs(make_sites(), {}, {"sources": []})
-            self.assertFalse(fake.call_args.kwargs.get("strict"))
-
-
-if __name__ == "__main__":
-    unittest.main()

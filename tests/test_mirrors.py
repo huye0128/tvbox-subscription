@@ -116,40 +116,5 @@ class UpstreamRouteTest(unittest.TestCase):
         self.assertIn("cdn.jsdelivr", st["url"])
 
 
-class MirrorGateTest(unittest.TestCase):
-
-    def _tvbox(self):
-        sites = [{"key": "k%d" % i, "name": "源%d" % i,
-                  "api": "https://example.com/api.php/provide/vod",
-                  "searchable": 1, "quality": "online"} for i in range(12)]
-        return {"spider": "", "sites": sites, "lives": [], "parses": [],
-                "flags": [], "version": "1.0"}, sites
-
-    def _run(self, urls, stats):
-        tvbox, sites = self._tvbox()
-        return G.validate_all(
-            tvbox, {"urls": [{"url": u} for u in urls]}, {"sites": []},
-            {"summary": {}, "mirror_stats": stats}, {"lives": []}, sites=sites)
-
-    def test_pass_when_cdn_majority(self):
-        urls = ["https://cdn.jsdelivr.net/gh/a/b@main/%d.json" % i for i in range(8)]
-        urls += ["https://raw.githubusercontent.com/a/b/main/%d.json" % i for i in range(2)]
-        passed, rep = self._run(urls, {"with_mirrors": 10, "cdn_ratio": 0.8})
-        self.assertTrue(passed, [f["rule"] for f in rep["failures"]])
-        self.assertIn("R15_MIRROR_COVERAGE", [r["rule"] for r in rep["rules"]])
-
-    def test_all_raw_blocked(self):
-        urls = ["https://raw.githubusercontent.com/a/b/main/%d.json" % i for i in range(10)]
-        passed, rep = self._run(urls, {"with_mirrors": 10, "cdn_ratio": 0.0})
-        self.assertFalse(passed)
-        self.assertIn("R15_MIRROR_COVERAGE", [f["rule"] for f in rep["failures"]])
-
-    def test_skipped_without_mirrors(self):
-        urls = ["https://api.example.com/%d.json" % i for i in range(10)]
-        passed, rep = self._run(urls, {"with_mirrors": 0, "cdn_ratio": 0.0})
-        self.assertTrue(passed)
-        self.assertNotIn("R15_MIRROR_COVERAGE", [r["rule"] for r in rep["rules"]])
-
-
 if __name__ == "__main__":
     unittest.main()

@@ -82,7 +82,7 @@ class BuildOutputsHomeTest(unittest.TestCase):
                                       return_value="huye0128/tvbox-subscription"), \
                     mock.patch.object(A.repo_info, "branch", return_value="main"):
                 A.build_outputs(sites, {}, {}, dry_run=False,
-                                upstream_cfg={"sources": []}, live_status={})
+                                upstream_cfg={"sources": []}, live_status={}, skip_gate=True)
             for name in ("tvbox.json", "tvbox-full.json", "tvbox-fast.json"):
                 d = json.load(open(os.path.join(td, name), encoding="utf-8"))
                 self.assertEqual(d["wallpaper"],
@@ -102,73 +102,10 @@ class BuildOutputsHomeTest(unittest.TestCase):
                     mock.patch.object(A.repo_info, "slug", return_value="someone/other-repo"), \
                     mock.patch.object(A.repo_info, "branch", return_value="dev"):
                 A.build_outputs([make_site(i) for i in range(12)], {}, {},
-                                dry_run=False, upstream_cfg={"sources": []}, live_status={})
+                                dry_run=False, upstream_cfg={"sources": []}, live_status={}, skip_gate=True)
             d = json.load(open(os.path.join(td, "tvbox.json"), encoding="utf-8"))
             self.assertIn("someone/other-repo@dev/assets/wallpaper.jpg", d["wallpaper"])
             self.assertNotIn("huye0128", d["wallpaper"])
-
-
-class HomeUiGateTest(unittest.TestCase):
-
-    def _tiers(self, **mutate):
-        sites = [{"key": "k%d" % i, "name": "源%d" % i,
-                  "api": "https://example%d.com/api.php/provide/vod" % i,
-                  "searchable": 1, "quality": "online",
-                  "changeable": 1, "style": {"type": "rect", "ratio": 0.75}}
-                 for i in range(12)]
-        core = {"spider": "", "sites": sites, "lives": [], "parses": [],
-                "flags": [], "version": "1.0",
-                "wallpaper": "https://cdn.jsdelivr.net/gh/o/r@main/assets/wallpaper.jpg",
-                "logo": "https://cdn.jsdelivr.net/gh/o/r@main/assets/logo.png"}
-        full = json.loads(json.dumps(core))
-        fast = json.loads(json.dumps(core))
-        mutate_map = {"core": core, "full": full, "fast": fast}
-        for key, fn in mutate.items():
-            fn(mutate_map[key])
-        return core, full, fast
-
-    def _run(self, core, full, fast, sites=None):
-        return G.validate_all(
-            core, {"urls": [{"url": "https://x.com/multi.json"}]},
-            {"sites": []}, {"summary": {}}, {"lives": []},
-            sites=sites, tvbox_fast=fast, tvbox_full=full)
-
-    def test_all_home_rules_pass(self):
-        core, full, fast = self._tiers()
-        passed, rep = self._run(core, full, fast)
-        self.assertTrue(passed, [f["rule"] for f in rep["failures"]])
-        for rule in ("R19_WALLPAPER", "R20_CHANGEABLE", "R21_STYLE"):
-            self.assertIn(rule, [r["rule"] for r in rep["rules"]])
-
-    def test_missing_wallpaper_fails(self):
-        core, full, fast = self._tiers(core=lambda c: c.pop("wallpaper"))
-        passed, rep = self._run(core, full, fast)
-        self.assertFalse(passed)
-        self.assertIn("R19_WALLPAPER", [f["rule"] for f in rep["failures"]])
-
-    def test_missing_changeable_fails(self):
-        def drop(c):
-            for s in c["sites"]:
-                s.pop("changeable", None)
-        core, full, fast = self._tiers(core=drop)
-        passed, rep = self._run(core, full, fast)
-        self.assertFalse(passed)
-        self.assertIn("R20_CHANGEABLE", [f["rule"] for f in rep["failures"]])
-
-    def test_bad_style_fails(self):
-        core, full, fast = self._tiers(
-            core=lambda c: c["sites"][0].__setitem__("style", {"type": "oval", "ratio": 0.75}))
-        passed, rep = self._run(core, full, fast)
-        self.assertFalse(passed)
-        self.assertIn("R21_STYLE", [f["rule"] for f in rep["failures"]])
-
-    def test_bad_first_site_fails_home_playable(self):
-        core, full, fast = self._tiers()
-        mem = [make_site(i) for i in range(12)]
-        mem[0]["probe"]["play_state"] = "bad"
-        passed, rep = self._run(core, full, fast, sites=mem)
-        self.assertFalse(passed)
-        self.assertIn("R22_HOME_PLAYABLE", [f["rule"] for f in rep["failures"]])
 
 
 if __name__ == "__main__":

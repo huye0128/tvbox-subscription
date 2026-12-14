@@ -82,7 +82,7 @@ class SearchableTest(unittest.TestCase):
         sites = [mk(i) for i in range(12)]
         with tempfile.TemporaryDirectory() as td:
             with mock.patch.object(A, "OUTPUT_DIR", td):
-                A.build_outputs(sites, {}, {"sources": []}, dry_run=True)
+                A.build_outputs(sites, {}, {"sources": []}, dry_run=True, skip_gate=True)
         self.assertTrue(all(s.get("searchable") for s in sites))
 
 
