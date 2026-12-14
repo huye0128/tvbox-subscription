@@ -31,7 +31,7 @@ PAN_SPIDER_MD5 = "9342b0261695fc0a11740edc6878c5ab"
 # 配置中心：第 2 位。style 用 rect 与全站一致。
 CONFIG_SITE = {
     "key": "panconfig",
-    "name": "🦁牛虎 ┃ 配置中心",
+    "name": "🐯虎爺 ┃ 配置中心",
     "type": 3,
     "api": "csp_Config",
     "searchable": 0,

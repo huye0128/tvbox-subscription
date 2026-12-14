@@ -54,6 +54,14 @@ MIN_TOTAL_SITES = 100
 MIN_SEARCHABLE = 100
 HEAD_FREE_SLOTS = 20
 
+# 客户端可见文案的品牌替换：上游基线保留原样（致谢来源），只在产物里重命名。
+BRAND_FROM = "牛虎"
+BRAND_TO = "虎爺"
+
+
+def brand(text):
+    return text.replace(BRAND_FROM, BRAND_TO) if isinstance(text, str) else text
+
 
 # --------------------------------------------------------------------------- #
 # 基础 IO
@@ -168,6 +176,9 @@ def _head_is_free(site):
 def merge_sites(baseline_sites, cms_sites):
     """牛虎骨架 + 实测 CMS 站，保持首屏契约与免登前置。"""
     base = copy.deepcopy(baseline_sites)
+    for s in base:
+        if "name" in s:
+            s["name"] = brand(s["name"])
     if not base or base[0].get("api") != "csp_Douban":
         raise ValueError("baseline sites[0] must be csp_Douban")
     if len(base) < 2 or base[1].get("api") != "csp_Config":
@@ -223,8 +234,10 @@ def merge_sites(baseline_sites, cms_sites):
 
 def build_lives(baseline_lives):
     lives = copy.deepcopy(baseline_lives)
+    for s in lives:
+        if "name" in s:
+            s["name"] = brand(s["name"])
     if lives:
-        lives[0]["name"] = "🐯牛虎 ┃ 官方综合"
         lives[0]["url"] = asset_url("output/live.txt")
     return lives
 
@@ -253,7 +266,7 @@ def build_1_json(baseline, sites):
 
 def build_tv8_json(baseline_tv8):
     t = copy.deepcopy(baseline_tv8)
-    mine = {"sourceName": "🐯牛虎(自建主线)🍭", "sourceUrl": asset_url("output/%E8%87%AA%E7%94%A8%E4%BB%93%E5%BA%93.txt")}
+    mine = {"sourceName": "🐯虎爺(自建主线)🍭", "sourceUrl": asset_url("output/%E8%87%AA%E7%94%A8%E4%BB%93%E5%BA%93.txt")}
     for bucket in ("storeHouse", "urls"):
         arr = t.get(bucket, [])
         arr = [x for x in arr if "niubihu1/tvbox" not in str(x)]
@@ -263,12 +276,17 @@ def build_tv8_json(baseline_tv8):
             entry = {"name": mine["sourceName"], "url": mine["sourceUrl"]}
         arr.insert(0, entry)
         t[bucket] = arr
+    for bucket in ("storeHouse", "urls"):
+        for x in t.get(bucket, []):
+            for k in ("name", "sourceName"):
+                if k in x:
+                    x[k] = brand(x[k])
     return t
 
 
 def build_repos_txt(baseline_txt, stamp):
     head = ("// 此多仓接口列表由 GitHub Actions 自动化保活巡检引擎生成 "
-            "[牛虎架构 · %s]\n" % stamp)
+            "[虎爺架构 · %s]\n" % stamp)
     data = {"urls": []}
     try:
         raw = baseline_txt.split("{", 1)[1].rsplit("}", 1)[0]
@@ -276,9 +294,12 @@ def build_repos_txt(baseline_txt, stamp):
         data["urls"] = src.get("urls", [])
     except Exception:
         pass
-    own = {"name": "🐯牛虎 ┃ 自建主线 [在线]", "url": asset_url("output/1.json")}
+    own = {"name": "🐯虎爺 ┃ 自建主线 [在线]", "url": asset_url("output/1.json")}
     data["urls"] = [own] + [x for x in data["urls"]
                             if "niubihu1/tvbox" not in str(x.get("url", ""))]
+    for x in data["urls"]:
+        if "name" in x:
+            x["name"] = brand(x["name"])
     return head + json.dumps(data, ensure_ascii=False, indent=4) + "\n"
 
 

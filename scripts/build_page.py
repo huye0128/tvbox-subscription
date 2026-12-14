@@ -359,7 +359,7 @@ section{padding:30px 0}.section-head{display:flex;align-items:flex-end;justify-c
     <div class="section-head"><div><div class="section-kicker">FAQ</div><h2>常见问题</h2><p>遇到问题先看这里。</p></div></div>
     <div class="faq">
       <details open><summary>导入后没有内容怎么办？</summary><div class="faq-body"><p>先确认地址填在「配置地址」而不是「直播地址」。切换配置后清缓存或重启 App；CDN 有缓存时，可换 raw 地址验证。</p></div></details>
-      <details open><summary>如何使用 4K 网盘源（阿里 / 夸克 / UC）？</summary><div class="faq-body"><p>改用「网盘增强」档 <code>tvbox-pan.json</code>：切到首页<b>第 2 位「🦁牛虎 ┃ 配置中心」</b>，用手机对应网盘客户端扫码登录授权一次即可全盘通用；下方夸克 / UC / 阿里 / 百度 / 迅雷入口随后可直接观看自己的网盘内容。第 1 位仍是免登在线源。授权凭证只存在你自己的设备上，本项目不收集 token。</p></div></details>
+      <details open><summary>如何使用 4K 网盘源（阿里 / 夸克 / UC）？</summary><div class="faq-body"><p>改用「网盘增强」档 <code>tvbox-pan.json</code>：切到首页<b>第 2 位「🐯虎爺 ┃ 配置中心」</b>，用手机对应网盘客户端扫码登录授权一次即可全盘通用；下方夸克 / UC / 阿里 / 百度 / 迅雷入口随后可直接观看自己的网盘内容。第 1 位仍是免登在线源。授权凭证只存在你自己的设备上，本项目不收集 token。</p></div></details>
       <details open><summary>直播频道列表为空？</summary><div class="faq-body"><p>「直播地址」只填 M3U / TXT，<b>不要填 live.json</b>。可先用极简源 <code>live-mini.m3u</code> 排障，再换完整源。</p></div></details>
       <details><summary>CDN 和 raw 有什么区别？</summary><div class="faq-body"><p>CDN 国内可达性更好，但有 10–30 分钟缓存；raw 无缓存、更新即时，部分地区可能访问较慢。日常推荐 CDN。</p></div></details>
       <details><summary>导入后首屏慢、搜索卡、播放失败怎么办？</summary><div class="faq-body"><p>优先用「单仓精选」或「单仓极速」：站点越多，TVBox 打开分类时并发请求越多，首屏越慢。本订阅已把 quickSearch 只开放给综合排位前 12 名，避免输入关键词时并发拉全部源；想覆盖更多冷门资源再换「单仓全量」或「多仓聚合」。播放失败多为源站播放地址失效，流水线会实拉抽查并把明确失效的源降权，但第三方资源站随时变化，可在站点列表里换源重试。</p></div></details>

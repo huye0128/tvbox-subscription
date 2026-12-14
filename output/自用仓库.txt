@@ -1,8 +1,8 @@
-// 此多仓接口列表由 GitHub Actions 自动化保活巡检引擎生成 [牛虎架构 · 20261214]
+// 此多仓接口列表由 GitHub Actions 自动化保活巡检引擎生成 [虎爺架构 · 20261214]
 {
     "urls": [
         {
-            "name": "🐯牛虎 ┃ 自建主线 [在线]",
+            "name": "🐯虎爺 ┃ 自建主线 [在线]",
             "url": "https://gh-proxy.org/https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/1.json"
         },
         {
