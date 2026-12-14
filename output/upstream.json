@@ -2,15 +2,15 @@
   "name": "tvbox-subscription TVBox 聚合订阅",
   "repo": "https://github.com/huye0128/tvbox-subscription",
   "branch": "main",
-  "updated": "2026-12-14 01:47:48 UTC",
+  "updated": "2026-12-14 01:52:57 UTC",
   "schema": "tvbox-upstream-card/1",
   "note": "本文件是上游接入索引，不是 TVBox 配置；请把 feeds 里的地址填进客户端「配置地址 / 直播地址」，不要填本文件。",
   "stats": {
-    "sites": 36,
+    "sites": 76,
     "upstreams": 31,
     "live_channels": 1615,
     "upstream_ok": 32,
-    "interfaces_ok": 36
+    "interfaces_ok": 76
   },
   "feeds": {
     "multi": {
@@ -29,19 +29,19 @@
       "url": "https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox-current.json",
       "format": "tvbox-single",
       "fill_into": "配置地址(单仓)",
-      "desc": "综合排位前 19 个优质站点（推荐），内置直播"
+      "desc": "综合排位前 24 个优质站点（推荐），内置直播"
     },
     "full": {
       "url": "https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox-full.json",
       "format": "tvbox-single",
       "fill_into": "配置地址(单仓)",
-      "desc": "全部 36 个探活站点，资源最全但首屏较慢"
+      "desc": "全部 76 个探活站点，资源最全但首屏较慢"
     },
     "fast": {
       "url": "https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox-fast.json",
       "format": "tvbox-single",
       "fill_into": "配置地址(单仓)",
-      "desc": "综合排位前 11 名，首屏最快"
+      "desc": "综合排位前 12 名，首屏最快"
     },
     "live_txt": {
       "url": "https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live.txt",
