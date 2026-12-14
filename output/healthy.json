@@ -15,6 +15,28 @@
       "consecutive_failures": 0
     },
     {
+      "name": "lbapi9乐播资源",
+      "api": "https://lbapi9.com/api.php/provide/vod/",
+      "group": "综合",
+      "latency_ms": 381,
+      "vods": 1,
+      "searchable": true,
+      "origin": "[重建]xiongjian83/19.json",
+      "play_state": "ok",
+      "consecutive_failures": 0
+    },
+    {
+      "name": "魔都资源",
+      "api": "https://www.mdzyapi.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 395,
+      "vods": 3,
+      "searchable": true,
+      "origin": "seed",
+      "play_state": "ok",
+      "consecutive_failures": 0
+    },
+    {
       "name": "香系源",
       "api": "https://www.gdlsp.com/api/json.php",
       "group": "综合",
@@ -24,6 +46,17 @@
       "origin": "seed",
       "play_state": "ok",
       "categories": [],
+      "consecutive_failures": 0
+    },
+    {
+      "name": "金鹰点播",
+      "api": "https://jinyingzy.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 439,
+      "vods": 8,
+      "searchable": true,
+      "origin": "seed",
+      "play_state": "ok",
       "consecutive_failures": 0
     },
     {
@@ -286,6 +319,72 @@
       "latency_ms": 1951,
       "vods": 20,
       "searchable": false,
+      "origin": "[重建]gaotianliuyun/0821.json",
+      "play_state": "unknown",
+      "consecutive_failures": 0
+    },
+    {
+      "name": "🐯虎牙采集",
+      "api": "https://www.huyaapi.com/api.php/provide/vod/from/hym3u8",
+      "group": "综合",
+      "latency_ms": 335,
+      "vods": 8,
+      "searchable": true,
+      "origin": "[重建]Lightconer/laoliubei.json",
+      "play_state": "unknown",
+      "consecutive_failures": 0
+    },
+    {
+      "name": "🎥┃豪华┃资源",
+      "api": "https://hhzyapi.com/api.php/provide/vod/?ac=list",
+      "group": "综合",
+      "latency_ms": 337,
+      "vods": 8,
+      "searchable": true,
+      "origin": "[重建]Lightconer/4k.json",
+      "play_state": "unknown",
+      "consecutive_failures": 0
+    },
+    {
+      "name": "天涯资源",
+      "api": "https://tyyszy.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 352,
+      "vods": 20,
+      "searchable": false,
+      "origin": "[重建]tushen6/caiji.json",
+      "play_state": "unknown",
+      "consecutive_failures": 0
+    },
+    {
+      "name": "🥗┃非凡┃资源",
+      "api": "http://ffzy1.tv/api.php/provide/vod/",
+      "group": "综合",
+      "latency_ms": 360,
+      "vods": 8,
+      "searchable": true,
+      "origin": "[重建]Lightconer/laoliubei.json",
+      "play_state": "unknown",
+      "consecutive_failures": 0
+    },
+    {
+      "name": "🎥┃光速┃资源",
+      "api": "https://api.guangsuapi.com/api.php/provide/vod/",
+      "group": "综合",
+      "latency_ms": 364,
+      "vods": 8,
+      "searchable": true,
+      "origin": "[重建]Lightconer/4k.json",
+      "play_state": "unknown",
+      "consecutive_failures": 0
+    },
+    {
+      "name": "影视 | 非凡[直连]",
+      "api": "http://ffzy.tv/api.php/provide/vod/",
+      "group": "影视",
+      "latency_ms": 404,
+      "vods": 8,
+      "searchable": true,
       "origin": "seed",
       "play_state": "unknown",
       "categories": [
@@ -439,6 +538,61 @@
       "consecutive_failures": 0
     },
     {
+      "name": "新浪资源(切)",
+      "api": "http://api.xinlangapi.com/xinlangapi.php/provide/vod/",
+      "group": "综合",
+      "latency_ms": 405,
+      "vods": 8,
+      "searchable": true,
+      "origin": "[重建]jinenge/tvbox.json",
+      "play_state": "unknown",
+      "consecutive_failures": 0
+    },
+    {
+      "name": "非凡2",
+      "api": "https://ffzy.tv/api.php/provide/vod/",
+      "group": "综合",
+      "latency_ms": 415,
+      "vods": 8,
+      "searchable": true,
+      "origin": "seed",
+      "play_state": "unknown",
+      "consecutive_failures": 0
+    },
+    {
+      "name": "速播 (suboziyuan.net 2)",
+      "api": "https://www.suboziyuan.net/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 531,
+      "vods": 8,
+      "searchable": true,
+      "origin": "seed",
+      "play_state": "unknown",
+      "consecutive_failures": 0
+    },
+    {
+      "name": "影视 | 电影天堂",
+      "api": "http://caiji.dyttzyapi.com/api.php/provide/vod",
+      "group": "影视",
+      "latency_ms": 571,
+      "vods": 7,
+      "searchable": true,
+      "origin": "[重建]jinenge/tvbox.json",
+      "play_state": "unknown",
+      "consecutive_failures": 0
+    },
+    {
+      "name": "非凡",
+      "api": "http://cj.ffzyapi.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 595,
+      "vods": 8,
+      "searchable": true,
+      "origin": "[重建]gaotianliuyun/0825.json",
+      "play_state": "unknown",
+      "consecutive_failures": 0
+    },
+    {
       "name": "影视 • 星光4K[直连]",
       "api": "https://xkykmovie.com/api/maccms",
       "group": "影视",
@@ -454,6 +608,116 @@
         "综艺",
         "纪录片"
       ],
+      "consecutive_failures": 0
+    },
+    {
+      "name": "百度┃采集",
+      "api": "https://api.apibdzy.com/api.php/provide/vod?ac=list",
+      "group": "综合",
+      "latency_ms": 802,
+      "vods": 2,
+      "searchable": true,
+      "origin": "seed",
+      "play_state": "unknown",
+      "consecutive_failures": 0
+    },
+    {
+      "name": "速播",
+      "api": "https://subocj.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 812,
+      "vods": 8,
+      "searchable": true,
+      "origin": "seed",
+      "play_state": "unknown",
+      "consecutive_failures": 0
+    },
+    {
+      "name": "豪华",
+      "api": "https://haohuazy.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 824,
+      "vods": 8,
+      "searchable": true,
+      "origin": "seed",
+      "play_state": "unknown",
+      "consecutive_failures": 0
+    },
+    {
+      "name": "非凡资源",
+      "api": "https://cj.ffzyapi.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 858,
+      "vods": 8,
+      "searchable": true,
+      "origin": "[重建]tushen6/caiji.json",
+      "play_state": "unknown",
+      "consecutive_failures": 0
+    },
+    {
+      "name": "非凡",
+      "api": "https://api.ffzyapi.com/api.php/provide/vod/",
+      "group": "综合",
+      "latency_ms": 1452,
+      "vods": 8,
+      "searchable": true,
+      "origin": "seed",
+      "play_state": "unknown",
+      "consecutive_failures": 0
+    },
+    {
+      "name": "速博资源",
+      "api": "https://subocaiji.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 1526,
+      "vods": 8,
+      "searchable": true,
+      "origin": "[重建]tushen6/caiji.json",
+      "play_state": "unknown",
+      "consecutive_failures": 0
+    },
+    {
+      "name": "影视 | 建安",
+      "api": "http://154.219.117.232:9981/jacloudapi.php/provide/vod",
+      "group": "影视",
+      "latency_ms": 1568,
+      "vods": 20,
+      "searchable": true,
+      "origin": "seed",
+      "play_state": "unknown",
+      "consecutive_failures": 0
+    },
+    {
+      "name": "lovedan艾旦",
+      "api": "https://lovedan.net/api.php/provide/vod/",
+      "group": "综合",
+      "latency_ms": 2329,
+      "vods": 12,
+      "searchable": true,
+      "origin": "[重建]xiongjian83/19.json",
+      "play_state": "unknown",
+      "consecutive_failures": 0
+    },
+    {
+      "name": "艾旦 | 采集",
+      "api": "https://www.lovedan.net/api.php/provide/vod/",
+      "group": "综合",
+      "latency_ms": 3602,
+      "vods": 12,
+      "searchable": true,
+      "origin": "🚀5-Clun在线",
+      "play_state": "unknown",
+      "consecutive_failures": 0
+    },
+    {
+      "name": "采集影视",
+      "api": "https://dy.7772888.xyz/api.php/tvbox",
+      "group": "影视",
+      "latency_ms": 1435,
+      "vods": 11,
+      "searchable": true,
+      "origin": "[重建]tushen6/caiji.json",
+      "play_state": "unknown",
       "consecutive_failures": 0
     },
     {
@@ -515,6 +779,17 @@
       "group": "综合",
       "latency_ms": 1802,
       "vods": 20,
+      "searchable": true,
+      "origin": "seed",
+      "play_state": "unknown",
+      "consecutive_failures": 0
+    },
+    {
+      "name": "金鹰",
+      "api": "https://jyzyapi.com/provide/vod",
+      "group": "综合",
+      "latency_ms": 135,
+      "vods": 8,
       "searchable": true,
       "origin": "seed",
       "play_state": "ok",

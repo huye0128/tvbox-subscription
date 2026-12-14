@@ -81,10 +81,10 @@
       "bytes": 27518
     },
     {
-      "name": "[自动]gao-0707",
-      "file": "____gao-0707.json",
-      "source": "https://cdn.jsdelivr.net/gh/gaotianliuyun/gao@master/0707.json",
-      "bytes": 457
+      "name": "[重建]qist/0821.json",
+      "file": "____qist_0821.json.json",
+      "source": "https://cdn.jsdelivr.net/gh/qist/tvbox@master/0821.json",
+      "bytes": 21010
     },
     {
       "name": "[重建]katelya77/config.json",
@@ -153,6 +153,12 @@
       "bytes": 51621
     },
     {
+      "name": "月光宝盒(max)",
+      "file": "_____max_.json",
+      "source": "https://cdn.jsdelivr.net/gh/guot55/yg@main/max.json",
+      "bytes": 31205
+    },
+    {
       "name": "Txtv(0326)",
       "file": "Txtv_0326_.json",
       "source": "https://cdn.jsdelivr.net/gh/txtvv/txtv@main/tvbox/0326.json",
@@ -193,6 +199,24 @@
       "file": "OK___2hacc_.json",
       "source": "https://fastly.jsdelivr.net/gh/2hacc/TVBox@main/oktv.json",
       "bytes": 8400
+    },
+    {
+      "name": "[重建]katelya77/config.json",
+      "file": "____katelya77_config.json.json",
+      "source": "https://cdn.jsdelivr.net/gh/katelya77/KatelyaTV@main/config.json",
+      "bytes": 708
+    },
+    {
+      "name": "noimank 多仓",
+      "file": "noimank___.json",
+      "source": "https://cdn.jsdelivr.net/gh/noimank/tvbox@main/tvboxmuti.json",
+      "bytes": 2084
+    },
+    {
+      "name": "[自建]本仓库聚合订阅",
+      "file": "___________.json",
+      "source": "https://fastly.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox.json",
+      "bytes": 14205
     }
   ]
 }

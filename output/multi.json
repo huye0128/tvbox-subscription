@@ -57,16 +57,16 @@
       "name": "[重建]katelya77/config.json"
     },
     {
-      "url": "https://cdn.jsdelivr.net/gh/gaotianliuyun/gao@master/0825.json",
-      "name": "[重建]gaotianliuyun/0825.json"
+      "url": "https://cdn.jsdelivr.net/gh/katelya77/KatelyaTV@main/config.example.json",
+      "name": "[重建]katelya77/config.example.json"
     },
     {
       "url": "https://cdn.jsdelivr.net/gh/cyao2q/files@master/m.json",
       "name": "[自动]files-m"
     },
     {
-      "url": "https://cdn.jsdelivr.net/gh/qist/tvbox@master/0825.json",
-      "name": "[重建]qist/0825.json"
+      "url": "https://cdn.jsdelivr.net/gh/jinenge/tvbox@main/tvbox.json",
+      "name": "[重建]jinenge/tvbox.json"
     },
     {
       "url": "https://cdn.jsdelivr.net/gh/gaotianliuyun/gao@master/0707.json",
@@ -77,8 +77,12 @@
       "name": "饭太硬(极速jsm)"
     },
     {
-      "url": "https://cdn.jsdelivr.net/gh/Lightconer/tvbox-ysc-config@main/output/laoliubei.json",
-      "name": "[重建]Lightconer/laoliubei.json"
+      "url": "https://cdn.jsdelivr.net/gh/gaotianliuyun/gao@master/0707.json",
+      "name": "[自动]gao-0707"
+    },
+    {
+      "url": "https://cdn.jsdelivr.net/gh/tushen6/Tomorrow@master/caiji.json",
+      "name": "[重建]tushen6/caiji.json"
     },
     {
       "url": "https://cdn.jsdelivr.net/gh/qist/tvbox@master/xiaosa/api.json",
@@ -123,6 +127,14 @@
     {
       "url": "https://fastly.jsdelivr.net/gh/2hacc/TVBox@main/oktv.json",
       "name": "OK影视(2hacc)"
+    },
+    {
+      "url": "https://cdn.jsdelivr.net/gh/katelya77/KatelyaTV@main/config.json",
+      "name": "[重建]katelya77/config.json"
+    },
+    {
+      "url": "https://cdn.jsdelivr.net/gh/noimank/tvbox@main/tvboxmuti.json",
+      "name": "noimank 多仓"
     }
   ]
 }
