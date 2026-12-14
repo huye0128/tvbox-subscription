@@ -3,447 +3,347 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="TVBox 订阅聚合器：聚合高星公开视频接口，每日自动探活去重，地址固定，支持 TVBox、影视仓、FongMi。">
-<title>TVBox 订阅聚合器 · 地址固定，每日自动更新</title>
+<meta name="description" content="虎爺 TVBox 全功能精选订阅：230 站全网聚搜、10 项硬门禁、免登秒播置顶，地址固定，每日自动测活剔死链。">
+<title>🐯 虎爺 ┃ TVBox 全功能精选订阅</title>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('tvbox-theme')||''}catch(e){}</script>
 <style>
-:root{--bg:#f5f7fc;--surface:#ffffff;--surface-2:#eef2f8;--text:#172033;--muted:#64748b;--line:#e2e8f0;--primary:#2563eb;--primary-2:#1d4ed8;--primary-bg:#dbeafe;--ok:#15803d;--ok-bg:#dcfce7;--warn:#b45309;--warn-bg:#fef3c7;--bad:#b91c1c;--bad-bg:#fee2e2;--purple:#7c3aed;--purple-bg:#ede9fe;--shadow:0 16px 44px rgba(15,23,42,.08);--radius:16px}
-:root[data-theme="dark"]{--bg:#0b1220;--surface:#111a2b;--surface-2:#182337;--text:#e5edf8;--muted:#94a3b8;--line:#26344a;--primary:#60a5fa;--primary-2:#3b82f6;--primary-bg:#172f55;--ok:#4ade80;--ok-bg:#123524;--warn:#fbbf24;--warn-bg:#3a2a0d;--bad:#f87171;--bad-bg:#3d1717;--purple:#c4b5fd;--purple-bg:#2a2145;--shadow:0 16px 44px rgba(0,0,0,.28)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1220;--surface:#111a2b;--surface-2:#182337;--text:#e5edf8;--muted:#94a3b8;--line:#26344a;--primary:#60a5fa;--primary-2:#3b82f6;--primary-bg:#172f55;--ok:#4ade80;--ok-bg:#123524;--warn:#fbbf24;--warn-bg:#3a2a0d;--bad:#f87171;--bad-bg:#3d1717;--purple:#c4b5fd;--purple-bg:#2a2145;--shadow:0 16px 44px rgba(0,0,0,.28)}}
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:80px}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.65}a{color:var(--primary);text-decoration:none}a:hover{text-decoration:underline}button{font:inherit}.wrap{width:min(1160px,calc(100% - 40px));margin:0 auto}.mono,code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.mono,code{font-size:12px}.url{word-break:break-all;overflow-wrap:anywhere;color:var(--muted)}
-.site-header{position:sticky;top:0;z-index:30;background:var(--surface);border-bottom:1px solid var(--line)}.nav{min-height:64px;display:flex;align-items:center;gap:24px}.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px;color:var(--text);white-space:nowrap}.brand:hover{text-decoration:none}.brand-mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--primary),var(--purple));display:grid;place-items:center;color:#fff;font-size:13px;font-weight:800}.nav-links{display:flex;align-items:center;gap:20px;margin-left:auto;font-size:13px;color:var(--muted)}.nav-links a{color:var(--muted)}.nav-links a:hover{color:var(--primary);text-decoration:none}.nav-actions{display:flex;gap:8px;align-items:center}.icon-btn{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:10px;padding:7px 10px;cursor:pointer;line-height:1}.icon-btn:hover{border-color:var(--primary);color:var(--primary)}.repo-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:7px 11px;color:var(--text);background:var(--surface);font-size:13px}.repo-btn:hover{border-color:var(--primary);text-decoration:none}
-.hero{padding:64px 0 34px;display:grid;grid-template-columns:1.25fr .75fr;gap:36px;align-items:center}.eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--primary);background:var(--primary-bg);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700}.hero h1{font-size:clamp(34px,5vw,54px);line-height:1.12;letter-spacing:-1.5px;margin:18px 0 16px}.hero h1 span{background:linear-gradient(100deg,var(--primary),var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent}.hero p{color:var(--muted);font-size:16px;max-width:640px;margin:0 0 24px}.hero-actions{display:flex;gap:12px;flex-wrap:wrap}.btn{border:1px solid transparent;border-radius:11px;padding:11px 18px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}.btn.primary{background:var(--primary);color:#fff}.btn.primary:hover{background:var(--primary-2);text-decoration:none}.btn.ghost{background:var(--surface);border-color:var(--line);color:var(--text)}.btn.ghost:hover{border-color:var(--primary);text-decoration:none}.hero-tags{display:flex;gap:14px;flex-wrap:wrap;margin-top:22px;color:var(--muted);font-size:12px}.hero-tags span::before{content:"✓";color:var(--ok);font-weight:800;margin-right:5px}
-.hero-panel{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:var(--shadow)}.panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}.panel-title{font-weight:800}.live-pill{display:inline-flex;align-items:center;gap:6px;color:var(--ok);background:var(--ok-bg);border-radius:999px;padding:3px 9px;font-size:11px;font-weight:700}.live-pill i{width:6px;height:6px;border-radius:50%;background:var(--ok)}.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.metric{background:var(--surface-2);border-radius:13px;padding:15px}.metric b{display:block;font-size:24px;line-height:1.2;color:var(--primary)}.metric span{display:block;color:var(--muted);font-size:12px;margin-top:5px}.panel-foot{border-top:1px solid var(--line);margin-top:18px;padding-top:14px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
-section{padding:30px 0}.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:20px}.section-head h2{font-size:25px;letter-spacing:-.5px;margin:0}.section-head p{margin:4px 0 0;color:var(--muted)}.section-kicker{color:var(--primary);font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.step{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px}.step-no{width:30px;height:30px;border-radius:9px;background:var(--primary-bg);color:var(--primary);display:grid;place-items:center;font-weight:800;margin-bottom:14px}.step h3{margin:0 0 6px;font-size:16px}.step p{margin:0;color:var(--muted);font-size:13px}.step code{color:var(--primary)}
-.feed-shell{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}.tabs{display:flex;gap:4px;padding:8px;border-bottom:1px solid var(--line);background:var(--surface-2)}.tab{border:0;background:transparent;color:var(--muted);padding:9px 16px;border-radius:9px;cursor:pointer;font-weight:700}.tab.active{background:var(--surface);color:var(--primary);box-shadow:0 1px 4px rgba(15,23,42,.06)}.tab-panel{display:none;padding:8px 20px}.tab-panel.active{display:block}.feed-row{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:16px 0;border-bottom:1px solid var(--line)}.feed-row:last-child{border-bottom:0}.feed-info{display:flex;align-items:flex-start;gap:10px;min-width:220px}.feed-title{font-weight:700}.feed-desc{color:var(--muted);font-size:12px;margin-top:2px}.feed-tag{flex:none;font-size:10px;font-weight:800;color:var(--primary);background:var(--primary-bg);border-radius:5px;padding:2px 6px;margin-top:2px}.feed-tag.ok{color:var(--ok);background:var(--ok-bg)}.feed-tag.warn{color:var(--warn);background:var(--warn-bg)}.feed-actions{display:flex;align-items:center;gap:10px;min-width:0;flex:1;justify-content:flex-end}.feed-actions code{background:var(--surface-2);border:1px solid var(--line);padding:7px 10px;border-radius:8px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:560px}.copy-btn{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:8px;padding:7px 12px;cursor:pointer;font-size:12px;font-weight:700}.copy-btn:hover{border-color:var(--primary);color:var(--primary)}.copy-btn.small{padding:5px 9px}.format{display:inline-block;color:var(--purple);background:var(--purple-bg);padding:2px 7px;border-radius:6px;font-size:11px;font-weight:700}
-.features{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.feature{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;transition:transform .18s,border-color .18s}.feature:hover{transform:translateY(-3px);border-color:var(--primary)}.feature-icon{width:34px;height:34px;border-radius:10px;background:var(--primary-bg);color:var(--primary);display:grid;place-items:center;font-weight:900;margin-bottom:13px}.feature h3{font-size:15px;margin:0 0 6px}.feature p{font-size:12px;color:var(--muted);margin:0}
-.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.flow-item{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:18px 14px;text-align:center}.flow-item:not(:last-child)::after{content:"→";position:absolute;right:-11px;top:50%;transform:translateY(-50%);color:var(--muted);z-index:2;background:var(--bg);padding:0 2px}.flow-item b{display:block;color:var(--primary);margin-bottom:5px}.flow-item span{font-size:12px;color:var(--muted)}
-.status-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px}.status-bar{height:12px;border-radius:999px;overflow:hidden;display:flex;background:var(--surface-2);margin:14px 0 10px}.seg{display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:800;min-width:2px}.seg.ok{background:var(--ok)}.seg.warn{background:var(--warn)}.seg.bad{background:var(--bad)}.seg.muted{background:var(--muted)}.status-legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:12px}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px}.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}.dot.muted{background:var(--muted)}.status-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:24px 0 12px}.search{flex:1;max-width:360px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);border-radius:9px;padding:9px 12px;outline:none}.search:focus{border-color:var(--primary)}details{border:1px solid var(--line);border-radius:12px;margin-top:12px;background:var(--surface);overflow:hidden}summary{cursor:pointer;padding:15px 18px;font-weight:800;list-style:none;display:flex;align-items:center;justify-content:space-between}summary::-webkit-details-marker{display:none}summary::after{content:"+";color:var(--muted);font-size:18px}details[open] summary::after{content:"−"}details[open] summary{border-bottom:1px solid var(--line)}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:700;background:var(--surface-2);white-space:nowrap}tr:last-child td{border-bottom:0}.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;white-space:nowrap}.badge.ok{color:var(--ok);background:var(--ok-bg)}.badge.warn{color:var(--warn);background:var(--warn-bg)}.badge.bad{color:var(--bad);background:var(--bad-bg)}.badge.muted{color:var(--muted);background:var(--surface-2)}.empty{color:var(--muted);text-align:center;padding:18px}.suggestion-list{list-style:none;margin:0;padding:14px 18px;display:flex;gap:10px;flex-wrap:wrap}.suggestion-list li{background:var(--surface-2);border-radius:8px;padding:7px 10px;display:flex;gap:10px;align-items:center}.suggestion-list span{color:var(--muted);font-size:11px}
-.faq{display:grid;grid-template-columns:1fr 1fr;gap:12px}.faq details{margin:0}.faq summary{font-size:14px}.faq-body{padding:0 18px 18px;color:var(--muted);font-size:13px}.faq-body p{margin:0 0 8px}.faq-body p:last-child{margin:0}.faq-body code{color:var(--primary)}.notice{border:1px solid var(--warn);background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:12px 14px;margin-top:12px;font-size:12px}
-.home-preview{display:grid;grid-template-columns:1.15fr 1fr;gap:18px;align-items:stretch}.home-shot{position:relative;min-height:290px;border-radius:16px;background-size:cover;background-position:center;display:flex;align-items:center;gap:12px;padding:30px 22px;overflow:hidden;border:1px solid var(--line)}.home-badge{position:absolute;top:14px;left:16px;color:#dbe4ff;background:rgba(9,12,28,.6);border:1px solid rgba(255,255,255,.12);padding:5px 10px;border-radius:99px;font-size:11px;font-weight:700}.home-poster{width:92px;min-width:92px;height:138px;border-radius:9px;background:linear-gradient(160deg,#313a5e,#161c33);border:1px solid rgba(255,255,255,.1);box-shadow:0 12px 26px rgba(0,0,0,.38)}.home-notes{display:grid;gap:10px}.home-notes>div{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:13px 15px}.home-notes b{display:block;font-size:13px;margin-bottom:3px}.home-notes span{font-size:12px;color:var(--muted);line-height:1.55}
-.footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);font-size:12px}.footer-inner{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-@media(max-width:920px){.home-preview{grid-template-columns:1fr}.hero{grid-template-columns:1fr;padding-top:44px}.hero-panel{max-width:620px}.features{grid-template-columns:repeat(2,1fr)}.feed-row{align-items:flex-start;flex-direction:column}.feed-actions{width:100%;justify-content:flex-start}.feed-actions code{max-width:none;flex:1}.flow{grid-template-columns:repeat(3,1fr)}.flow-item:nth-child(3)::after{display:none}}
-@media(max-width:680px){.wrap{width:min(100% - 28px,1160px)}.nav-links{display:none}.nav{gap:10px}.repo-btn span{display:none}.hero{padding-top:34px}.hero h1{letter-spacing:-.8px}.steps{grid-template-columns:1fr}.features{grid-template-columns:1fr 1fr;gap:10px}.feature{padding:16px}.flow{grid-template-columns:1fr 1fr}.flow-item::after{display:none}.faq{grid-template-columns:1fr}.section-head h2{font-size:22px}.tab-panel{padding:6px 12px}.feed-actions{flex-wrap:wrap}.feed-actions code{width:100%;flex:auto}.metric b{font-size:21px}.status-toolbar{align-items:stretch;flex-direction:column}.search{max-width:none}.footer-inner{flex-direction:column}}
+:root{--bg:#f5f7fc;--surface:#fff;--surface-2:#eef2f8;--text:#172033;--muted:#64748b;--line:#e2e8f0;--primary:#c2410c;--primary-2:#9a3412;--primary-bg:#ffedd5;--ok:#15803d;--ok-bg:#dcfce7;--warn:#b45309;--warn-bg:#fef3c7;--purple:#7c3aed;--purple-bg:#ede9fe;--shadow:0 16px 44px rgba(15,23,42,.08);--radius:16px}
+:root[data-theme="dark"]{--bg:#0b1220;--surface:#111a2b;--surface-2:#182337;--text:#e5edf8;--muted:#94a3b8;--line:#26344a;--primary:#fb923c;--primary-2:#f97316;--primary-bg:#3a2314;--ok:#4ade80;--ok-bg:#123524;--warn:#fbbf24;--warn-bg:#3a2a0d;--purple:#c4b5fd;--purple-bg:#2a2145;--shadow:0 16px 44px rgba(0,0,0,.28)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1220;--surface:#111a2b;--surface-2:#182337;--text:#e5edf8;--muted:#94a3b8;--line:#26344a;--primary:#fb923c;--primary-2:#f97316;--primary-bg:#3a2314;--ok:#4ade80;--ok-bg:#123524;--warn:#fbbf24;--warn-bg:#3a2a0d;--purple:#c4b5fd;--purple-bg:#2a2145;--shadow:0 16px 44px rgba(0,0,0,.28)}}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:80px}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.65}a{color:var(--primary);text-decoration:none}a:hover{text-decoration:underline}button{font:inherit}.wrap{width:min(1160px,calc(100% - 40px));margin:0 auto}.mono,code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}.url{word-break:break-all;overflow-wrap:anywhere;color:var(--muted)}
+.site-header{position:sticky;top:0;z-index:30;background:var(--surface);border-bottom:1px solid var(--line)}.nav{min-height:64px;display:flex;align-items:center;gap:24px}.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px;color:var(--text);white-space:nowrap}.brand:hover{text-decoration:none}.brand-mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--primary),var(--purple));display:grid;place-items:center;font-size:15px}.nav-links{display:flex;align-items:center;gap:20px;margin-left:auto;font-size:13px;color:var(--muted)}.nav-links a{color:var(--muted)}.nav-links a:hover{color:var(--primary);text-decoration:none}.nav-actions{display:flex;gap:8px;align-items:center}.icon-btn,.repo-btn{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:10px;padding:7px 11px;cursor:pointer;font-size:13px}.icon-btn:hover,.repo-btn:hover{border-color:var(--primary);color:var(--primary);text-decoration:none}
+.hero{padding:60px 0 30px}.hero-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:36px;align-items:center}.eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--primary);background:var(--primary-bg);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700}.hero h1{font-size:clamp(34px,5vw,54px);line-height:1.12;letter-spacing:-1.5px;margin:18px 0 16px}.hero h1 span{background:linear-gradient(100deg,var(--primary),var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent}.hero p{color:var(--muted);font-size:16px;max-width:640px;margin:0 0 24px}.hero-actions{display:flex;gap:12px;flex-wrap:wrap}.btn{border:1px solid transparent;border-radius:11px;padding:11px 18px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}.btn.primary{background:var(--primary);color:#fff}.btn.primary:hover{background:var(--primary-2);text-decoration:none}.btn.ghost{background:var(--surface);border-color:var(--line);color:var(--text)}.btn.ghost:hover{border-color:var(--primary);text-decoration:none}.hero-tags{display:flex;gap:14px;flex-wrap:wrap;margin-top:22px;color:var(--muted);font-size:12px}.hero-tags span::before{content:"✓";color:var(--ok);font-weight:800;margin-right:5px}
+.hero-panel{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:var(--shadow)}.panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}.panel-title{font-weight:800}.live-pill{display:inline-flex;align-items:center;gap:6px;color:var(--ok);background:var(--ok-bg);border-radius:999px;padding:3px 9px;font-size:11px;font-weight:700}.live-pill i{width:6px;height:6px;border-radius:50%;background:var(--ok)}.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.metric{background:var(--surface-2);border-radius:13px;padding:15px}.metric b{display:block;font-size:24px;line-height:1.2;color:var(--primary)}.metric span{display:block;color:var(--muted);font-size:12px;margin-top:5px}.panel-foot{border-top:1px solid var(--line);margin-top:18px;padding-top:14px;color:var(--muted);font-size:11px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+section{padding:30px 0}.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:20px}.section-head h2{font-size:25px;letter-spacing:-.5px;margin:0}.section-head p{margin:4px 0 0;color:var(--muted)}.section-kicker{color:var(--primary);font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.step{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px}.step-no{width:30px;height:30px;border-radius:9px;background:var(--primary-bg);color:var(--primary);display:grid;place-items:center;font-weight:800;margin-bottom:14px}.step h3{margin:0 0 6px;font-size:16px}.step p{margin:0;color:var(--muted);font-size:13px}
+.feed-shell{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}.tabs{display:flex;gap:4px;padding:8px;border-bottom:1px solid var(--line);background:var(--surface-2);flex-wrap:wrap}.tab{border:0;background:transparent;color:var(--muted);padding:9px 16px;border-radius:9px;cursor:pointer;font-weight:700}.tab.active{background:var(--surface);color:var(--primary);box-shadow:0 1px 4px rgba(15,23,42,.06)}.tab-panel{display:none;padding:8px 20px}.tab-panel.active{display:block}.feed-row{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:15px 0;border-bottom:1px solid var(--line)}.feed-row:last-child{border-bottom:0}.feed-info{display:flex;align-items:flex-start;gap:10px;min-width:220px}.feed-title{font-weight:700}.feed-desc{color:var(--muted);font-size:12px;margin-top:2px}.feed-tag{flex:none;font-size:10px;font-weight:800;color:var(--primary);background:var(--primary-bg);border-radius:5px;padding:2px 6px;margin-top:2px}.feed-tag.ok{color:var(--ok);background:var(--ok-bg)}.feed-tag.warn{color:var(--warn);background:var(--warn-bg)}.feed-actions{display:flex;align-items:center;gap:10px;min-width:0;flex:1;justify-content:flex-end}.feed-actions code{background:var(--surface-2);border:1px solid var(--line);padding:7px 10px;border-radius:8px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:520px}.copy-btn{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:8px;padding:7px 12px;cursor:pointer;font-size:12px;font-weight:700}.copy-btn:hover{border-color:var(--primary);color:var(--primary)}.hint{color:var(--muted);font-size:12px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px}.card h3{margin:0 0 10px;font-size:16px}.card p{margin:0;color:var(--muted);font-size:13px}.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.flow-step{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px}.flow-step b{color:var(--primary)}
+.data-shell{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px}#status-search{width:100%;max-width:320px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);border-radius:9px;padding:9px 12px;margin-bottom:14px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:12px;font-weight:700}tr:last-child td{border-bottom:0}.empty{color:var(--muted);text-align:center;padding:24px}
+details{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 20px;margin-top:14px}summary{cursor:pointer;font-weight:700}details p,details li{color:var(--muted);font-size:13px}ul.suggestion-list{padding-left:18px}.faq{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:6px 22px}.faq details{border:0;border-bottom:1px solid var(--line);border-radius:0;padding:14px 0}.faq details:last-child{border-bottom:0}
+footer{padding:34px 0 60px;color:var(--muted);font-size:12px;text-align:center;border-top:1px solid var(--line);margin-top:30px}
+@media(max-width:900px){.hero,.grid-2{grid-template-columns:1fr}.steps,.flow{grid-template-columns:1fr}.nav-links{display:none}.feed-row{flex-direction:column;align-items:stretch}.feed-actions{justify-content:flex-start}.feed-actions code{max-width:100%}}
 </style>
 </head>
-<body>
-<header class="site-header">
-  <div class="wrap nav">
-    <a class="brand" href="#top"><span class="brand-mark">TV</span><span>TVBox 订阅聚合器</span></a>
-    <nav class="nav-links">
-      <a href="#start">快速开始</a><a href="#feeds">订阅地址</a><a href="#features">功能</a><a href="#status">状态</a><a href="#faq">常见问题</a>
-    </nav>
-    <div class="nav-actions">
-      <button class="icon-btn" type="button" data-theme-toggle aria-label="切换主题">主题</button>
-      <a class="repo-btn" href="https://github.com/huye0128/tvbox-subscription" target="_blank" rel="noopener">GitHub <span>huye0128/tvbox-subscription</span></a>
+<body id="top">
+<header class="site-header"><div class="wrap nav">
+  <a class="brand" href="#top"><span class="brand-mark">🐯</span>虎爺 TVBox</a>
+  <nav class="nav-links"><a href="#start">快速开始</a><a href="#sub">订阅地址</a><a href="#features">核心优势</a><a href="#arch">接口构成</a><a href="#faq">常见问题</a></nav>
+  <div class="nav-actions"><button class="icon-btn" data-theme-toggle type="button">主题</button><a class="repo-btn" href="https://github.com/huye0128/tvbox-subscription" target="_blank" rel="noopener">GitHub <span>huye0128/tvbox-subscription</span></a></div>
+</div></header>
+
+<main>
+<section class="hero"><div class="wrap hero-grid">
+  <div>
+    <span class="eyebrow">🐯 虎爺 · 免登秒播 · 全网聚搜</span>
+    <h1>一个地址，<br><span>搞定 TVBox。</span></h1>
+    <p>以牛虎架构为骨架，融合社区优秀项目与本仓库双轮实测接口。230 站全网聚搜、10 项硬门禁自动剔死链，地址固定，配一次长期可用。</p>
+    <div class="hero-actions">
+      <button class="btn primary" type="button" data-copy="https://gh-proxy.org/https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/1.json">复制主订阅地址</button>
+      <a class="btn ghost" href="#sub">查看全部订阅</a>
     </div>
+    <div class="hero-tags"><span>230 站聚搜</span><span>10 项硬门禁</span><span>免登秒播置顶</span><span>单 Spider 自托管</span></div>
   </div>
-</header>
-
-<main id="top" class="wrap">
-  <div class="hero">
-    <div class="hero-copy">
-      <span class="eyebrow">TVBox / 影视仓 / FongMi 通用</span>
-      <h1>一个地址，<br><span>搞定 TVBox。</span></h1>
-      <p>聚合 GitHub 高星项目的公开视频接口，每日自动探活、去重、分类。多仓聚合、地址固定，配一次即可长期使用。</p>
-      <div class="hero-actions">
-        <button class="btn primary" type="button" data-copy="https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/multi.json">复制多仓配置地址</button>
-        <a class="btn ghost" href="#feeds">查看全部订阅</a>
-      </div>
-      <div class="hero-tags"><span>播放实拉 · 三档订阅 · 漏跑补刷</span><span>CDN 优先选路</span><span>发布前 20 项门禁</span><span>内置直播</span></div>
+  <aside class="hero-panel">
+    <div class="panel-head"><span class="panel-title">实时运行状态</span><span class="live-pill"><i></i>LIVE</span></div>
+    <div class="metric-grid">
+      <div class="metric"><b>230</b><span>精选站源</span></div>
+      <div class="metric"><b>208</b><span>可搜索站点</span></div>
+      <div class="metric"><b>10 / 10</b><span>门禁全过</span></div>
+      <div class="metric"><b>2010</b><span>直播频道</span></div>
     </div>
-    <aside class="hero-panel" aria-label="实时状态">
-      <div class="panel-head"><span class="panel-title">实时运行状态</span><span class="live-pill"><i></i>自动巡检</span></div>
-      <div class="metric-grid">
-        <div class="metric"><b>32 / 32</b><span>上游配置可用</span></div>
-        <div class="metric"><b>18 / 213</b><span>视频接口可用</span></div>
-        <div class="metric"><b>18</b><span>订阅内置站点</span></div>
-        <div class="metric"><b>1615</b><span>直播频道</span></div>
-      </div>
-      <div class="panel-foot"><span title="UTC 2026-12-14 02:10:47 UTC">更新：2026-12-14 10:10（北京时间）</span><span>播放实拉 13/18</span><span>门禁 30 / 30</span></div>
-    </aside>
+    <div class="panel-foot"><span>更新：2026-12-14 10:10（北京时间）</span><span title="UTC 2026-12-14 02:10:47 UTC">最近更新 2026-12-14 10:10（北京时间）</span></div>
+  </aside>
+</div></section>
+
+<section id="start"><div class="wrap">
+  <div class="section-head"><div><div class="section-kicker">QUICK START</div><h2>三步开始使用</h2><p>不需要注册，不需要额外配置。</p></div></div>
+  <div class="steps">
+    <div class="step"><div class="step-no">1</div><h3>复制订阅地址</h3><p>推荐使用「主力单仓」，一次加载 230 站聚搜与内置直播。点击上方按钮即可复制。</p></div>
+    <div class="step"><div class="step-no">2</div><h3>粘贴到配置地址</h3><p>打开 TVBox / 影视仓 / FongMi，进入「设置 → 配置地址」，粘贴并保存。</p></div>
+    <div class="step"><div class="step-no">3</div><h3>打开即用</h3><p>点播、4K 网盘与直播均已内置。之后每天自动更新，地址不用再改。</p></div>
   </div>
+</div></section>
 
-  <section id="start">
-    <div class="section-head"><div><div class="section-kicker">Quick start</div><h2>三步开始使用</h2><p>不需要注册，不需要额外配置。</p></div></div>
-    <div class="steps">
-      <div class="step"><div class="step-no">1</div><h3>复制订阅地址</h3><p>推荐使用「多仓聚合」，一次加载全部有效上游。点击上方按钮即可复制。</p></div>
-      <div class="step"><div class="step-no">2</div><h3>粘贴到配置地址</h3><p>打开 TVBox / 影视仓 / FongMi，进入「设置 → 配置地址」，粘贴并保存。</p></div>
-      <div class="step"><div class="step-no">3</div><h3>打开即用</h3><p>点播与直播均已内置。之后每天自动更新，地址不用再改。</p></div>
+<section id="sub"><div class="wrap">
+  <div class="section-head"><div><div class="section-kicker">SUBSCRIPTION</div><h2>订阅地址</h2><p>按用途选择，所有地址固定不变。CDN 国内可达性好，raw 无缓存即时生效。</p></div></div>
+  <div class="feed-shell">
+    <div class="tabs">
+      <button class="tab active" data-tab="config" type="button">配置地址</button>
+      <button class="tab" data-tab="live" type="button">直播地址</button>
+      <button class="tab" data-tab="upstream" type="button">上游分发</button>
     </div>
-  </section>
-
-  <section id="feeds">
-    <div class="section-head"><div><div class="section-kicker">Subscription</div><h2>订阅地址</h2><p>按用途选择，所有地址固定不变。</p></div></div>
-    <div class="feed-shell">
-      <div class="tabs" role="tablist">
-        <button class="tab active" type="button" data-tab="config" role="tab">配置地址</button>
-        <button class="tab" type="button" data-tab="live" role="tab">直播地址</button>
-        <button class="tab" type="button" data-tab="upstream" role="tab">上游分发</button>
-      </div>
-      <div class="tab-panel active" id="tab-config" role="tabpanel">
-        
+    <div class="tab-panel active" id="tab-config">
         <div class="feed-row">
-          <div class="feed-info"><span class="feed-tag ok">推荐</span><div><div class="feed-title">单仓精选（推荐）</div><div class="feed-desc">综合排位前 24 名，首屏快、搜索不卡，内置直播</div></div></div>
-          <div class="feed-actions"><code title="https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox-current.json">https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox-current.json</code><button class="copy-btn" type="button" data-copy="https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox-current.json">复制</button></div>
+          <div class="feed-info"><span class="feed-tag ok">推荐</span><div><div class="feed-title">🐯 主力单仓（推荐）</div><div class="feed-desc">230 站全网聚搜 · 免登秒播 · 内置 4K 网盘与直播</div></div></div>
+          <div class="feed-actions"><code title="https://gh-proxy.org/https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/1.json">https://gh-proxy.org/https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/1.json</code><button class="copy-btn" type="button" data-copy="https://gh-proxy.org/https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/1.json">复制</button></div>
         </div>
         <div class="feed-row">
-          <div class="feed-info"><span class="feed-tag ok">最快</span><div><div class="feed-title">单仓极速</div><div class="feed-desc">综合排位前 12 名，打开最快</div></div></div>
-          <div class="feed-actions"><code title="https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox-fast.json">https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox-fast.json</code><button class="copy-btn" type="button" data-copy="https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox-fast.json">复制</button></div>
+          <div class="feed-info"><span class="feed-tag ">备用</span><div><div class="feed-title">主力单仓 · jsDelivr</div><div class="feed-desc">备用加速线路，国内可达性更好</div></div></div>
+          <div class="feed-actions"><code title="https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/1.json">https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/1.json</code><button class="copy-btn" type="button" data-copy="https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/1.json">复制</button></div>
         </div>
         <div class="feed-row">
-          <div class="feed-info"><div><div class="feed-title">单仓兼容（老设备）</div><div class="feed-desc">剔除诊断字段与外链资源，兼容旧内核 / SSL 报错</div></div></div>
-          <div class="feed-actions"><code title="https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox-compat.json">https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox-compat.json</code><button class="copy-btn" type="button" data-copy="https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox-compat.json">复制</button></div>
+          <div class="feed-info"><span class="feed-tag ">直连</span><div><div class="feed-title">主力单仓 · raw</div><div class="feed-desc">GitHub 原始直连，无缓存更新即时</div></div></div>
+          <div class="feed-actions"><code title="https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/1.json">https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/1.json</code><button class="copy-btn" type="button" data-copy="https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/1.json">复制</button></div>
         </div>
         <div class="feed-row">
-          <div class="feed-info"><span class="feed-tag ">网盘</span><div><div class="feed-title">网盘增强（配置中心）</div><div class="feed-desc">第2位配置中心，扫码授权阿里/夸克/UC 网盘源</div></div></div>
-          <div class="feed-actions"><code title="https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox-pan.json">https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox-pan.json</code><button class="copy-btn" type="button" data-copy="https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox-pan.json">复制</button></div>
+          <div class="feed-info"><span class="feed-tag ">多仓</span><div><div class="feed-title">精选多仓聚合 tv8.json</div><div class="feed-desc">16 线 · 适用影视仓 TV / 月光宝盒 / FongMi 多仓</div></div></div>
+          <div class="feed-actions"><code title="https://gh-proxy.org/https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/tv8.json">https://gh-proxy.org/https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/tv8.json</code><button class="copy-btn" type="button" data-copy="https://gh-proxy.org/https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/tv8.json">复制</button></div>
         </div>
         <div class="feed-row">
-          <div class="feed-info"><span class="feed-tag ">全量</span><div><div class="feed-title">单仓全量</div><div class="feed-desc">全部探活站点，资源最全但首屏较慢</div></div></div>
-          <div class="feed-actions"><code title="https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox-full.json">https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox-full.json</code><button class="copy-btn" type="button" data-copy="https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox-full.json">复制</button></div>
+          <div class="feed-info"><span class="feed-tag ">天梯</span><div><div class="feed-title">主流大仓天梯 自用仓库.txt</div><div class="feed-desc">22 线 · 一键切换一线大仓</div></div></div>
+          <div class="feed-actions"><code title="https://gh-proxy.org/https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/%E8%87%AA%E7%94%A8%E4%BB%93%E5%BA%93.txt">https://gh-proxy.org/https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/%E8%87%AA%E7%94%A8%E4%BB%93%E5%BA%93.txt</code><button class="copy-btn" type="button" data-copy="https://gh-proxy.org/https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/%E8%87%AA%E7%94%A8%E4%BB%93%E5%BA%93.txt">复制</button></div>
         </div>
         <div class="feed-row">
-          <div class="feed-info"><div><div class="feed-title">多仓聚合</div><div class="feed-desc">一次加载全部上游，站点多、首屏较慢</div></div></div>
-          <div class="feed-actions"><code title="https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/multi.json">https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/multi.json</code><button class="copy-btn" type="button" data-copy="https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/multi.json">复制</button></div>
+          <div class="feed-info"><span class="feed-tag ">兼容</span><div><div class="feed-title">老盒子兼容档 tvbox-compat.json</div><div class="feed-desc">精简根字段，兼容旧内核 / SSL 报错</div></div></div>
+          <div class="feed-actions"><code title="https://gh-proxy.org/https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/tvbox-compat.json">https://gh-proxy.org/https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/tvbox-compat.json</code><button class="copy-btn" type="button" data-copy="https://gh-proxy.org/https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/tvbox-compat.json">复制</button></div>
+        </div></div>
+    <div class="tab-panel" id="tab-live">
+        <div class="feed-row">
+          <div class="feed-info"><span class="feed-tag ok">推荐</span><div><div class="feed-title">独立直播 TXT</div><div class="feed-desc">live.txt · 2010 条直播流，带 #genre# 分组</div></div></div>
+          <div class="feed-actions"><code title="https://gh-proxy.org/https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/live.txt">https://gh-proxy.org/https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/live.txt</code><button class="copy-btn" type="button" data-copy="https://gh-proxy.org/https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/live.txt">复制</button></div>
         </div>
         <div class="feed-row">
-          <div class="feed-info"><div><div class="feed-title">多仓聚合 · raw</div><div class="feed-desc">实时无缓存，更新即时</div></div></div>
-          <div class="feed-actions"><code title="https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/multi.json">https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/multi.json</code><button class="copy-btn" type="button" data-copy="https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/multi.json">复制</button></div>
-        </div>
-        <div class="feed-row">
-          <div class="feed-info"><span class="feed-tag ok">稳定</span><div><div class="feed-title">多仓精选</div><div class="feed-desc">仅手录稳定源，集合不漂移</div></div></div>
-          <div class="feed-actions"><code title="https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/multi-manual.json">https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/multi-manual.json</code><button class="copy-btn" type="button" data-copy="https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/multi-manual.json">复制</button></div>
-        </div>
-        <div class="feed-row">
-          <div class="feed-info"><div><div class="feed-title">多仓精选 · raw</div><div class="feed-desc">精选集合的 raw 版本</div></div></div>
-          <div class="feed-actions"><code title="https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/multi-manual.json">https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/multi-manual.json</code><button class="copy-btn" type="button" data-copy="https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/multi-manual.json">复制</button></div>
-        </div>
-        <div class="notice">CDN 地址国内可达性更好；raw 地址无缓存、更新即时。遇到 CDN 缓存延迟时，可临时换用 raw。</div>
-      </div>
-      <div class="tab-panel" id="tab-live" role="tabpanel">
-        
-        <div class="feed-row">
-          <div class="feed-info"><span class="feed-tag ok">推荐</span><div><div class="feed-title">M3U 直播源</div><div class="feed-desc">带 group-title，FongMi / 影视仓首选</div></div></div>
+          <div class="feed-info"><div><div class="feed-title">M3U 直播源</div><div class="feed-desc">带 group-title，FongMi / 影视仓首选</div></div></div>
           <div class="feed-actions"><code title="https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live.m3u">https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live.m3u</code><button class="copy-btn" type="button" data-copy="https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live.m3u">复制</button></div>
+        </div>
+        <div class="feed-row">
+          <div class="feed-info"><span class="feed-tag warn">排障</span><div><div class="feed-title">极简 TXT</div><div class="feed-desc">约 40 频道，排障首选</div></div></div>
+          <div class="feed-actions"><code title="https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live-mini.txt">https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live-mini.txt</code><button class="copy-btn" type="button" data-copy="https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live-mini.txt">复制</button></div>
         </div>
         <div class="feed-row">
           <div class="feed-info"><span class="feed-tag warn">排障</span><div><div class="feed-title">极简 M3U</div><div class="feed-desc">约 5 KB / 40 频道，排障首选</div></div></div>
           <div class="feed-actions"><code title="https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live-mini.m3u">https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live-mini.m3u</code><button class="copy-btn" type="button" data-copy="https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live-mini.m3u">复制</button></div>
+        </div></div>
+    <div class="tab-panel" id="tab-upstream">
+        <div class="feed-row">
+          <div class="feed-info"><span class="feed-tag ok">推荐</span><div><div class="feed-title">主力单仓 1.json</div><div class="feed-desc">给上游聚合器读取的单仓配置</div></div></div>
+          <div class="feed-actions"><code title="https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/1.json">https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/1.json</code><button class="copy-btn" type="button" data-copy="https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/1.json">复制</button></div>
         </div>
         <div class="feed-row">
-          <div class="feed-info"><div><div class="feed-title">TXT 直播源</div><div class="feed-desc">#genre# 分组格式</div></div></div>
-          <div class="feed-actions"><code title="https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live.txt">https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live.txt</code><button class="copy-btn" type="button" data-copy="https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live.txt">复制</button></div>
+          <div class="feed-info"><div><div class="feed-title">多仓聚合 tv8.json</div><div class="feed-desc">16 线多仓，供影视仓类客户端加载</div></div></div>
+          <div class="feed-actions"><code title="https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tv8.json">https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tv8.json</code><button class="copy-btn" type="button" data-copy="https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tv8.json">复制</button></div>
         </div>
         <div class="feed-row">
-          <div class="feed-info"><div><div class="feed-title">极简 TXT</div><div class="feed-desc">约 3.4 KB / 40 频道</div></div></div>
-          <div class="feed-actions"><code title="https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live-mini.txt">https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live-mini.txt</code><button class="copy-btn" type="button" data-copy="https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live-mini.txt">复制</button></div>
+          <div class="feed-info"><div><div class="feed-title">大仓天梯 自用仓库.txt</div><div class="feed-desc">22 线，一键切换一线大仓</div></div></div>
+          <div class="feed-actions"><code title="https://gh-proxy.org/https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/%E8%87%AA%E7%94%A8%E4%BB%93%E5%BA%93.txt">https://gh-proxy.org/https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/%E8%87%AA%E7%94%A8%E4%BB%93%E5%BA%93.txt</code><button class="copy-btn" type="button" data-copy="https://gh-proxy.org/https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/%E8%87%AA%E7%94%A8%E4%BB%93%E5%BA%93.txt">复制</button></div>
         </div>
-        <div class="notice"><b>「直播地址」栏只填 M3U / TXT。</b>不要把 <code>live.json</code> 填进去，它会导致 FongMi 分组全空；<code>live.json</code> 只用于单仓配置的 <code>lives</code> 字段。切换地址后请清缓存或重启 App。</div>
-      </div>
-      <div class="tab-panel" id="tab-upstream" role="tabpanel">
-        <div class="table-wrap"><table><thead><tr><th>填进哪一栏</th><th>格式 / 说明</th><th>地址</th><th></th></tr></thead><tbody>
-          <tr data-search="配置地址(多仓) 一次加载全部有效上游配置，推荐 https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/multi.json"><td>配置地址(多仓)</td><td><span class="format">tvbox-multi</span><div class="feed-desc">一次加载全部有效上游配置，推荐</div></td><td class="mono url">https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/multi.json</td><td><button class="copy-btn small" type="button" data-copy="https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/multi.json">复制</button></td></tr>
-          <tr data-search="配置地址(多仓) 仅手录稳定源，不受自动发现漂移影响 https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/multi-manual.json"><td>配置地址(多仓)</td><td><span class="format">tvbox-multi</span><div class="feed-desc">仅手录稳定源，不受自动发现漂移影响</div></td><td class="mono url">https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/multi-manual.json</td><td><button class="copy-btn small" type="button" data-copy="https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/multi-manual.json">复制</button></td></tr>
-          <tr data-search="配置地址(单仓) 综合排位前 10 个优质站点（推荐），内置直播 https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox-current.json"><td>配置地址(单仓)</td><td><span class="format">tvbox-single</span><div class="feed-desc">综合排位前 10 个优质站点（推荐），内置直播</div></td><td class="mono url">https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox-current.json</td><td><button class="copy-btn small" type="button" data-copy="https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox-current.json">复制</button></td></tr>
-          <tr data-search="配置地址(单仓) 全部 18 个探活站点，资源最全但首屏较慢 https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox-full.json"><td>配置地址(单仓)</td><td><span class="format">tvbox-single</span><div class="feed-desc">全部 18 个探活站点，资源最全但首屏较慢</div></td><td class="mono url">https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox-full.json</td><td><button class="copy-btn small" type="button" data-copy="https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox-full.json">复制</button></td></tr>
-          <tr data-search="配置地址(单仓) 综合排位前 4 名，首屏最快 https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox-fast.json"><td>配置地址(单仓)</td><td><span class="format">tvbox-single</span><div class="feed-desc">综合排位前 4 名，首屏最快</div></td><td class="mono url">https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox-fast.json</td><td><button class="copy-btn small" type="button" data-copy="https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox-fast.json">复制</button></td></tr>
-          <tr data-search="直播地址 净化后的 1615 频道 / #genre# 分组 https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live.txt"><td>直播地址</td><td><span class="format">tvbox-live-txt</span><div class="feed-desc">净化后的 1615 频道 / #genre# 分组</div></td><td class="mono url">https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live.txt</td><td><button class="copy-btn small" type="button" data-copy="https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live.txt">复制</button></td></tr>
-          <tr data-search="直播地址 极简诊断源，2 分组 40 频道 https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live-mini.txt"><td>直播地址</td><td><span class="format">tvbox-live-txt</span><div class="feed-desc">极简诊断源，2 分组 40 频道</div></td><td class="mono url">https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live-mini.txt</td><td><button class="copy-btn small" type="button" data-copy="https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live-mini.txt">复制</button></td></tr>
-          <tr data-search="直播地址 带 group-title 的 m3u 版本 https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live.m3u"><td>直播地址</td><td><span class="format">m3u</span><div class="feed-desc">带 group-title 的 M3U 版本</div></td><td class="mono url">https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live.m3u</td><td><button class="copy-btn small" type="button" data-copy="https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live.m3u">复制</button></td></tr>
-          <tr data-search="直播地址 极简源的 m3u 版本，5 kb，排障首选 https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live-mini.m3u"><td>直播地址</td><td><span class="format">m3u</span><div class="feed-desc">极简源的 M3U 版本，5 KB，排障首选</div></td><td class="mono url">https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live-mini.m3u</td><td><button class="copy-btn small" type="button" data-copy="https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live-mini.m3u">复制</button></td></tr>
-          <tr data-search="给聚合器读取 本文件，索引用 https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/upstream.json"><td>给聚合器读取</td><td><span class="format">tvbox-upstream-card/1</span><div class="feed-desc">本文件，索引用</div></td><td class="mono url">https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/upstream.json</td><td><button class="copy-btn small" type="button" data-copy="https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/upstream.json">复制</button></td></tr></tbody></table></div>
-        <div class="notice"><code>upstream.json</code> 是给其他聚合器读取的索引文件，<b>不是 TVBox 配置</b>，不要填进「配置地址」。</div>
-      </div>
-    </div>
-  </section>
+        <div class="feed-row">
+          <div class="feed-info"><div><div class="feed-title">多仓兼容 multi.json</div><div class="feed-desc">旧版多仓格式，仅兼容历史聚合器</div></div></div>
+          <div class="feed-actions"><code title="https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/multi.json">https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/multi.json</code><button class="copy-btn" type="button" data-copy="https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/multi.json">复制</button></div>
+        </div>
+        <div class="feed-row">
+          <div class="feed-info"><span class="feed-tag ">raw</span><div><div class="feed-title">多仓兼容 · raw</div><div class="feed-desc">实时无缓存，更新即时</div></div></div>
+          <div class="feed-actions"><code title="https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/multi.json">https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/multi.json</code><button class="copy-btn" type="button" data-copy="https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/multi.json">复制</button></div>
+        </div>
+        <div class="feed-row">
+          <div class="feed-info"><span class="feed-tag warn">索引</span><div><div class="feed-title">给聚合器读取</div><div class="feed-desc">本仓库全部固定订阅地址的索引文件，不是 TVBox 配置</div></div></div>
+          <div class="feed-actions"><code title="https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/upstream.json">https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/upstream.json</code><button class="copy-btn" type="button" data-copy="https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/upstream.json">复制</button></div>
+        </div><p class="hint">索引格式：<code>tvbox-upstream-card/1</code></p></div>
+  </div>
+  <details><summary>直播地址填哪个？为什么不建议填 live.json</summary>
+    <p>「直播地址」栏只填 M3U / TXT。<b>不要把 <code>live.json</code> 填进去</b>，它会导致 FongMi 分组全空；<code>live.json</code> 只用于单仓配置的 <code>lives</code> 字段。切换地址后请清缓存或重启 App。</p>
+  </details>
+</div></section>
 
-  <section id="features">
-    <div class="section-head"><div><div class="section-kicker">Features</div><h2>为什么用它</h2><p>从发现、探活到发布，每一步都有保护。</p></div></div>
-    <div class="features">
-      <div class="feature"><div class="feature-icon">1</div><h3>多仓聚合</h3><p>全量、精选、单仓、快速四种订阅，按需选择。</p></div>
-      <div class="feature"><div class="feature-icon">2</div><h3>每日探活</h3><p>真实 CMS 请求验证，失效接口自动剔除。</p></div>
-      <div class="feature"><div class="feature-icon">3</div><h3>CDN 选路</h3><p>逐源实测 raw 与镜像，优先选择可用线路。</p></div>
-      <div class="feature"><div class="feature-icon">4</div><h3>直播净化</h3><p>去掉时间戳伪分组，主力央视频道置顶。</p></div>
-      <div class="feature"><div class="feature-icon">5</div><h3>20 项门禁</h3><p>发布前硬校验，坏配置不会推送给客户端。</p></div>
-      <div class="feature"><div class="feature-icon">6</div><h3>自动发现</h3><p>按 star 排名持续发现新的高星上游仓库。</p></div>
-      <div class="feature"><div class="feature-icon">7</div><h3>快照回退</h3><p>临时抓取失败沿用上次成功配置，不突然消失。</p></div>
-      <div class="feature"><div class="feature-icon">8</div><h3>历史追溯</h3><p>记录连续失败与域名建议，方便定位坏源。</p></div>
-    </div>
-  </section>
+<section id="features"><div class="wrap">
+  <div class="section-head"><div><div class="section-kicker">WHY IT WORKS</div><h2>为什么用它</h2><p>从发现、探活到发布，每一步都有保护。</p></div></div>
+  <div class="grid-2">
+    <div class="card"><h3>免登秒播置顶</h3><p>前 20 席位锁定免扫码在线即开即播站；#1 配置中心一码授权即可看 4K 原画。</p></div>
+    <div class="card"><h3>全网聚搜大满贯</h3><p>162 站开启聚搜换源、208 站可搜索，叠加 33 条实测 CMS 采集站兜底。</p></div>
+    <div class="card"><h3>本地基线 + 自托管 Spider</h3><p>主 Spider 与 md5 指纹物理落库，不受外部域名单点失效影响；配置严格 12 根字段。</p></div>
+    <div class="card"><h3>云端日更保活</h3><p>GitHub Actions 每天并发探活，自动剔除 404/500 死链，按实测延迟重排首屏。</p></div>
+    <div class="card"><h3>老盒子兼容档</h3><p><code>tvbox-compat.json</code> 精简根字段，配合局域网 HTTP 服务绕开老内核 TLS 限制。</p></div>
+    <div class="card"><h3>工程纯净</h3><p>零重复 Key、零相对路径、全 ASCII URL，老旧盒子 OkHttp 稳定加载不崩溃。</p></div>
+  </div>
+</div></section>
 
-  <section id="home-ui">
-    <div class="section-head"><div><div class="section-kicker">Home screen</div><h2>首屏体验</h2><p>壁纸、Logo、海报样式与首页站点都写进订阅，导入即生效。</p></div></div>
-    <div class="home-preview">
-      <div class="home-shot" style="background-image:url('https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/assets/wallpaper.jpg')">
-        <span class="home-badge">TVBox 首屏预览</span>
-        <div class="home-poster"></div><div class="home-poster"></div><div class="home-poster"></div><div class="home-poster"></div>
-      </div>
-      <div class="home-notes">
-        <div><b>专属壁纸 + Logo</b><span>深色渐变壁纸随订阅自动加载，无需额外安装主题。</span></div>
-        <div><b>首页站点优选</b><span>播放实拉可播、延迟低的源排第一位，打开即见内容。</span></div>
-        <div><b>海报样式统一</b><span>rect / 0.75 竖版海报，适配资源站的封面比例。</span></div>
-        <div><b>换源按钮修复</b><span>补齐 FongMi 认识的 changeable 字段，换源不再失效。</span></div>
-      </div>
-    </div>
-    <div class="notice">换地址后请清空 App 缓存或强制重启，否则首屏仍读取旧配置。</div>
-  </section>
+<section id="arch"><div class="wrap">
+  <div class="section-head"><div><div class="section-kicker">ARCHITECTURE</div><h2>接口构成</h2><p>纯单 Spider 原生 DEX 架构，测活去重后组装。</p></div></div>
+  <div class="grid-2">
+    <div class="card"><h3>点播站源 230 站</h3><p>208 可搜 / 162 聚搜 / 176 换源；原生 DEX 175 站 + CMS 采集 33 站。</p></div>
+    <div class="card"><h3>首屏排位</h3><p>#0 豆瓣热播、#1 配置中心、#2–#20 免扫码即点即播。</p></div>
+    <div class="card"><h3>Spider 核心</h3><p>单 Spider + md5 指纹（0 外挂 Jar），DEX 类名逐站校验，免疫反代屏蔽。</p></div>
+    <div class="card"><h3>视频解析与直播</h3><p>15 路解析（通用 Web 聚合 + 14 路优选）；14 路直播，含公网与本地飞羊。</p></div>
+  </div>
+  <h3 style="margin:22px 0 0;font-size:16px">工作原理</h3>
+  <div style="margin-top:12px" class="flow">
+    <div class="flow-step"><b>① 基线 + 社区</b><br>牛虎基线融合优秀项目</div>
+    <div class="flow-step"><b>② 并发探活</b><br>死链清零 · 延迟排序</div>
+    <div class="flow-step"><b>③ 10 项门禁</b><br>DEX 类名 · 指纹一致</div>
+    <div class="flow-step"><b>④ 同步交付</b><br>1.json · tv8.json · live.txt</div>
+  </div>
+  <details><summary>🔒 Gatekeeper 10 项硬门禁明细</summary>
+    <p>R01 JSON 与唯一 Key ｜ R02 首页导航与配置中心 ｜ R03 直播源完整性 ｜ R04 免登秒播置顶 ｜ R05 4K 网盘防越界<br>
+    R06 纯单 Spider 与聚搜率 ｜ R07 DEX 字节码零缺失 ｜ R08 Spider 指纹校验 ｜ R09 纯净链路与编码 ｜ R10 防闪退根结构</p>
+  </details>
+</div></section>
 
-  <section>
-    <div class="section-head"><div><div class="section-kicker">How it works</div><h2>工作原理</h2><p>一条全自动流水线：接口探活、播放地址实拉抽查、综合排位后输出精选 / 全量 / 极速三档；每天北京时间 08:17 / 20:17 双时巡检，漏跑自动补刷。</p></div></div>
-    <div class="flow">
-      <div class="flow-item"><b>01 发现</b><span>搜索高星仓库</span></div>
-      <div class="flow-item"><b>02 采集</b><span>拉取有效配置</span></div>
-      <div class="flow-item"><b>03 探活</b><span>验证真实接口</span></div>
-      <div class="flow-item"><b>04 去重</b><span>规范化并按延迟排序</span></div>
-      <div class="flow-item"><b>05 发布</b><span>门禁通过后原子写入</span></div>
-    </div>
-  </section>
+<section><div class="wrap">
+  <div class="section-head"><div><div class="section-kicker">STATUS DETAIL</div><h2>站点明细</h2><p>当前配置内站点，可搜索筛选。</p></div></div>
+  <div class="data-shell"><input id="status-search" type="search" placeholder="搜索站点名称 / 分组 / API"><table>
+    <thead><tr><th>站点</th><th>分组</th><th>可搜</th><th>类型</th><th>API</th></tr></thead>
+    <tbody id="site-tbody">
+          <tr data-search="🐯虎爺 ┃ 豆瓣热播  csp_douban"><td>🐯虎爺 ┃ 豆瓣热播</td><td></td><td>否</td><td>原生DEX</td><td class="mono url">csp_Douban</td></tr>
+          <tr data-search="🐯虎爺 ┃ 配置中心  csp_config"><td>🐯虎爺 ┃ 配置中心</td><td></td><td>否</td><td>原生DEX</td><td class="mono url">csp_Config</td></tr>
+          <tr data-search="葵花籽 | 影视  csp_gz360"><td>葵花籽 | 影视</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_Gz360</td></tr>
+          <tr data-search="💫粉猪[影视]  csp_appv7"><td>💫粉猪[影视]</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_AppV7</td></tr>
+          <tr data-search="🎬追剧达人[影视]  csp_appv7"><td>🎬追剧达人[影视]</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_AppV7</td></tr>
+          <tr data-search="🎬蒙太奇[影视]  csp_appv7"><td>🎬蒙太奇[影视]</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_AppV7</td></tr>
+          <tr data-search="🎞️小柿子[影视]  csp_appv7"><td>🎞️小柿子[影视]</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_AppV7</td></tr>
+          <tr data-search="🎬小黄人[影视]  csp_appv7"><td>🎬小黄人[影视]</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_AppV7</td></tr>
+          <tr data-search="气泡鱼 | 免扫2k  csp_appht"><td>气泡鱼 | 免扫2K</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_AppHT</td></tr>
+          <tr data-search="热映 | 免扫2k  csp_apprj"><td>热映 | 免扫2K</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_AppRJ</td></tr>
+          <tr data-search="共赏 | 免扫2k  csp_appyqk"><td>共赏 | 免扫2K</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_AppYQK</td></tr>
+          <tr data-search="轱辘 | 免扫2k  csp_gulu"><td>轱辘 | 免扫2K</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_Gulu</td></tr>
+          <tr data-search="满满 | 免扫2k  csp_yunduo"><td>满满 | 免扫2K</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_YunDuo</td></tr>
+          <tr data-search="巨猿 | 免扫2k  csp_app3q"><td>巨猿 | 免扫2K</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_App3Q</td></tr>
+          <tr data-search="韩流 | 免扫2k  csp_hxq"><td>韩流 | 免扫2K</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_Hxq</td></tr>
+          <tr data-search="剧坛 | 免扫4k  csp_app99"><td>剧坛 | 免扫4K</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_App99</td></tr>
+          <tr data-search="半日暇 | 免扫4k  csp_app99"><td>半日暇 | 免扫4K</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_App99</td></tr>
+          <tr data-search="橘浆 | 免扫4k  csp_appjz"><td>橘浆 | 免扫4K</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_AppJZ</td></tr>
+          <tr data-search="苍鹰 | 免扫4k  csp_appqi"><td>苍鹰 | 免扫4K</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_AppQi</td></tr>
+          <tr data-search="幻方 | 免扫4k  csp_appget"><td>幻方 | 免扫4K</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_AppGet</td></tr>
+          <tr data-search="[46ms|fast] 金鹰 综合 https://jyzyapi.com/provide/vod"><td>[46ms|fast] 金鹰</td><td>综合</td><td>是</td><td>CMS</td><td class="mono url">https://jyzyapi.com/provide/vod</td></tr>
+          <tr data-search="[55ms|fast] 金鹰资源 综合 https://jyzyapi.com/api.php/provide/vod"><td>[55ms|fast] 金鹰资源</td><td>综合</td><td>是</td><td>CMS</td><td class="mono url">https://jyzyapi.com/api.php/provide/vod</td></tr>
+          <tr data-search="[68ms|fast] ♥155(直连) 综合 https://155api.com/api.php/provide/vod/?ac=list"><td>[68ms|fast] ♥155(直连)</td><td>综合</td><td>是</td><td>CMS</td><td class="mono url">https://155api.com/api.php/provide/vod/?ac=list</td></tr>
+          <tr data-search="[103ms|fast] ck资源 综合 https://ckzy.me/api.php/provide/vod"><td>[103ms|fast] CK资源</td><td>综合</td><td>是</td><td>CMS</td><td class="mono url">https://ckzy.me/api.php/provide/vod</td></tr>
+          <tr data-search="[205ms|fast] 清水源 综合 https://www.xrbsp.com/api/json.php"><td>[205ms|fast] 清水源</td><td>综合</td><td>是</td><td>CMS</td><td class="mono url">https://www.xrbsp.com/api/json.php</td></tr>
+          <tr data-search="[208ms|fast] 香系源 综合 https://www.gdlsp.com/api/json.php"><td>[208ms|fast] 香系源</td><td>综合</td><td>是</td><td>CMS</td><td class="mono url">https://www.gdlsp.com/api/json.php</td></tr>
+          <tr data-search="[212ms|fast] ♥森林(直连) 综合 https://slapibf.com/api.php/provide/vod/?ac=list"><td>[212ms|fast] ♥森林(直连)</td><td>综合</td><td>是</td><td>CMS</td><td class="mono url">https://slapibf.com/api.php/provide/vod/?ac=list</td></tr>
+          <tr data-search="[216ms|fast] 优质库1080zyk 综合 https://api.yyzy-tv.vip/inc/api_mac10.php"><td>[216ms|fast] 优质库1080zyk</td><td>综合</td><td>是</td><td>CMS</td><td class="mono url">https://api.yyzy-tv.vip/inc/api_mac10.php</td></tr>
+          <tr data-search="[239ms|fast] 红牛资源(切) 综合 https://www.hongniuzy2.com/api.php/provide/vod/"><td>[239ms|fast] 红牛资源(切)</td><td>综合</td><td>是</td><td>CMS</td><td class="mono url">https://www.hongniuzy2.com/api.php/provide/vod/</td></tr>
+          <tr data-search="[387ms|fast] 金鹰点播 综合 https://jinyingzy.com/api.php/provide/vod"><td>[387ms|fast] 金鹰点播</td><td>综合</td><td>是</td><td>CMS</td><td class="mono url">https://jinyingzy.com/api.php/provide/vod</td></tr>
+          <tr data-search="[438ms|fast] 魔都资源 综合 https://www.mdzyapi.com/api.php/provide/vod"><td>[438ms|fast] 魔都资源</td><td>综合</td><td>是</td><td>CMS</td><td class="mono url">https://www.mdzyapi.com/api.php/provide/vod</td></tr>
+          <tr data-search="[442ms|fast] ★废柴(直连) 综合 http://fhapi9.com/api.php/provide/vod/?ac=list"><td>[442ms|fast] ★废柴(直连)</td><td>综合</td><td>是</td><td>CMS</td><td class="mono url">http://fhapi9.com/api.php/provide/vod/?ac=list</td></tr>
+          <tr data-search="[545ms|fast] 优质 | 采集 综合 https://api.yyzy-tv.vip/inc/apijson.php"><td>[545ms|fast] 优质 | 采集</td><td>综合</td><td>是</td><td>CMS</td><td class="mono url">https://api.yyzy-tv.vip/inc/apijson.php</td></tr>
+          <tr data-search="[683ms|fast] 百花 综合 https://bhziyuan.com/api.php/provide/vod"><td>[683ms|fast] 百花</td><td>综合</td><td>是</td><td>CMS</td><td class="mono url">https://bhziyuan.com/api.php/provide/vod</td></tr>
+          <tr data-search="[823ms|fast] 360 (360zyzz.com 2) 综合 https://360zyzz.com/api.php/provide/vod"><td>[823ms|fast] 360 (360zyzz.com 2)</td><td>综合</td><td>是</td><td>CMS</td><td class="mono url">https://360zyzz.com/api.php/provide/vod</td></tr>
+          <tr data-search="[1202ms|fast] ★精品下(直连) 综合 http://www.jingpinx.com/api.php/provide/vod/?ac=list"><td>[1202ms|fast] ★精品下(直连)</td><td>综合</td><td>是</td><td>CMS</td><td class="mono url">http://www.jingpinx.com/api.php/provide/vod/?ac=list</td></tr>
+          <tr data-search="[1697ms|core] 茅台 综合 https://mtzy5.com/api.php/provide/vod"><td>[1697ms|core] 茅台</td><td>综合</td><td>是</td><td>CMS</td><td class="mono url">https://mtzy5.com/api.php/provide/vod</td></tr>
+          <tr data-search="[1905ms|core] 番茄 动漫 https://fqzy.me/api.php/provide/vod"><td>[1905ms|core] 番茄</td><td>动漫</td><td>是</td><td>CMS</td><td class="mono url">https://fqzy.me/api.php/provide/vod</td></tr>
+          <tr data-search="🏭┆厂长┆影视  csp_czsapp"><td>🏭┆厂长┆影视</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_Czsapp</td></tr>
+          <tr data-search="🌙咸鱼[影视]  csp_appv7"><td>🌙咸鱼[影视]</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_AppV7</td></tr>
+          <tr data-search="📺小柠檬[影视]  csp_appv7"><td>📺小柠檬[影视]</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_AppV7</td></tr>
+          <tr data-search="🌙零零七[影视]  csp_appv7"><td>🌙零零七[影视]</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_AppV7</td></tr>
+          <tr data-search="大徒弟 | 免扫2k  csp_appv7"><td>大徒弟 | 免扫2K</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_AppV7</td></tr>
+          <tr data-search="简易 | emby免扫4k  https://gh-proxy.org/https://raw.githubusercontent.com/easyxc/easytvbox/main/js/emby-easy.js"><td>简易 | Emby免扫4K</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">https://gh-proxy.org/https://raw.githubusercontent.com/EasyXC/EasyTVbox/main/js/Emby-Easy.js</td></tr>
+          <tr data-search="📺️企鹅 | 官方  https://gh-proxy.org/https://raw.githubusercontent.com/easyxc/easytvbox/main/js/drpy2.min.js"><td>📺️企鹅 | 官方</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">https://gh-proxy.org/https://raw.githubusercontent.com/EasyXC/EasyTVbox/main/js/drpy2.min.js</td></tr>
+          <tr data-search="🥝猕猴桃 | 官方  https://gh-proxy.org/https://raw.githubusercontent.com/easyxc/easytvbox/main/js/drpy2.min.js"><td>🥝猕猴桃 | 官方</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">https://gh-proxy.org/https://raw.githubusercontent.com/EasyXC/EasyTVbox/main/js/drpy2.min.js</td></tr>
+          <tr data-search="📺️优裤 | 官方  https://gh-proxy.org/https://raw.githubusercontent.com/easyxc/easytvbox/main/js/drpy2.min.js"><td>📺️优裤 | 官方</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">https://gh-proxy.org/https://raw.githubusercontent.com/EasyXC/EasyTVbox/main/js/drpy2.min.js</td></tr>
+          <tr data-search="🥭芒果 | 官方  https://gh-proxy.org/https://raw.githubusercontent.com/easyxc/easytvbox/main/js/drpy2.min.js"><td>🥭芒果 | 官方</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">https://gh-proxy.org/https://raw.githubusercontent.com/EasyXC/EasyTVbox/main/js/drpy2.min.js</td></tr>
+          <tr data-search="📺️b站 | 官方  https://gh-proxy.org/https://raw.githubusercontent.com/easyxc/easytvbox/main/js/drpy2.min.js"><td>📺️B站 | 官方</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">https://gh-proxy.org/https://raw.githubusercontent.com/EasyXC/EasyTVbox/main/js/drpy2.min.js</td></tr>
+          <tr data-search="天蓬 | 影视  csp_appbj"><td>天蓬 | 影视</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_AppBJ</td></tr>
+          <tr data-search="新映 | 影视  https://gh-proxy.org/https://raw.githubusercontent.com/easyxc/easytvbox/main/py/%e6%96%b0%e5%bd%b1%e8%a7%86.py"><td>新映 | 影视</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">https://gh-proxy.org/https://raw.githubusercontent.com/EasyXC/EasyTVbox/main/py/%E6%96%B0%E5%BD%B1%E8%A7%86.py</td></tr>
+          <tr data-search="贵宾兔 | 影视  https://gh-proxy.org/https://raw.githubusercontent.com/easyxc/easytvbox/main/py/vip%e5%85%94.py"><td>贵宾兔 | 影视</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">https://gh-proxy.org/https://raw.githubusercontent.com/EasyXC/EasyTVbox/main/py/VIP%E5%85%94.py</td></tr>
+          <tr data-search="可可豆 | 影视  https://gh-proxy.org/https://raw.githubusercontent.com/easyxc/easytvbox/main/py/%e5%8f%af%e5%8f%af%e5%bd%b1%e8%a7%86.py"><td>可可豆 | 影视</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">https://gh-proxy.org/https://raw.githubusercontent.com/EasyXC/EasyTVbox/main/py/%E5%8F%AF%E5%8F%AF%E5%BD%B1%E8%A7%86.py</td></tr>
+          <tr data-search="自由通 | 影视  https://gh-proxy.org/https://raw.githubusercontent.com/easyxc/easytvbox/main/py/freeok.py"><td>自由通 | 影视</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">https://gh-proxy.org/https://raw.githubusercontent.com/EasyXC/EasyTVbox/main/py/FreeOK.py</td></tr>
+          <tr data-search="ac饭 | 合集  csp_acfun"><td>AC饭 | 合集</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_ACFun</td></tr>
+          <tr data-search="圆周 | 视频  csp_sp360"><td>圆周 | 视频</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_SP360</td></tr>
+          <tr data-search="七尾猫 | 短剧  csp_shortqimao"><td>七尾猫 | 短剧</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_ShortQimao</td></tr>
+          <tr data-search="水马 | 短剧  csp_shorthema"><td>水马 | 短剧</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_ShortHema</td></tr>
+          <tr data-search="众览 | 短剧  csp_shortweiguan"><td>众览 | 短剧</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_ShortWeiguan</td></tr>
+          <tr data-search="悦目 | 短剧  csp_shorthaokan"><td>悦目 | 短剧</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_ShortHaokan</td></tr>
+          <tr data-search="星苗 | 短剧  csp_shortxingya"><td>星苗 | 短剧</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_ShortXingya</td></tr>
+          <tr data-search="果实 | 短剧  csp_xbpq"><td>果实 | 短剧</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_XBPQ</td></tr>
+          <tr data-search="观剧 | 影视  csp_kanjuai"><td>观剧 | 影视</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_KanJuAI</td></tr>
+          <tr data-search="识片 | 影视  csp_dongpian"><td>识片 | 影视</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_DongPian</td></tr>
+          <tr data-search="星汉 | 影视  csp_xingchen"><td>星汉 | 影视</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_XingChen</td></tr>
+          <tr data-search="独映 | 影视  csp_duboku"><td>独映 | 影视</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_Duboku</td></tr>
+          <tr data-search="金奖 | 影视  csp_jpys"><td>金奖 | 影视</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_Jpys</td></tr>
+          <tr data-search="喜观 | 影视  csp_ikanbot"><td>喜观 | 影视</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_Ikanbot</td></tr>
+          <tr data-search="一九零五 | 影视  csp_web1905"><td>一九零五 | 影视</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_Web1905</td></tr>
+          <tr data-search="动漫社 | 动漫  csp_xbpq"><td>动漫社 | 动漫</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_XBPQ</td></tr>
+          <tr data-search="望月 | 动漫  csp_animetsukimi"><td>望月 | 动漫</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_AnimeTsukimi</td></tr>
+          <tr data-search="米粥 | 动漫  csp_animexifan"><td>米粥 | 动漫</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_AnimeXifan</td></tr>
+          <tr data-search="公交 | 动漫  csp_animebashi"><td>公交 | 动漫</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_AnimeBashi</td></tr>
+          <tr data-search="吉地 | 动漫  csp_animegiri"><td>吉地 | 动漫</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_AnimeGiri</td></tr>
+          <tr data-search="花朵 | 动漫  csp_animehuazi"><td>花朵 | 动漫</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_AnimeHuazi</td></tr>
+          <tr data-search="漫画邦 | 动漫  csp_animeghg"><td>漫画邦 | 动漫</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_AnimeGHG</td></tr>
+          <tr data-search="新6v | 磁力  csp_new6v"><td>新6V | 磁力</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_New6v</td></tr>
+          <tr data-search="央视 | 栏目  https://gh-proxy.org/https://raw.githubusercontent.com/easyxc/easytvbox/main/py/%e5%a4%ae%e8%a7%86.py"><td>央视 | 栏目</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">https://gh-proxy.org/https://raw.githubusercontent.com/EasyXC/EasyTVbox/main/py/%E5%A4%AE%E8%A7%86.py</td></tr>
+          <tr data-search="农民 • 在线  csp_xbpq"><td>农民 • 在线</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_XBPQ</td></tr>
+          <tr data-search="🤣┃动漫┃巴士  csp_xbpq"><td>🤣┃动漫┃巴士</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_XBPQ</td></tr>
+          <tr data-search="👖裤佬丨枫叶丨影视  https://gh-proxy.org/https://raw.githubusercontent.com/iy-cpu/iy/main/lib/fy.py"><td>👖裤佬丨枫叶丨影视</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">https://gh-proxy.org/https://raw.githubusercontent.com/IY-CPU/IY/main/lib/fy.py</td></tr>
+          <tr data-search="💥｜山楂 | 影视  https://chigua.eu.org/py/%e5%b1%b1%e6%a5%82%e5%bd%b1%e8%a7%86.py"><td>💥｜山楂 | 影视</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">https://chigua.eu.org/py/%E5%B1%B1%E6%A5%82%E5%BD%B1%E8%A7%86.py</td></tr>
+          <tr data-search="八戒 • 秒播  csp_appbj"><td>八戒 • 秒播</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_AppBJ</td></tr>
+          <tr data-search="a1｜ 动漫  https://gh-proxy.org/https://raw.githubusercontent.com/maccms2023/tvbox/refs/heads/main/lib/ec67b9045d393737f073d2c9365533f0.js"><td>A1｜ 动漫</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">https://gh-proxy.org/https://raw.githubusercontent.com/maccms2023/tvbox/refs/heads/main/lib/ec67b9045d393737f073d2c9365533f0.js</td></tr>
+          <tr data-search="储君 | 免扫4k  csp_appget"><td>储君 | 免扫4K</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_AppGet</td></tr>
+          <tr data-search="咕咕 • 动漫  csp_appget"><td>咕咕 • 动漫</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_AppGet</td></tr>
+          <tr data-search="飞娱 | 影视  csp_feiyu"><td>飞娱 | 影视</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_Feiyu</td></tr>
+          <tr data-search="👓视觉┃bpq  csp_xbpq"><td>👓视觉┃BPQ</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_XBPQ</td></tr>
+          <tr data-search="🦊黑狐┃bpq  csp_xbpq"><td>🦊黑狐┃BPQ</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_XBPQ</td></tr>
+          <tr data-search="花姐┃影视  csp_xbpq"><td>花姐┃影视</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_XBPQ</td></tr>
+          <tr data-search="桃子影视  csp_xbpq"><td>桃子影视</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_XBPQ</td></tr>
+          <tr data-search="🌀咕噜┃影视  csp_gulu"><td>🌀咕噜┃影视</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_Gulu</td></tr>
+          <tr data-search="布布追剧  https://clun.top/py/bubuzhuiju.py"><td>布布追剧</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">https://clun.top/py/bubuzhuiju.py</td></tr>
+          <tr data-search="好戏｜影视  csp_xbpq"><td>好戏｜影视</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_XBPQ</td></tr>
+          <tr data-search="狐君4k  csp_xbpq"><td>狐君4K</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_XBPQ</td></tr>
+          <tr data-search="韩小圈  https://gitee.com/kevin0973/lc/raw/master/lib/%e9%9f%a9%e5%b0%8f%e5%9c%88.py"><td>韩小圈</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">https://gitee.com/kevin0973/lc/raw/master/lib/%E9%9F%A9%E5%B0%8F%E5%9C%88.py</td></tr>
+          <tr data-search="在线之家(xp)  csp_xpath"><td>在线之家(XP)</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_XPath</td></tr>
+          <tr data-search="樱花动漫(xp)  csp_xpath"><td>樱花动漫(XP)</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_XPath</td></tr>
+          <tr data-search="👑菲克蓝光👑  csp_xbpq"><td>👑菲克蓝光👑</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_XBPQ</td></tr>
+          <tr data-search="👑石榴蓝光👑  csp_xbpq"><td>👑石榴蓝光👑</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_XBPQ</td></tr>
+          <tr data-search="👑七月蓝光👑  csp_xbpq"><td>👑七月蓝光👑</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_XBPQ</td></tr>
+          <tr data-search="4k┃动漫  csp_xbpq"><td>4K┃动漫</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_XBPQ</td></tr>
+          <tr data-search="🔱｜专线⑭ 🏅  csp_xbpq"><td>🔱｜专线⑭ 🏅</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_XBPQ</td></tr>
+          <tr data-search="🐕┃疯狗┃2k  csp_xbpq"><td>🐕┃疯狗┃2K</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_XBPQ</td></tr>
+          <tr data-search="🏔┃剧白┃2k  csp_xbpq"><td>🏔┃剧白┃2K</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_XBPQ</td></tr>
+          <tr data-search="🦢┃小白┃2k  csp_xbpq"><td>🦢┃小白┃2K</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_XBPQ</td></tr>
+          <tr data-search="7️⃣┃柒月┃2k  csp_xbpq"><td>7️⃣┃柒月┃2K</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_XBPQ</td></tr>
+          <tr data-search="🗽┃子子┃2k  csp_xbpq"><td>🗽┃子子┃2K</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_XBPQ</td></tr>
+          <tr data-search="🐶┃汪汪┃2k  csp_xbpq"><td>🐶┃汪汪┃2K</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_XBPQ</td></tr>
+          <tr data-search="🏰┃圣城┃2k  csp_xbpq"><td>🏰┃圣城┃2K</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_XBPQ</td></tr>
+          <tr data-search="🌝┃奇优┃2k  csp_xbpq"><td>🌝┃奇优┃2K</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_XBPQ</td></tr>
+          <tr data-search="🐇┃yyd┃2k  csp_xbpq"><td>🐇┃YYD┃2K</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_XBPQ</td></tr>
+          <tr data-search="🔥app影院🔥  csp_xbpq"><td>🔥app影院🔥</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_XBPQ</td></tr>
+          <tr data-search="星辰┃影视  csp_xbpq"><td>星辰┃影视</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_XBPQ</td></tr>
+          <tr data-search="本地视频 | 10.8  csp_localfile"><td>本地视频 | 10.8</td><td></td><td>否</td><td>原生DEX</td><td class="mono url">csp_LocalFile</td></tr>
+          <tr data-search="新片 | 预告  csp_ygp"><td>新片 | 预告</td><td></td><td>否</td><td>原生DEX</td><td class="mono url">csp_YGP</td></tr>
+          <tr data-search="玩偶 | 4k  csp_wogg"><td>玩偶 | 4K</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_Wogg</td></tr>
+          <tr data-search="快映 | 4k  csp_panwebshare"><td>快映 | 4K</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_PanWebShare</td></tr>
+          <tr data-search="木偶 | 4k  csp_panwebshare"><td>木偶 | 4K</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_PanWebShare</td></tr>
+          <tr data-search="闪电 | 4k  csp_panwebshare"><td>闪电 | 4K</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_PanWebShare</td></tr></tbody>
+  </table></div>
+</div></section>
 
-  <section id="status">
-    <div class="section-head"><div><div class="section-kicker">Live status</div><h2>状态明细</h2><p>数据来自最近一次自动巡检。</p></div></div>
-    <div class="status-card">
-      <div class="status-bar"><span class="seg ok" style="width:21.60%">可用 46</span><span class="seg warn" style="width:78.40%">受限 167</span></div><div class="status-legend"><span><i class="dot ok"></i>可用 46</span><span><i class="dot warn"></i>受限 167</span></div>
-      <div class="status-toolbar"><input class="search" id="status-search" type="search" placeholder="搜索上游名称、接口地址或分组…"><span class="feed-desc">CDN 选路覆盖率 100%</span></div>
-      <div id="status-details">
-        <details open><summary>上游配置状态（32）</summary><div class="table-wrap"><table><thead><tr><th>名称</th><th>状态</th><th>延迟</th><th>线路</th><th>实际地址</th></tr></thead><tbody>
-          <tr data-search="ok影视(2hacc) https://fastly.jsdelivr.net/gh/2hacc/tvbox@main/oktv.json"><td>OK影视(2hacc)</td><td><span class="badge ok">可用</span></td><td>746 ms</td><td><span class="badge ok">cdn</span></td><td class="mono url">https://fastly.jsdelivr.net/gh/2hacc/TVBox@main/oktv.json</td></tr>
-          <tr data-search="txtv(0326) https://cdn.jsdelivr.net/gh/txtvv/txtv@main/tvbox/0326.json"><td>Txtv(0326)</td><td><span class="badge ok">可用</span></td><td>765 ms</td><td><span class="badge ok">cdn</span></td><td class="mono url">https://cdn.jsdelivr.net/gh/txtvv/txtv@main/tvbox/0326.json</td></tr>
-          <tr data-search="[自动]files-m https://cdn.jsdelivr.net/gh/cyao2q/files@master/m.json"><td>[自动]files-m</td><td><span class="badge ok">可用</span></td><td>152 ms</td><td><span class="badge ok">cdn</span></td><td class="mono url">https://cdn.jsdelivr.net/gh/cyao2q/files@master/m.json</td></tr>
-          <tr data-search="[自动]gao-0707 https://cdn.jsdelivr.net/gh/gaotianliuyun/gao@master/0707.json"><td>[自动]gao-0707</td><td><span class="badge ok">可用</span></td><td>174 ms</td><td><span class="badge ok">cdn</span></td><td class="mono url">https://cdn.jsdelivr.net/gh/gaotianliuyun/gao@master/0707.json</td></tr>
-          <tr data-search="[自动]tvbox-0827 https://cdn.jsdelivr.net/gh/qist/tvbox@master/0827.json"><td>[自动]tvbox-0827</td><td><span class="badge ok">可用</span></td><td>115 ms</td><td><span class="badge ok">cdn</span></td><td class="mono url">https://cdn.jsdelivr.net/gh/qist/tvbox@master/0827.json</td></tr>
-          <tr data-search="[自建]本仓库聚合订阅 https://fastly.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox.json"><td>[自建]本仓库聚合订阅</td><td><span class="badge ok">可用</span></td><td>188 ms</td><td><span class="badge ok">cdn</span></td><td class="mono url">https://fastly.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/tvbox.json</td></tr>
-          <tr data-search="[重建]lightconer/4k.json https://cdn.jsdelivr.net/gh/lightconer/tvbox-ysc-config@main/output/4k.json"><td>[重建]Lightconer/4k.json</td><td><span class="badge ok">可用</span></td><td>925 ms</td><td><span class="badge ok">cdn</span></td><td class="mono url">https://cdn.jsdelivr.net/gh/Lightconer/tvbox-ysc-config@main/output/4k.json</td></tr>
-          <tr data-search="[重建]lightconer/laoliubei.json https://cdn.jsdelivr.net/gh/lightconer/tvbox-ysc-config@main/output/laoliubei.json"><td>[重建]Lightconer/laoliubei.json</td><td><span class="badge ok">可用</span></td><td>995 ms</td><td><span class="badge ok">cdn</span></td><td class="mono url">https://cdn.jsdelivr.net/gh/Lightconer/tvbox-ysc-config@main/output/laoliubei.json</td></tr>
-          <tr data-search="[重建]dxawi/0.json https://cdn.jsdelivr.net/gh/qirenzhidao/tvbox18@main/fongmi.json"><td>[重建]dxawi/0.json</td><td><span class="badge ok">可用</span></td><td>817 ms</td><td><span class="badge ok">cdn</span></td><td class="mono url">https://cdn.jsdelivr.net/gh/qirenzhidao/tvbox18@main/fongmi.json</td></tr>
-          <tr data-search="[重建]gaotianliuyun/0821.json https://cdn.jsdelivr.net/gh/gaotianliuyun/gao@master/0821.json"><td>[重建]gaotianliuyun/0821.json</td><td><span class="badge ok">可用</span></td><td>852 ms</td><td><span class="badge ok">cdn</span></td><td class="mono url">https://cdn.jsdelivr.net/gh/gaotianliuyun/gao@master/0821.json</td></tr>
-          <tr data-search="[重建]gaotianliuyun/0825.json https://cdn.jsdelivr.net/gh/gaotianliuyun/gao@master/0825.json"><td>[重建]gaotianliuyun/0825.json</td><td><span class="badge ok">可用</span></td><td>794 ms</td><td><span class="badge ok">cdn</span></td><td class="mono url">https://cdn.jsdelivr.net/gh/gaotianliuyun/gao@master/0825.json</td></tr>
-          <tr data-search="[重建]guot55/xyqtvbox.json https://cdn.jsdelivr.net/gh/guot55/yg@main/xyqtvbox.json"><td>[重建]guot55/XYQTVBox.json</td><td><span class="badge ok">可用</span></td><td>362 ms</td><td><span class="badge ok">cdn</span></td><td class="mono url">https://cdn.jsdelivr.net/gh/guot55/yg@main/XYQTVBox.json</td></tr>
-          <tr data-search="[重建]jinenge/tvbox.json https://cdn.jsdelivr.net/gh/jinenge/tvbox@main/tvbox.json"><td>[重建]jinenge/tvbox.json</td><td><span class="badge ok">可用</span></td><td>394 ms</td><td><span class="badge ok">cdn</span></td><td class="mono url">https://cdn.jsdelivr.net/gh/jinenge/tvbox@main/tvbox.json</td></tr>
-          <tr data-search="[重建]katelya77/config.example.json https://cdn.jsdelivr.net/gh/katelya77/katelyatv@main/config.example.json"><td>[重建]katelya77/config.example.json</td><td><span class="badge ok">可用</span></td><td>415 ms</td><td><span class="badge ok">cdn</span></td><td class="mono url">https://cdn.jsdelivr.net/gh/katelya77/KatelyaTV@main/config.example.json</td></tr>
-          <tr data-search="[重建]katelya77/config.json https://cdn.jsdelivr.net/gh/katelya77/katelyatv@main/config.json"><td>[重建]katelya77/config.json</td><td><span class="badge ok">可用</span></td><td>478 ms</td><td><span class="badge ok">cdn</span></td><td class="mono url">https://cdn.jsdelivr.net/gh/katelya77/KatelyaTV@main/config.json</td></tr>
-          <tr data-search="[重建]qist/0821.json https://cdn.jsdelivr.net/gh/qist/tvbox@master/0821.json"><td>[重建]qist/0821.json</td><td><span class="badge ok">可用</span></td><td>391 ms</td><td><span class="badge ok">cdn</span></td><td class="mono url">https://cdn.jsdelivr.net/gh/qist/tvbox@master/0821.json</td></tr>
-          <tr data-search="[重建]qist/0825.json https://cdn.jsdelivr.net/gh/qist/tvbox@master/0825.json"><td>[重建]qist/0825.json</td><td><span class="badge ok">可用</span></td><td>132 ms</td><td><span class="badge ok">cdn</span></td><td class="mono url">https://cdn.jsdelivr.net/gh/qist/tvbox@master/0825.json</td></tr>
-          <tr data-search="[重建]rtian001/4k.json https://cdn.jsdelivr.net/gh/rtian001/tvbox@main/output/4k.json"><td>[重建]rtian001/4k.json</td><td><span class="badge ok">可用</span></td><td>331 ms</td><td><span class="badge ok">cdn</span></td><td class="mono url">https://cdn.jsdelivr.net/gh/rtian001/tvbox@main/output/4k.json</td></tr>
-          <tr data-search="[重建]tushen6/caiji.json https://cdn.jsdelivr.net/gh/tushen6/tomorrow@master/caiji.json"><td>[重建]tushen6/caiji.json</td><td><span class="badge ok">可用</span></td><td>410 ms</td><td><span class="badge ok">cdn</span></td><td class="mono url">https://cdn.jsdelivr.net/gh/tushen6/Tomorrow@master/caiji.json</td></tr>
-          <tr data-search="[重建]xiongjian83/19.json https://cdn.jsdelivr.net/gh/xiongjian83/tvbox@main/19.json"><td>[重建]xiongjian83/19.json</td><td><span class="badge ok">可用</span></td><td>209 ms</td><td><span class="badge ok">cdn</span></td><td class="mono url">https://cdn.jsdelivr.net/gh/xiongjian83/TvBox@main/19.json</td></tr>
-          <tr data-search="[重建]xyq254245/xyqtvbox.json https://cdn.jsdelivr.net/gh/xyq254245/xyqonlinerule@main/xyqtvbox.json"><td>[重建]xyq254245/XYQTVBox.json</td><td><span class="badge ok">可用</span></td><td>877 ms</td><td><span class="badge ok">cdn</span></td><td class="mono url">https://cdn.jsdelivr.net/gh/xyq254245/xyqonlinerule@main/XYQTVBox.json</td></tr>
-          <tr data-search="noimank 多仓 https://cdn.jsdelivr.net/gh/noimank/tvbox@main/tvboxmuti.json"><td>noimank 多仓</td><td><span class="badge ok">可用</span></td><td>281 ms</td><td><span class="badge ok">cdn</span></td><td class="mono url">https://cdn.jsdelivr.net/gh/noimank/tvbox@main/tvboxmuti.json</td></tr>
-          <tr data-search="一木多线路 https://cdn.jsdelivr.net/gh/xianyuyimu/tvbox-@main/tvbox/%e4%b8%80%e6%9c%a8%e5%a4%9a%e7%ba%bf%e8%b7%af.json"><td>一木多线路</td><td><span class="badge ok">可用</span></td><td>727 ms</td><td><span class="badge ok">cdn</span></td><td class="mono url">https://cdn.jsdelivr.net/gh/xianyuyimu/TVBOX-@main/TVBox/%E4%B8%80%E6%9C%A8%E5%A4%9A%E7%BA%BF%E8%B7%AF.json</td></tr>
-          <tr data-search="月光宝盒(max) https://cdn.jsdelivr.net/gh/guot55/yg@main/max.json"><td>月光宝盒(max)</td><td><span class="badge ok">可用</span></td><td>786 ms</td><td><span class="badge ok">cdn</span></td><td class="mono url">https://cdn.jsdelivr.net/gh/guot55/yg@main/max.json</td></tr>
-          <tr data-search="歧人知道(tvbox) https://cdn.jsdelivr.net/gh/qirenzhidao/tvbox18@main/tvbox.json"><td>歧人知道(tvbox)</td><td><span class="badge ok">可用</span></td><td>765 ms</td><td><span class="badge ok">cdn</span></td><td class="mono url">https://cdn.jsdelivr.net/gh/qirenzhidao/tvbox18@main/tvbox.json</td></tr>
-          <tr data-search="潇洒 https://cdn.jsdelivr.net/gh/qist/tvbox@master/xiaosa/api.json"><td>潇洒</td><td><span class="badge ok">可用</span></td><td>847 ms</td><td><span class="badge ok">cdn</span></td><td class="mono url">https://cdn.jsdelivr.net/gh/qist/tvbox@master/xiaosa/api.json</td></tr>
-          <tr data-search="猫影视(000) https://cdn.jsdelivr.net/gh/maoystv/6@main/000.json"><td>猫影视(000)</td><td><span class="badge ok">可用</span></td><td>1024 ms</td><td><span class="badge ok">cdn</span></td><td class="mono url">https://cdn.jsdelivr.net/gh/maoystv/6@main/000.json</td></tr>
-          <tr data-search="肥猫(frjbox) https://cdn.jsdelivr.net/gh/kunkka1986/my.img@main/frjbox.json"><td>肥猫(frjbox)</td><td><span class="badge ok">可用</span></td><td>889 ms</td><td><span class="badge ok">cdn</span></td><td class="mono url">https://cdn.jsdelivr.net/gh/kunkka1986/my.img@main/frjbox.json</td></tr>
-          <tr data-search="饭太硬(fty) https://cdn.jsdelivr.net/gh/qist/tvbox@master/fty.json"><td>饭太硬(fty)</td><td><span class="badge ok">可用</span></td><td>737 ms</td><td><span class="badge ok">cdn</span></td><td class="mono url">https://cdn.jsdelivr.net/gh/qist/tvbox@master/fty.json</td></tr>
-          <tr data-search="饭太硬(极速jsm) https://cdn.jsdelivr.net/gh/qist/tvbox@master/jsm.json"><td>饭太硬(极速jsm)</td><td><span class="badge ok">可用</span></td><td>42 ms</td><td><span class="badge ok">cdn</span></td><td class="mono url">https://cdn.jsdelivr.net/gh/qist/tvbox@master/jsm.json</td></tr>
-          <tr data-search="高天流云(js) https://cdn.jsdelivr.net/gh/gaotianliuyun/gao@master/js.json"><td>高天流云(js)</td><td><span class="badge ok">可用</span></td><td>942 ms</td><td><span class="badge ok">cdn</span></td><td class="mono url">https://cdn.jsdelivr.net/gh/gaotianliuyun/gao@master/js.json</td></tr></tbody></table></div></details>
-        <details><summary>可用视频接口（18，前 300 条）</summary><div class="table-wrap"><table><thead><tr><th>名称</th><th>分类</th><th>延迟</th><th>条数</th><th>可搜</th><th>播放</th><th>API</th></tr></thead><tbody>
-          <tr data-search="★废柴(直连) 综合 http://fhapi9.com/api.php/provide/vod/?ac=list"><td>★废柴(直连)</td><td>综合</td><td>553 ms</td><td>2</td><td>是</td><td>可播</td><td class="mono url">http://fhapi9.com/api.php/provide/vod/?ac=list</td></tr>
-          <tr data-search="lbapi9乐播资源 综合 https://lbapi9.com/api.php/provide/vod/"><td>lbapi9乐播资源</td><td>综合</td><td>381 ms</td><td>1</td><td>是</td><td>可播</td><td class="mono url">https://lbapi9.com/api.php/provide/vod/</td></tr>
-          <tr data-search="魔都资源 综合 https://www.mdzyapi.com/api.php/provide/vod"><td>魔都资源</td><td>综合</td><td>395 ms</td><td>3</td><td>是</td><td>可播</td><td class="mono url">https://www.mdzyapi.com/api.php/provide/vod</td></tr>
-          <tr data-search="香系源 综合 https://www.gdlsp.com/api/json.php"><td>香系源</td><td>综合</td><td>1096 ms</td><td>20</td><td>否</td><td>可播</td><td class="mono url">https://www.gdlsp.com/api/json.php</td></tr>
-          <tr data-search="金鹰点播 综合 https://jinyingzy.com/api.php/provide/vod"><td>金鹰点播</td><td>综合</td><td>439 ms</td><td>8</td><td>是</td><td>可播</td><td class="mono url">https://jinyingzy.com/api.php/provide/vod</td></tr>
-          <tr data-search="清水源 综合 https://www.xrbsp.com/api/json.php"><td>清水源</td><td>综合</td><td>1311 ms</td><td>20</td><td>否</td><td>可播</td><td class="mono url">https://www.xrbsp.com/api/json.php</td></tr>
-          <tr data-search="牛牛点播 综合 https://api.niuniuzy.me/api.php/provide/vod"><td>牛牛点播</td><td>综合</td><td>2233 ms</td><td>20</td><td>否</td><td>可播</td><td class="mono url">https://api.niuniuzy.me/api.php/provide/vod</td></tr>
-          <tr data-search="百度┃采集 综合 https://api.apibdzy.com/api.php/provide/vod?ac=list"><td>百度┃采集</td><td>综合</td><td>2464 ms</td><td>2</td><td>是</td><td>可播</td><td class="mono url">https://api.apibdzy.com/api.php/provide/vod?ac=list</td></tr>
-          <tr data-search="♥森林(直连) 综合 https://slapibf.com/api.php/provide/vod/?ac=list"><td>♥森林(直连)</td><td>综合</td><td>2713 ms</td><td>20</td><td>是</td><td>可播</td><td class="mono url">https://slapibf.com/api.php/provide/vod/?ac=list</td></tr>
-          <tr data-search="丫丫点播 综合 https://cj.yayazy.net/api.php/provide/vod"><td>丫丫点播</td><td>综合</td><td>2865 ms</td><td>20</td><td>否</td><td>可播</td><td class="mono url">https://cj.yayazy.net/api.php/provide/vod</td></tr>
-          <tr data-search="★精品下(直连) 综合 http://www.jingpinx.com/api.php/provide/vod/?ac=list"><td>★精品下(直连)</td><td>综合</td><td>3053 ms</td><td>8</td><td>是</td><td>可播</td><td class="mono url">http://www.jingpinx.com/api.php/provide/vod/?ac=list</td></tr>
-          <tr data-search="最大资源 综合 https://api.zuidapi.com/api.php/provide/vod"><td>最大资源</td><td>综合</td><td>4119 ms</td><td>20</td><td>是</td><td>可播</td><td class="mono url">https://api.zuidapi.com/api.php/provide/vod</td></tr>
-          <tr data-search="最大点播 综合 http://zuidazy.me/api.php/provide/vod"><td>最大点播</td><td>综合</td><td>5180 ms</td><td>20</td><td>是</td><td>可播</td><td class="mono url">http://zuidazy.me/api.php/provide/vod</td></tr>
-          <tr data-search="影视 | 建安 影视 http://154.219.117.232:9981/jacloudapi.php/provide/vod"><td>影视 | 建安</td><td>影视</td><td>1188 ms</td><td>20</td><td>是</td><td>未验证</td><td class="mono url">http://154.219.117.232:9981/jacloudapi.php/provide/vod</td></tr>
-          <tr data-search="闪电资源(切) 综合 http://sdzyapi.com/api.php/provide/vod/"><td>闪电资源(切)</td><td>综合</td><td>1951 ms</td><td>20</td><td>否</td><td>未验证</td><td class="mono url">http://sdzyapi.com/api.php/provide/vod/</td></tr>
-          <tr data-search="🐯虎牙采集 综合 https://www.huyaapi.com/api.php/provide/vod/from/hym3u8"><td>🐯虎牙采集</td><td>综合</td><td>335 ms</td><td>8</td><td>是</td><td>未验证</td><td class="mono url">https://www.huyaapi.com/api.php/provide/vod/from/hym3u8</td></tr>
-          <tr data-search="🎥┃豪华┃资源 综合 https://hhzyapi.com/api.php/provide/vod/?ac=list"><td>🎥┃豪华┃资源</td><td>综合</td><td>337 ms</td><td>8</td><td>是</td><td>未验证</td><td class="mono url">https://hhzyapi.com/api.php/provide/vod/?ac=list</td></tr>
-          <tr data-search="天涯资源 综合 https://tyyszy.com/api.php/provide/vod"><td>天涯资源</td><td>综合</td><td>352 ms</td><td>20</td><td>否</td><td>未验证</td><td class="mono url">https://tyyszy.com/api.php/provide/vod</td></tr>
-          <tr data-search="🥗┃非凡┃资源 综合 http://ffzy1.tv/api.php/provide/vod/"><td>🥗┃非凡┃资源</td><td>综合</td><td>360 ms</td><td>8</td><td>是</td><td>未验证</td><td class="mono url">http://ffzy1.tv/api.php/provide/vod/</td></tr>
-          <tr data-search="🎥┃光速┃资源 综合 https://api.guangsuapi.com/api.php/provide/vod/"><td>🎥┃光速┃资源</td><td>综合</td><td>364 ms</td><td>8</td><td>是</td><td>未验证</td><td class="mono url">https://api.guangsuapi.com/api.php/provide/vod/</td></tr>
-          <tr data-search="影视 | 非凡[直连] 影视 http://ffzy.tv/api.php/provide/vod/"><td>影视 | 非凡[直连]</td><td>影视</td><td>404 ms</td><td>8</td><td>是</td><td>未验证</td><td class="mono url">http://ffzy.tv/api.php/provide/vod/</td></tr>
-          <tr data-search="lovedan艾旦 综合 https://lovedan.net/api.php/provide/vod/"><td>lovedan艾旦</td><td>综合</td><td>4670 ms</td><td>12</td><td>是</td><td>未验证</td><td class="mono url">https://lovedan.net/api.php/provide/vod/</td></tr>
-          <tr data-search="艾旦 | 采集 综合 https://www.lovedan.net/api.php/provide/vod/"><td>艾旦 | 采集</td><td>综合</td><td>5117 ms</td><td>12</td><td>是</td><td>未验证</td><td class="mono url">https://www.lovedan.net/api.php/provide/vod/</td></tr>
-          <tr data-search="新浪资源(切) 综合 http://api.xinlangapi.com/xinlangapi.php/provide/vod/"><td>新浪资源(切)</td><td>综合</td><td>405 ms</td><td>8</td><td>是</td><td>未验证</td><td class="mono url">http://api.xinlangapi.com/xinlangapi.php/provide/vod/</td></tr>
-          <tr data-search="非凡2 综合 https://ffzy.tv/api.php/provide/vod/"><td>非凡2</td><td>综合</td><td>415 ms</td><td>8</td><td>是</td><td>未验证</td><td class="mono url">https://ffzy.tv/api.php/provide/vod/</td></tr>
-          <tr data-search="速播 (suboziyuan.net 2) 综合 https://www.suboziyuan.net/api.php/provide/vod"><td>速播 (suboziyuan.net 2)</td><td>综合</td><td>531 ms</td><td>8</td><td>是</td><td>未验证</td><td class="mono url">https://www.suboziyuan.net/api.php/provide/vod</td></tr>
-          <tr data-search="影视 | 电影天堂 影视 http://caiji.dyttzyapi.com/api.php/provide/vod"><td>影视 | 电影天堂</td><td>影视</td><td>571 ms</td><td>7</td><td>是</td><td>未验证</td><td class="mono url">http://caiji.dyttzyapi.com/api.php/provide/vod</td></tr>
-          <tr data-search="非凡 综合 http://cj.ffzyapi.com/api.php/provide/vod"><td>非凡</td><td>综合</td><td>595 ms</td><td>8</td><td>是</td><td>未验证</td><td class="mono url">http://cj.ffzyapi.com/api.php/provide/vod</td></tr>
-          <tr data-search="影视 • 星光4k[直连] 影视 https://xkykmovie.com/api/maccms"><td>影视 • 星光4K[直连]</td><td>影视</td><td>5697 ms</td><td>2</td><td>是</td><td>未验证</td><td class="mono url">https://xkykmovie.com/api/maccms</td></tr>
-          <tr data-search="百度┃采集 综合 https://api.apibdzy.com/api.php/provide/vod?ac=list"><td>百度┃采集</td><td>综合</td><td>802 ms</td><td>2</td><td>是</td><td>未验证</td><td class="mono url">https://api.apibdzy.com/api.php/provide/vod?ac=list</td></tr>
-          <tr data-search="速播 综合 https://subocj.com/api.php/provide/vod"><td>速播</td><td>综合</td><td>812 ms</td><td>8</td><td>是</td><td>未验证</td><td class="mono url">https://subocj.com/api.php/provide/vod</td></tr>
-          <tr data-search="豪华 综合 https://haohuazy.com/api.php/provide/vod"><td>豪华</td><td>综合</td><td>824 ms</td><td>8</td><td>是</td><td>未验证</td><td class="mono url">https://haohuazy.com/api.php/provide/vod</td></tr>
-          <tr data-search="非凡资源 综合 https://cj.ffzyapi.com/api.php/provide/vod"><td>非凡资源</td><td>综合</td><td>858 ms</td><td>8</td><td>是</td><td>未验证</td><td class="mono url">https://cj.ffzyapi.com/api.php/provide/vod</td></tr>
-          <tr data-search="非凡 综合 https://api.ffzyapi.com/api.php/provide/vod/"><td>非凡</td><td>综合</td><td>1452 ms</td><td>8</td><td>是</td><td>未验证</td><td class="mono url">https://api.ffzyapi.com/api.php/provide/vod/</td></tr>
-          <tr data-search="速博资源 综合 https://subocaiji.com/api.php/provide/vod"><td>速博资源</td><td>综合</td><td>1526 ms</td><td>8</td><td>是</td><td>未验证</td><td class="mono url">https://subocaiji.com/api.php/provide/vod</td></tr>
-          <tr data-search="影视 | 建安 影视 http://154.219.117.232:9981/jacloudapi.php/provide/vod"><td>影视 | 建安</td><td>影视</td><td>1568 ms</td><td>20</td><td>是</td><td>未验证</td><td class="mono url">http://154.219.117.232:9981/jacloudapi.php/provide/vod</td></tr>
-          <tr data-search="lovedan艾旦 综合 https://lovedan.net/api.php/provide/vod/"><td>lovedan艾旦</td><td>综合</td><td>2329 ms</td><td>12</td><td>是</td><td>未验证</td><td class="mono url">https://lovedan.net/api.php/provide/vod/</td></tr>
-          <tr data-search="艾旦 | 采集 综合 https://www.lovedan.net/api.php/provide/vod/"><td>艾旦 | 采集</td><td>综合</td><td>3602 ms</td><td>12</td><td>是</td><td>未验证</td><td class="mono url">https://www.lovedan.net/api.php/provide/vod/</td></tr>
-          <tr data-search="采集影视 影视 https://dy.7772888.xyz/api.php/tvbox"><td>采集影视</td><td>影视</td><td>1435 ms</td><td>11</td><td>是</td><td>未验证</td><td class="mono url">https://dy.7772888.xyz/api.php/tvbox</td></tr>
-          <tr data-search="优质 | 采集 综合 https://api.yyzy-tv.vip/inc/apijson.php"><td>优质 | 采集</td><td>综合</td><td>1669 ms</td><td>5</td><td>是</td><td>可播</td><td class="mono url">https://api.yyzy-tv.vip/inc/apijson.php</td></tr>
-          <tr data-search="优质库1080zyk 综合 https://api.yyzy-tv.vip/inc/api_mac10.php"><td>优质库1080zyk</td><td>综合</td><td>1802 ms</td><td>20</td><td>是</td><td>未验证</td><td class="mono url">https://api.yyzy-tv.vip/inc/api_mac10.php</td></tr>
-          <tr data-search="金鹰 综合 https://jyzyapi.com/provide/vod"><td>金鹰</td><td>综合</td><td>135 ms</td><td>8</td><td>是</td><td>可播</td><td class="mono url">https://jyzyapi.com/provide/vod</td></tr>
-          <tr data-search="影视 • 巨量 影视 https://api.juliang.live/api/provide/vod/"><td>影视 • 巨量</td><td>影视</td><td>882 ms</td><td>11</td><td>是</td><td>可播</td><td class="mono url">https://api.juliang.live/api/provide/vod/</td></tr></tbody></table></div></details>
-        <details><summary>直播源选路</summary><div class="table-wrap"><table><thead><tr><th>名称</th><th>状态</th><th>频道数</th><th>线路</th><th>实际地址</th></tr></thead><tbody>
-          <tr data-search="iptv-api 聚合(txt) https://cdn.jsdelivr.net/gh/guovin/iptv-api@gd/output/result.txt"><td>iptv-api 聚合(txt)</td><td><span class="badge ok">可用</span></td><td>1616</td><td>cdn0</td><td class="mono url">https://cdn.jsdelivr.net/gh/Guovin/iptv-api@gd/output/result.txt</td></tr>
-          <tr data-search="iptv-api 聚合(m3u) https://cdn.jsdelivr.net/gh/guovin/iptv-api@gd/output/result.m3u"><td>iptv-api 聚合(m3u)</td><td><span class="badge ok">可用</span></td><td>1619</td><td>cdn0</td><td class="mono url">https://cdn.jsdelivr.net/gh/Guovin/iptv-api@gd/output/result.m3u</td></tr>
-          <tr data-search="聚合直播(净化) https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live.txt"><td>聚合直播(净化)</td><td><span class="badge ok">可用</span></td><td>1615</td><td>self</td><td class="mono url">https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live.txt</td></tr>
-          <tr data-search="聚合直播(净化)·fastly https://fastly.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live.txt"><td>聚合直播(净化)·Fastly</td><td><span class="badge ok">可用</span></td><td>1615</td><td>self</td><td class="mono url">https://fastly.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live.txt</td></tr>
-          <tr data-search="聚合直播(净化)·镜像 https://cdn.jsdmirror.com/gh/huye0128/tvbox-subscription@main/output/live.txt"><td>聚合直播(净化)·镜像</td><td><span class="badge ok">可用</span></td><td>1615</td><td>self</td><td class="mono url">https://cdn.jsdmirror.com/gh/huye0128/tvbox-subscription@main/output/live.txt</td></tr>
-          <tr data-search="聚合直播(净化)·直连 https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/live.txt"><td>聚合直播(净化)·直连</td><td><span class="badge ok">可用</span></td><td>1615</td><td>self</td><td class="mono url">https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/live.txt</td></tr></tbody></table></div></details>
-        <details><summary>连续失败接口</summary><div class="table-wrap"><table><thead><tr><th>名称</th><th>状态</th><th>连续次数</th><th>API</th></tr></thead><tbody>
-          <tr data-search="奥斯卡 https://aosikazy.com/api.php/provide/vod/"><td>奥斯卡</td><td><span class="badge warn">受限</span></td><td>2</td><td class="mono url">https://aosikazy.com/api.php/provide/vod/</td></tr>
-          <tr data-search="金鹰点播 https://jinyingzy.com/api.php/provide/vod"><td>金鹰点播</td><td><span class="badge warn">受限</span></td><td>1</td><td class="mono url">https://jinyingzy.com/api.php/provide/vod</td></tr>
-          <tr data-search="🔥┃小胡┃4k http://xh1.xn--yetu07f.icu/api.php/provide/vod/"><td>🔥┃小胡┃4K</td><td><span class="badge warn">受限</span></td><td>5</td><td class="mono url">http://xh1.xn--yetu07f.icu/api.php/provide/vod/</td></tr>
-          <tr data-search="🧡┃初恋┃官源 https://video.adminqt.cn/api.php/provide/vod/"><td>🧡┃初恋┃官源</td><td><span class="badge warn">受限</span></td><td>5</td><td class="mono url">https://video.adminqt.cn/api.php/provide/vod/</td></tr>
-          <tr data-search="🐻┃熊掌┃高清 https://xzcjz.com/api.php/provide/vod"><td>🐻┃熊掌┃高清</td><td><span class="badge warn">受限</span></td><td>5</td><td class="mono url">https://xzcjz.com/api.php/provide/vod</td></tr>
-          <tr data-search="🐓┃爱坤┃资源 https://ikunzyapi.com/api.php/provide/vod"><td>🐓┃爱坤┃资源</td><td><span class="badge warn">受限</span></td><td>5</td><td class="mono url">https://ikunzyapi.com/api.php/provide/vod</td></tr>
-          <tr data-search="🎥┃量子┃资源 https://cj.lziapi.com/api.php/provide/vod/"><td>🎥┃量子┃资源</td><td><span class="badge warn">受限</span></td><td>5</td><td class="mono url">https://cj.lziapi.com/api.php/provide/vod/</td></tr>
-          <tr data-search="🎥┃索尼┃资源 https://suoniapi.com/api.php/provide/vod/"><td>🎥┃索尼┃资源</td><td><span class="badge warn">受限</span></td><td>5</td><td class="mono url">https://suoniapi.com/api.php/provide/vod/</td></tr>
-          <tr data-search="暴风 https://bfzyapi.com/api.php/provide/vod"><td>暴风</td><td><span class="badge warn">受限</span></td><td>5</td><td class="mono url">https://bfzyapi.com/api.php/provide/vod</td></tr>
-          <tr data-search="🔥┃小胡┃4k http://xh1.xn--yetu07f.icu/api.php/provide/vod/"><td>🔥┃小胡┃4K</td><td><span class="badge warn">受限</span></td><td>5</td><td class="mono url">http://xh1.xn--yetu07f.icu/api.php/provide/vod/</td></tr>
-          <tr data-search="海外看(墙外) https://haiwaikan.com/api.php/provide/vod"><td>海外看(墙外)</td><td><span class="badge warn">受限</span></td><td>7</td><td class="mono url">https://haiwaikan.com/api.php/provide/vod</td></tr>
-          <tr data-search="电影天堂 http://caiji.dyttzyapi.com/api.php/provide/vod"><td>电影天堂</td><td><span class="badge warn">受限</span></td><td>5</td><td class="mono url">http://caiji.dyttzyapi.com/api.php/provide/vod</td></tr>
-          <tr data-search="1080资源 https://api.1080zyku.com/inc/api_mac10.php"><td>1080资源</td><td><span class="badge warn">受限</span></td><td>5</td><td class="mono url">https://api.1080zyku.com/inc/api_mac10.php</td></tr>
-          <tr data-search="闪电资源 https://xsd.sdzyapi.com/api.php/provide/vod"><td>闪电资源</td><td><span class="badge warn">受限</span></td><td>5</td><td class="mono url">https://xsd.sdzyapi.com/api.php/provide/vod</td></tr>
-          <tr data-search="茅台资源 https://caiji.maotaizy.cc/api.php/provide/vod"><td>茅台资源</td><td><span class="badge warn">受限</span></td><td>2</td><td class="mono url">https://caiji.maotaizy.cc/api.php/provide/vod</td></tr>
-          <tr data-search="虎牙资源 https://www.huyaapi.com/api.php/provide/vod"><td>虎牙资源</td><td><span class="badge warn">受限</span></td><td>1</td><td class="mono url">https://www.huyaapi.com/api.php/provide/vod</td></tr>
-          <tr data-search="豆瓣资源 https://caiji.dbzy.tv/api.php/provide/vod"><td>豆瓣资源</td><td><span class="badge warn">受限</span></td><td>7</td><td class="mono url">https://caiji.dbzy.tv/api.php/provide/vod</td></tr>
-          <tr data-search="豆瓣资源2 https://dbzy.tv/api.php/provide/vod"><td>豆瓣资源2</td><td><span class="badge warn">受限</span></td><td>7</td><td class="mono url">https://dbzy.tv/api.php/provide/vod</td></tr>
-          <tr data-search="豆瓣资源3 https://caiji.dbzy5.com/api.php/provide/vod/from/dbm3u8/at/josn"><td>豆瓣资源3</td><td><span class="badge warn">受限</span></td><td>7</td><td class="mono url">https://caiji.dbzy5.com/api.php/provide/vod/from/dbm3u8/at/josn</td></tr>
-          <tr data-search="u酷资源 https://api.ukuapi.com/api.php/provide/vod"><td>U酷资源</td><td><span class="badge warn">受限</span></td><td>5</td><td class="mono url">https://api.ukuapi.com/api.php/provide/vod</td></tr>
-          <tr data-search="卧龙点播 https://collect.wolongzyw.com/api.php/provide/vod"><td>卧龙点播</td><td><span class="badge warn">受限</span></td><td>7</td><td class="mono url">https://collect.wolongzyw.com/api.php/provide/vod</td></tr>
-          <tr data-search="卧龙资源 https://collect.wolongzy.cc/api.php/provide/vod"><td>卧龙资源</td><td><span class="badge warn">受限</span></td><td>7</td><td class="mono url">https://collect.wolongzy.cc/api.php/provide/vod</td></tr>
-          <tr data-search="卧龙资源2 https://wolongzyw.com/api.php/provide/vod"><td>卧龙资源2</td><td><span class="badge warn">受限</span></td><td>7</td><td class="mono url">https://wolongzyw.com/api.php/provide/vod</td></tr>
-          <tr data-search="新浪点播 https://api.xinlangapi.com/xinlangapi.php/provide/vod"><td>新浪点播</td><td><span class="badge warn">受限</span></td><td>5</td><td class="mono url">https://api.xinlangapi.com/xinlangapi.php/provide/vod</td></tr>
-          <tr data-search="无尽资源3 https://api.wujinapi.net/api.php/provide/vod"><td>无尽资源3</td><td><span class="badge warn">受限</span></td><td>1</td><td class="mono url">https://api.wujinapi.net/api.php/provide/vod</td></tr>
-          <tr data-search="旺旺短剧 https://wwzy.tv/api.php/provide/vod"><td>旺旺短剧</td><td><span class="badge warn">受限</span></td><td>7</td><td class="mono url">https://wwzy.tv/api.php/provide/vod</td></tr>
-          <tr data-search="樱花资源 https://m3u8.apiyhzy.com/api.php/provide/vod"><td>樱花资源</td><td><span class="badge warn">受限</span></td><td>5</td><td class="mono url">https://m3u8.apiyhzy.com/api.php/provide/vod</td></tr>
-          <tr data-search="步步高资源 https://api.yparse.com/api/json"><td>步步高资源</td><td><span class="badge warn">受限</span></td><td>7</td><td class="mono url">https://api.yparse.com/api/json</td></tr>
-          <tr data-search="神马云 https://api.1080zyku.com/inc/apijson.php/"><td>神马云</td><td><span class="badge warn">受限</span></td><td>5</td><td class="mono url">https://api.1080zyku.com/inc/apijson.php/</td></tr>
-          <tr data-search="速博资源 https://subocaiji.com/api.php/provide/vod"><td>速博资源</td><td><span class="badge warn">受限</span></td><td>5</td><td class="mono url">https://subocaiji.com/api.php/provide/vod</td></tr>
-          <tr data-search="閃電资源 https://sdzyapi.com/api.php/provide/vod"><td>閃電资源</td><td><span class="badge warn">受限</span></td><td>1</td><td class="mono url">https://sdzyapi.com/api.php/provide/vod</td></tr>
-          <tr data-search="非凡资源 https://cj.ffzyapi.com/api.php/provide/vod"><td>非凡资源</td><td><span class="badge warn">受限</span></td><td>5</td><td class="mono url">https://cj.ffzyapi.com/api.php/provide/vod</td></tr>
-          <tr data-search="飘零资源 https://p2100.net/api.php/provide/vod"><td>飘零资源</td><td><span class="badge warn">受限</span></td><td>7</td><td class="mono url">https://p2100.net/api.php/provide/vod</td></tr>
-          <tr data-search="魔爪资源 https://mozhuazy.com/api.php/provide/vod"><td>魔爪资源</td><td><span class="badge warn">受限</span></td><td>7</td><td class="mono url">https://mozhuazy.com/api.php/provide/vod</td></tr>
-          <tr data-search="魔都动漫 https://caiji.moduapi.cc/api.php/provide/vod"><td>魔都动漫</td><td><span class="badge warn">受限</span></td><td>1</td><td class="mono url">https://caiji.moduapi.cc/api.php/provide/vod</td></tr>
-          <tr data-search="示例视频源 https://your-video-api.com/api.php/provide/vod"><td>示例视频源</td><td><span class="badge warn">受限</span></td><td>7</td><td class="mono url">https://your-video-api.com/api.php/provide/vod</td></tr>
-          <tr data-search="另一个示例源 https://another-api.com/api.php/provide/vod"><td>另一个示例源</td><td><span class="badge warn">受限</span></td><td>7</td><td class="mono url">https://another-api.com/api.php/provide/vod</td></tr>
-          <tr data-search="量子┃采集 https://cj.lziapi.com/api.php/provide/vod/at/xml/"><td>量子┃采集</td><td><span class="badge warn">受限</span></td><td>7</td><td class="mono url">https://cj.lziapi.com/api.php/provide/vod/at/xml/</td></tr>
-          <tr data-search="非凡┃采集 http://cj.ffzyapi.com/api.php/provide/vod/at/xml/"><td>非凡┃采集</td><td><span class="badge warn">受限</span></td><td>7</td><td class="mono url">http://cj.ffzyapi.com/api.php/provide/vod/at/xml/</td></tr>
-          <tr data-search="快帆┃采集 https://api.kuaifan.tv/api.php/provide/vod"><td>快帆┃采集</td><td><span class="badge warn">受限</span></td><td>7</td><td class="mono url">https://api.kuaifan.tv/api.php/provide/vod</td></tr>
-          <tr data-search="🍊柚子资源 https://api.yzzy-api.com/inc/api.php"><td>🍊柚子资源</td><td><span class="badge warn">受限</span></td><td>5</td><td class="mono url">https://api.yzzy-api.com/inc/api.php</td></tr>
-          <tr data-search="非凡 http://cj.ffzyapi.com/api.php/provide/vod"><td>非凡</td><td><span class="badge warn">受限</span></td><td>5</td><td class="mono url">http://cj.ffzyapi.com/api.php/provide/vod</td></tr>
-          <tr data-search="影视 | 索尼[直连] https://suoniapi.com/api.php/provide/vod/at/xml/"><td>影视 | 索尼[直连]</td><td><span class="badge warn">受限</span></td><td>7</td><td class="mono url">https://suoniapi.com/api.php/provide/vod/at/xml/</td></tr>
-          <tr data-search="影视 | 极速[直连] https://jszyapi.com/api.php/provide/vod/?ac=list"><td>影视 | 极速[直连]</td><td><span class="badge warn">受限</span></td><td>2</td><td class="mono url">https://jszyapi.com/api.php/provide/vod/?ac=list</td></tr>
-          <tr data-search="️天堂┃采集 http://caiji.dyttzyapi.com/api.php/provide/vod/from/dyttm3u8/at/m3u8/"><td>️天堂┃采集</td><td><span class="badge warn">受限</span></td><td>2</td><td class="mono url">http://caiji.dyttzyapi.com/api.php/provide/vod/from/dyttm3u8/at/m3u8/</td></tr>
-          <tr data-search="量子资源(切) http://cj.lziapi.com/api.php/provide/vod/"><td>量子资源(切)</td><td><span class="badge warn">受限</span></td><td>5</td><td class="mono url">http://cj.lziapi.com/api.php/provide/vod/</td></tr>
-          <tr data-search="新浪资源(切) http://api.xinlangapi.com/xinlangapi.php/provide/vod/"><td>新浪资源(切)</td><td><span class="badge warn">受限</span></td><td>2</td><td class="mono url">http://api.xinlangapi.com/xinlangapi.php/provide/vod/</td></tr>
-          <tr data-search="影图资源(官) https://cj.vodimg.top/api.php/provide/vod/"><td>影图资源(官)</td><td><span class="badge warn">受限</span></td><td>3</td><td class="mono url">https://cj.vodimg.top/api.php/provide/vod/</td></tr>
-          <tr data-search="ikun资源(切片) https://ikunzyapi.com/api.php/provide/vod/at/xml/"><td>Ikun资源(切片)</td><td><span class="badge warn">受限</span></td><td>3</td><td class="mono url">https://ikunzyapi.com/api.php/provide/vod/at/xml/</td></tr>
-          <tr data-search="51smt4水蜜桃 http://51smt4.xyz/api.php/provide/vod/"><td>51smt4水蜜桃</td><td><span class="badge warn">受限</span></td><td>3</td><td class="mono url">http://51smt4.xyz/api.php/provide/vod/</td></tr>
-          <tr data-search="523zyw523资源 https://caiji.523zyw.com/inc/apijson_vod.php"><td>523zyw523资源</td><td><span class="badge warn">受限</span></td><td>3</td><td class="mono url">https://caiji.523zyw.com/inc/apijson_vod.php</td></tr>
-          <tr data-search="888dav抖阴 https://www.888dav.com/api.php/provide/vod/"><td>888dav抖阴</td><td><span class="badge warn">受限</span></td><td>3</td><td class="mono url">https://www.888dav.com/api.php/provide/vod/</td></tr>
-          <tr data-search="91md https://91md.me/api.php/provide/vod/from/mdm3u8/"><td>91md</td><td><span class="badge warn">受限</span></td><td>3</td><td class="mono url">https://91md.me/api.php/provide/vod/from/mdm3u8/</td></tr>
-          <tr data-search="99zy99资源 http://99zy.pw/api.php/provide/vod/"><td>99zy99资源</td><td><span class="badge warn">受限</span></td><td>3</td><td class="mono url">http://99zy.pw/api.php/provide/vod/</td></tr>
-          <tr data-search="99zy99资源 http://99zy.pw/api.php/provide/vod/at/json/"><td>99zy99资源</td><td><span class="badge warn">受限</span></td><td>3</td><td class="mono url">http://99zy.pw/api.php/provide/vod/at/json/</td></tr>
-          <tr data-search="apilj辣椒 http://apilj.com/api.php/provide/vod/at/json/"><td>apilj辣椒</td><td><span class="badge warn">受限</span></td><td>3</td><td class="mono url">http://apilj.com/api.php/provide/vod/at/json/</td></tr>
-          <tr data-search="apilj辣椒资源 https://apilj.com/api.php/provide/vod/at/json/"><td>apilj辣椒资源</td><td><span class="badge warn">受限</span></td><td>3</td><td class="mono url">https://apilj.com/api.php/provide/vod/at/json/</td></tr>
-          <tr data-search="apilyzy老鸭资源 https://api.apilyzy.com/api.php/provide/vod/"><td>apilyzy老鸭资源</td><td><span class="badge warn">受限</span></td><td>3</td><td class="mono url">https://api.apilyzy.com/api.php/provide/vod/</td></tr>
-          <tr data-search="apilyzy老鸭资源 https://api.apilyzy.com/api.php/provide/vod/at/json/"><td>apilyzy老鸭资源</td><td><span class="badge warn">受限</span></td><td>3</td><td class="mono url">https://api.apilyzy.com/api.php/provide/vod/at/json/</td></tr>
-          <tr data-search="apittzy探探资源 https://apittzy.com/api.php/provide/vod/"><td>apittzy探探资源</td><td><span class="badge warn">受限</span></td><td>3</td><td class="mono url">https://apittzy.com/api.php/provide/vod/</td></tr>
-          <tr data-search="caomeiapi草莓资源 https://caiji.caomeiapi.com/inc/apijson_vod.php"><td>caomeiapi草莓资源</td><td><span class="badge warn">受限</span></td><td>3</td><td class="mono url">https://caiji.caomeiapi.com/inc/apijson_vod.php</td></tr>
-          <tr data-search="feifei67ck资源 http://www.feifei67.com/api.php/provide/vod/"><td>feifei67CK资源</td><td><span class="badge warn">受限</span></td><td>3</td><td class="mono url">http://www.feifei67.com/api.php/provide/vod/</td></tr>
-          <tr data-search="hghhh皇冠资源 https://hghhh.com/api.php/provide/vod/"><td>hghhh皇冠资源</td><td><span class="badge warn">受限</span></td><td>3</td><td class="mono url">https://hghhh.com/api.php/provide/vod/</td></tr>
-          <tr data-search="huakuiapi花魁资源 https://caiji.huakuiapi.com/inc/apijson_vod.php"><td>huakuiapi花魁资源</td><td><span class="badge warn">受限</span></td><td>3</td><td class="mono url">https://caiji.huakuiapi.com/inc/apijson_vod.php</td></tr>
-          <tr data-search="jializyzapi佳丽资源 http://www.jializyzapi.com/api.php/provide/vod/"><td>jializyzapi佳丽资源</td><td><span class="badge warn">受限</span></td><td>3</td><td class="mono url">http://www.jializyzapi.com/api.php/provide/vod/</td></tr>
-          <tr data-search="jializyzapi佳丽资源 http://www.jializyzapi.com/api.php/provide/vod/at/json"><td>jializyzapi佳丽资源</td><td><span class="badge warn">受限</span></td><td>3</td><td class="mono url">http://www.jializyzapi.com/api.php/provide/vod/at/json</td></tr>
-          <tr data-search="jializyzapi佳丽 https://jializyzapi.com/api.php/provide/vod/"><td>jializyzapi佳丽</td><td><span class="badge warn">受限</span></td><td>3</td><td class="mono url">https://jializyzapi.com/api.php/provide/vod/</td></tr>
-          <tr data-search="kdapi酷豆 http://api.kdapi.info/api.php/provide/vod/"><td>kdapi酷豆</td><td><span class="badge warn">受限</span></td><td>3</td><td class="mono url">http://api.kdapi.info/api.php/provide/vod/</td></tr>
-          <tr data-search="kdapi酷豆资源 https://api.kdapi.info/api.php/provide/vod/"><td>kdapi酷豆资源</td><td><span class="badge warn">受限</span></td><td>3</td><td class="mono url">https://api.kdapi.info/api.php/provide/vod/</td></tr>
-          <tr data-search="kdapi酷豆(切) https://api.kdapi.info/api.php/provide/vod/at/json"><td>kdapi酷豆(切)</td><td><span class="badge warn">受限</span></td><td>3</td><td class="mono url">https://api.kdapi.info/api.php/provide/vod/at/json</td></tr>
-          <tr data-search="kkzykk写真资源 https://kkzy.me/api.php/provide/vod/"><td>kkzyKK写真资源</td><td><span class="badge warn">受限</span></td><td>3</td><td class="mono url">https://kkzy.me/api.php/provide/vod/</td></tr>
-          <tr data-search="kkzykk写真资源 https://kkzy.me/api.php/provide/vod/at/json/"><td>kkzyKK写真资源</td><td><span class="badge warn">受限</span></td><td>3</td><td class="mono url">https://kkzy.me/api.php/provide/vod/at/json/</td></tr>
-          <tr data-search="kudian70酷倫理 http://api.kudian70.com/api.php/provide/vod/"><td>kudian70酷倫理</td><td><span class="badge warn">受限</span></td><td>3</td><td class="mono url">http://api.kudian70.com/api.php/provide/vod/</td></tr>
-          <tr data-search="kudian70酷伦理 https://api.kudian70.com/api.php/provide/vod/"><td>kudian70酷伦理</td><td><span class="badge warn">受限</span></td><td>3</td><td class="mono url">https://api.kudian70.com/api.php/provide/vod/</td></tr>
-          <tr data-search="kudian70酷伦理 https://api.kudian70.com/api.php/provide/vod/at/json"><td>kudian70酷伦理</td><td><span class="badge warn">受限</span></td><td>3</td><td class="mono url">https://api.kudian70.com/api.php/provide/vod/at/json</td></tr>
-          <tr data-search="kudouzy酷豆资源 https://kudouzy.com/api.php/provide/vod/"><td>kudouzy酷豆资源</td><td><span class="badge warn">受限</span></td><td>3</td><td class="mono url">https://kudouzy.com/api.php/provide/vod/</td></tr>
-          <tr data-search="kudouzy酷豆资源(切) https://kudouzy.com/api.php/provide/vod/at/json"><td>kudouzy酷豆资源(切)</td><td><span class="badge warn">受限</span></td><td>3</td><td class="mono url">https://kudouzy.com/api.php/provide/vod/at/json</td></tr>
-          <tr data-search="lbapi9乐播资源 https://lbapi9.com/api.php/provide/vod/"><td>lbapi9乐播资源</td><td><span class="badge warn">受限</span></td><td>3</td><td class="mono url">https://lbapi9.com/api.php/provide/vod/</td></tr>
-          <tr data-search="mgzyz1芒果资源 https://mgzyz1.com/api.php/provide/vod/"><td>mgzyz1芒果资源</td><td><span class="badge warn">受限</span></td><td>3</td><td class="mono url">https://mgzyz1.com/api.php/provide/vod/</td></tr>
-          <tr data-search="mgzyz1芒果资源 https://mgzyz1.com/api.php/provide/vod/at/json"><td>mgzyz1芒果资源</td><td><span class="badge warn">受限</span></td><td>3</td><td class="mono url">https://mgzyz1.com/api.php/provide/vod/at/json</td></tr>
-          <tr data-search="naichaapi奶茶资源 https://caiji.naichaapi.com/inc/apijson_vod.php"><td>naichaapi奶茶资源</td><td><span class="badge warn">受限</span></td><td>3</td><td class="mono url">https://caiji.naichaapi.com/inc/apijson_vod.php</td></tr>
-          <tr data-search="putaozy葡萄 http://api.putaozy.net/inc/apijson_vod.php"><td>putaozy葡萄</td><td><span class="badge warn">受限</span></td><td>3</td><td class="mono url">http://api.putaozy.net/inc/apijson_vod.php</td></tr>
-          <tr data-search="putaozy葡萄资源 https://api.putaozy.net/inc/apijson_vod.php"><td>putaozy葡萄资源</td><td><span class="badge warn">受限</span></td><td>3</td><td class="mono url">https://api.putaozy.net/inc/apijson_vod.php</td></tr>
-          <tr data-search="putaozy葡萄 https://caiji.putaozy.net/inc/apijson_vod.php"><td>putaozy葡萄</td><td><span class="badge warn">受限</span></td><td>3</td><td class="mono url">https://caiji.putaozy.net/inc/apijson_vod.php</td></tr>
-          <tr data-search="sewozyapi色窝 https://sewozyapi.com/api.php/provide/vod/"><td>sewozyapi色窝</td><td><span class="badge warn">受限</span></td><td>3</td><td class="mono url">https://sewozyapi.com/api.php/provide/vod/</td></tr>
-          <tr data-search="sexnguon色南国资源 https://api.sexnguon.com/api.php/provide/vod/"><td>sexnguon色南国资源</td><td><span class="badge warn">受限</span></td><td>3</td><td class="mono url">https://api.sexnguon.com/api.php/provide/vod/</td></tr>
-          <tr data-search="shayuapi鲨鱼资源 https://shayuapi.com/api.php/provide/vod/"><td>shayuapi鲨鱼资源</td><td><span class="badge warn">受限</span></td><td>3</td><td class="mono url">https://shayuapi.com/api.php/provide/vod/</td></tr>
-          <tr data-search="xiuseapi秀色 https://api.xiuseapi.com/api.php/provide/vod/"><td>xiuseapi秀色</td><td><span class="badge warn">受限</span></td><td>3</td><td class="mono url">https://api.xiuseapi.com/api.php/provide/vod/</td></tr>
-          <tr data-search="yikanapi易看资源 https://api.yikanapi.com/api.php/provide/vod/"><td>yikanapi易看资源</td><td><span class="badge warn">受限</span></td><td>3</td><td class="mono url">https://api.yikanapi.com/api.php/provide/vod/</td></tr>
-          <tr data-search="ykapi影库资源 https://api.ykapi.net/api.php/provide/vod/"><td>ykapi影库资源</td><td><span class="badge warn">受限</span></td><td>3</td><td class="mono url">https://api.ykapi.net/api.php/provide/vod/</td></tr>
-          <tr data-search="ykapi影库资源 https://api.ykapi.net/api.php/provide/vod/from/ykm3u8/"><td>ykapi影库资源</td><td><span class="badge warn">受限</span></td><td>3</td><td class="mono url">https://api.ykapi.net/api.php/provide/vod/from/ykm3u8/</td></tr>
-          <tr data-search="11bat http://api.11bat.com/api.php/provide/vod/at/xml"><td>11bat</td><td><span class="badge warn">受限</span></td><td>3</td><td class="mono url">http://api.11bat.com/api.php/provide/vod/at/xml</td></tr>
-          <tr data-search="523zyw523av https://caiji.523zyw.com/inc/api.php"><td>523zyw523av</td><td><span class="badge warn">受限</span></td><td>3</td><td class="mono url">https://caiji.523zyw.com/inc/api.php</td></tr>
-          <tr data-search="52zyapi52av资源 https://52zyapi.com/home/cjapi/asda/mc/vod/xml"><td>52zyapi52AV资源</td><td><span class="badge warn">受限</span></td><td>3</td><td class="mono url">https://52zyapi.com/home/cjapi/asda/mc/vod/xml</td></tr>
-          <tr data-search="52zyapi52av https://52zyapi.com/home/cjapi/asda/mc10/vod/xml"><td>52zyapi52AV</td><td><span class="badge warn">受限</span></td><td>3</td><td class="mono url">https://52zyapi.com/home/cjapi/asda/mc10/vod/xml</td></tr>
-          <tr data-search="afasu小湿妹资源 https://www.afasu.com/api/xml.php"><td>afasu小湿妹资源</td><td><span class="badge warn">受限</span></td><td>3</td><td class="mono url">https://www.afasu.com/api/xml.php</td></tr>
-          <tr data-search="caiji02草榴 https://www.caiji02.com/home/cjapi/cfas/mc10/vod/xml"><td>caiji02草榴</td><td><span class="badge warn">受限</span></td><td>3</td><td class="mono url">https://www.caiji02.com/home/cjapi/cfas/mc10/vod/xml</td></tr>
-          <tr data-search="caiji03一本道 https://www.caiji03.com/home/cjapi/cfg8/mc10/vod/xml"><td>caiji03一本道</td><td><span class="badge warn">受限</span></td><td>3</td><td class="mono url">https://www.caiji03.com/home/cjapi/cfg8/mc10/vod/xml</td></tr>
-          <tr data-search="caiji03一本道资源 https://www.caiji03.com/home/cjapi/cfg8/zp/vod/xml"><td>caiji03一本道资源</td><td><span class="badge warn">受限</span></td><td>3</td><td class="mono url">https://www.caiji03.com/home/cjapi/cfg8/zp/vod/xml</td></tr>
-          <tr data-search="caiji05青青草 https://www.caiji05.com/home/cjapi/cfda/mc10/vod/xml"><td>caiji05青青草</td><td><span class="badge warn">受限</span></td><td>3</td><td class="mono url">https://www.caiji05.com/home/cjapi/cfda/mc10/vod/xml</td></tr></tbody></table></div></details>
-        <details><summary>失败域名建议</summary><ul class="suggestion-list"><li><code>api.kdapi.info</code><span>失败 3 次</span></li><li><code>api.kudian70.com</code><span>失败 3 次</span></li><li><code>jializyzapi.com</code><span>失败 3 次</span></li><li><code>mgzyz1.com</code><span>失败 3 次</span></li><li><code>sdszyapi.com</code><span>失败 3 次</span></li><li><code>xjjzyapi.com</code><span>失败 3 次</span></li><li><code>52zyapi.com</code><span>失败 2 次</span></li><li><code>99zy.pw</code><span>失败 2 次</span></li><li><code>api.apilyzy.com</code><span>失败 2 次</span></li><li><code>api.putaozy.net</code><span>失败 2 次</span></li></ul></details>
-      </div>
-    </div>
-  </section>
-
-  <section id="faq">
-    <div class="section-head"><div><div class="section-kicker">FAQ</div><h2>常见问题</h2><p>遇到问题先看这里。</p></div></div>
-    <div class="faq">
-      <details open><summary>导入后没有内容怎么办？</summary><div class="faq-body"><p>先确认地址填在「配置地址」而不是「直播地址」。切换配置后清缓存或重启 App；CDN 有缓存时，可换 raw 地址验证。</p></div></details>
-      <details open><summary>如何使用 4K 网盘源（阿里 / 夸克 / UC）？</summary><div class="faq-body"><p>改用「网盘增强」档 <code>tvbox-pan.json</code>：切到首页<b>第 2 位「🐯虎爺 ┃ 配置中心」</b>，用手机对应网盘客户端扫码登录授权一次即可全盘通用；下方夸克 / UC / 阿里 / 百度 / 迅雷入口随后可直接观看自己的网盘内容。第 1 位仍是免登在线源。授权凭证只存在你自己的设备上，本项目不收集 token。</p></div></details>
-      <details open><summary>直播频道列表为空？</summary><div class="faq-body"><p>「直播地址」只填 M3U / TXT，<b>不要填 live.json</b>。可先用极简源 <code>live-mini.m3u</code> 排障，再换完整源。</p></div></details>
-      <details><summary>CDN 和 raw 有什么区别？</summary><div class="faq-body"><p>CDN 国内可达性更好，但有 10–30 分钟缓存；raw 无缓存、更新即时，部分地区可能访问较慢。日常推荐 CDN。</p></div></details>
-      <details><summary>导入后首屏慢、搜索卡、播放失败怎么办？</summary><div class="faq-body"><p>优先用「单仓精选」或「单仓极速」：站点越多，TVBox 打开分类时并发请求越多，首屏越慢。本订阅已把 quickSearch 只开放给综合排位前 12 名，避免输入关键词时并发拉全部源；想覆盖更多冷门资源再换「单仓全量」或「多仓聚合」。播放失败多为源站播放地址失效，流水线会实拉抽查并把明确失效的源降权，但第三方资源站随时变化，可在站点列表里换源重试。</p></div></details>
-      <details><summary>导入后壁纸或首屏样式没变化？</summary><div class="faq-body"><p>壁纸与 Logo 写在订阅顶层，换地址后需清空缓存或强制重启 App 才会重新加载。少数客户端不支持壁纸字段，会沿用自带主题，不影响点播与直播。</p></div></details>
-      <details><summary>多久更新一次？</summary><div class="faq-body"><p>每天北京时间 08:17 与 20:17 各巡检一次（均避开 GitHub 整点调度高峰），当天已刷新则自动跳过，保证每天最多刷新一次；另有每日自检，漏跑会补刷。推送配置或脚本变更时也会触发更新，订阅地址始终不变。</p></div></details>
-      <details><summary>如何自己部署？</summary><div class="faq-body"><p>Fork 仓库 → 启用 Actions → 手动运行一次 → 开启 GitHub Pages。脚本会根据你的仓库自动生成地址，无需改代码。</p></div></details>
-      <details><summary>如何把自己变成上游？</summary><div class="faq-body"><p>把「上游分发」里的单仓或多仓地址提供给其他人或其他聚合器即可。机器可读的索引地址是 <code>upstream.json</code>。</p></div></details>
-    </div>
-  </section>
+<section id="faq"><div class="wrap">
+  <div class="section-head"><div><div class="section-kicker">FAQ</div><h2>常见问题</h2></div></div>
+  <div class="faq">
+    <details><summary>Q1：播放卡顿、只有声音没画面或解码失败？</summary><p>在播放器「设置 → 解码设置」中，将解码模式在 IJK 硬解 / EXO 之间切换；4K 高码率建议优先硬解。</p></details>
+    <details><summary>Q2：如何使用 4K 原画网盘源（阿里 / 夸克 / UC）？</summary><p>切到首页第 2 位「🐯 虎爺 ┃ 配置中心」，用对应网盘客户端扫码授权一次即可全盘通用。</p></details>
+    <details><summary>Q3：提示无法获取配置或下载超时？</summary><p>可将电视 Wi-Fi 的 DNS 改为 223.5.5.5 或 119.29.29.29；也可切换 jsDelivr 备用线路。老盒子报 SSL handshake aborted 时改用兼容档或局域网 HTTP 服务。</p></details>
+    <details><summary>Q4：找不到极冷门老剧？</summary><p>默认已有 162 个聚搜站点；前排未命中可向下滚动到实测 CMS 采集专区，或切至多仓天梯的其他线路补充。</p></details>
+    <details><summary>Q5：站源失效或想加片源怎么反馈？</summary><p>前往 GitHub Issues 留言，自动化探针会结合反馈及时排查修复。</p></details>
+  </div>
+</div></section>
 </main>
 
-<footer class="footer"><div class="wrap footer-inner"><span>TVBox 订阅聚合器 · 最近更新 2026-12-14 10:10（北京时间）</span><span>仅整理公开配置与接口索引，不存储、不分发音视频内容。</span></div></footer>
+<footer><div class="wrap">🐯 虎爺 ┃ TVBox 全功能精选订阅 · 站源与底座致谢牛虎等社区作者 · 配置整理自公开网络，仅作技术研究交流</div></footer>
+
 <script>
 (function(){
-  var root=document.documentElement;
-  var toggle=document.querySelector('[data-theme-toggle]');
-  if(toggle){toggle.addEventListener('click',function(){
-    root.dataset.theme=root.dataset.theme==='light'?'dark':'light';
-    try{localStorage.setItem('tvbox-theme',root.dataset.theme)}catch(e){}
-  });}
-  function fallbackCopy(text){
-    var ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
-    document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}document.body.removeChild(ta);
-  }
-  document.addEventListener('click',function(e){
-    var btn=e.target.closest('[data-copy]');if(!btn)return;
-    var text=btn.getAttribute('data-copy')||'';
-    function done(){var old=btn.textContent;btn.textContent='已复制';setTimeout(function(){btn.textContent=old},1600);}
-    if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(done).catch(function(){fallbackCopy(text);done();});}
-    else{fallbackCopy(text);done();}
-  });
   var tabs=document.querySelectorAll('.tab');
-  tabs.forEach(function(btn){btn.addEventListener('click',function(){
-    var target=btn.getAttribute('data-tab');
-    tabs.forEach(function(b){b.classList.toggle('active',b===btn);});
-    document.querySelectorAll('.tab-panel').forEach(function(p){p.classList.toggle('active',p.id==='tab-'+target);});
-  });});
+  tabs.forEach(function(t){t.addEventListener('click',function(){
+    tabs.forEach(function(x){x.classList.remove('active')});t.classList.add('active');
+    document.querySelectorAll('.tab-panel').forEach(function(p){p.classList.remove('active')});
+    var el=document.getElementById('tab-'+t.getAttribute('data-tab'));if(el)el.classList.add('active');
+  })});
+  function fallbackCopy(text){var ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}document.body.removeChild(ta)}
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('[data-copy]');if(!b)return;var text=b.getAttribute('data-copy');
+    if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(function(){flash(b)}).catch(function(){fallbackCopy(text);flash(b)})}
+    else{fallbackCopy(text);flash(b)}
+  });
+  function flash(b){var old=b.textContent;b.textContent='已复制';setTimeout(function(){b.textContent=old},1200)}
   var search=document.getElementById('status-search');
   if(search){search.addEventListener('input',function(){
-    var q=this.value.trim().toLowerCase();
-    document.querySelectorAll('#status-details tbody tr[data-search]').forEach(function(tr){
-      tr.style.display=(q&&tr.getAttribute('data-search').indexOf(q)===-1)?'none':'';
-    });
-  });}
+    var q=search.value.trim().toLowerCase();
+    document.querySelectorAll('#site-tbody tr').forEach(function(tr){tr.style.display=tr.getAttribute('data-search').indexOf(q)>=0?'':'none'})
+  })}
+  var tt=document.querySelector('[data-theme-toggle]');
+  if(tt){tt.addEventListener('click',function(){
+    var cur=document.documentElement.dataset.theme||'';var next=cur==='dark'?'light':'dark';
+    document.documentElement.dataset.theme=next;try{localStorage.setItem('tvbox-theme',next)}catch(e){}
+  })}
 })();
 </script>
 </body>
