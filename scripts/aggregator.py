@@ -1078,6 +1078,54 @@ def build_live_mini(text, cfg):
     return "\n".join(out) + "\n" if out else ""
 
 
+def build_live_good(text, per_channel=3):
+    """生成高可用直播档：只保留 m3u8 流，每频道限 per_channel 条，保留全部分组。
+
+    背景：全量 live.txt 里约 40% 是非 m3u8（UDP/数字流/mp4 点播），电视盒子
+    普遍只稳播 m3u8；且单频道重复线路过多会拖慢低配盒子解析。本档在保留
+    全部频道分组的前提下，剔除兼容性差的流、压缩重复线路，显著降低
+    「有频道但点开不播」的概率，作为直播栏首推的稳妥档。
+    """
+    groups, cur = [], None
+    for ln in text.splitlines():
+        s = ln.strip()
+        if not s:
+            continue
+        if "#genre#" in s:
+            cur = [s.split(",")[0].strip(), []]
+            groups.append(cur)
+            continue
+        if cur is None or "://" not in s or "," not in s:
+            continue
+        name, url = s.split(",", 1)
+        name, url = name.strip(), url.strip()
+        if not name or "://" not in url:
+            continue
+        # 只保留 m3u8（含带查询参数的），剔除 UDP/数字流/mp4/ts 等兼容差的
+        path = url.split("?", 1)[0].lower()
+        if ".m3u8" not in path:
+            continue
+        # 剔除 IPv6 字面量地址，绝大多数电视盒子不支持
+        if "[" in url.split("://", 1)[-1][:64]:
+            continue
+        cur[1].append((name, url))
+
+    out = []
+    for title, streams in groups:
+        seen, per = set(), {}
+        kept = []
+        for name, url in streams:
+            if name in seen and per.get(name, 0) >= per_channel:
+                continue
+            seen.add(name)
+            per[name] = per.get(name, 0) + 1
+            kept.append("%s,%s" % (name, url))
+        if kept:
+            out.append("%s,#genre#" % title)
+            out.extend(kept)
+    return "\n".join(out) + "\n" if out else ""
+
+
 def purify_live_txt(text, drop_groups):
     """去掉时间戳等伪分组，让 TVBox 打开直播时第一个分组就是真实频道。
 
@@ -1187,9 +1235,22 @@ def probe_live_sources(live_cfg, timeout=8, workers=8, dry_run=False):
                             mini_name, mn, len(mini.encode("utf-8"))))
                     else:
                         mini = ""
+                # 高可用档：只保留 m3u8、每频道限 3 条，显著降低「点开不播」
+                good_cfg = purify.get("good") or {}
+                good = ""
+                if good_cfg.get("enabled", True):
+                    good = build_live_good(cleaned, good_cfg.get("per_channel", 3))
+                    gn = count_live_channels(good)
+                    if gn >= good_cfg.get("min_channels", 100):
+                        atomic_write_text(os.path.join(OUTPUT_DIR, "live-good.txt"), good)
+                        print("    [净化] 生成 live-good.txt：%d 频道（仅 m3u8/每频道≤%s）" % (
+                            gn, good_cfg.get("per_channel", 3)))
+                    else:
+                        good = ""
                 # M3U 格式：FongMi / 影视仓的 m3u 解析分支最成熟，兼容性最好
                 for src_txt, out_file, tag in ((cleaned, "live.m3u", "完整"),
-                                               (mini, "live-mini.m3u", "极简")):
+                                               (mini, "live-mini.m3u", "极简"),
+                                               (good, "live-good.m3u", "高可用")):
                     if not src_txt:
                         continue
                     m3u = build_live_m3u(src_txt)
@@ -1276,6 +1337,8 @@ def build_upstream_card(tvbox, multi, report, stamp):
             "fast": feed(cdn + "tvbox-fast.json", "tvbox-single", "配置地址(单仓)",
                          "综合排位前 %d 名，首屏最快" %
                          report.get("summary", {}).get("fast_sites", 0)),
+            "live_good_m3u": feed(cdn + "live-good.m3u", "m3u", "直播地址",
+                                  "高可用档：仅 m3u8 流，点开即播成功率高（推荐）"),
             "live_txt": feed(cdn + "live.txt", "tvbox-live-txt", "直播地址",
                              "净化后的 %d 频道 / #genre# 分组" % live_channels),
             "live_mini_txt": feed(cdn + "live-mini.txt", "tvbox-live-txt", "直播地址",

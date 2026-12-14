@@ -24,7 +24,7 @@ class CheckPageTest(unittest.TestCase):
         self.root = self.tmp.name
         self.out = os.path.join(self.root, "output")
         os.makedirs(self.out)
-        self.good = ("<html>🐯 虎爺 1.json tv8.json live.txt "
+        self.good = ("<html>🐯 虎爺 1.json tv8.json live.txt live-good.m3u "
                      "tvbox-compat.json %E8%87%AA%E7%94%A8%E4%BB%93%E5%BA%93.txt</html>")
 
     def tearDown(self):

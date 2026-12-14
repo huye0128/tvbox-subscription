@@ -238,7 +238,13 @@ def build_lives(baseline_lives):
         if "name" in s:
             s["name"] = brand(s["name"])
     if lives:
-        lives[0]["url"] = asset_url("output/live.txt")
+        # 首位改用高可用档（仅 m3u8），降低「点开不播」；原名保留，避免重复
+        lives[0]["url"] = asset_url("output/live-good.m3u")
+        # 第 2 位补一条全量 live.txt：既是后备线路，也满足门禁 R03 的自托管校验
+        backup = copy.deepcopy(lives[0])
+        backup["name"] = brand("🐯虎爺 ┃ 全量直播(备用)")
+        backup["url"] = asset_url("output/live.txt")
+        lives.insert(1, backup)
     return lives
 
 
@@ -368,6 +374,12 @@ def run(dry_run=False, probe=False, workers=12, timeout=7):
         write_json(os.path.join(OUT_DIR, "tv8.json"), build_tv8_json(tv8))
         write_text(os.path.join(OUT_DIR, "自用仓库.txt"), build_repos_txt(repos, stamp))
         write_text(os.path.join(OUT_DIR, "live.txt"), live)
+        # 高可用直播档：仅 m3u8、每频道≤3条、剔除 IPv6，兼容性最好
+        good = A.build_live_good(live, per_channel=3)
+        if good and A.count_live_channels(good) >= 100:
+            write_text(os.path.join(OUT_DIR, "live-good.txt"), good)
+            write_text(os.path.join(OUT_DIR, "live-good.m3u"), A.build_live_m3u(good))
+            print("[live] 高可用档: %d 频道" % A.count_live_channels(good))
         write_json(os.path.join(OUT_DIR, "build-report.json"), report)
 
     return report

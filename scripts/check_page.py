@@ -33,7 +33,7 @@ STALE_MARKERS = [
 
 # 必须出现的新架构订阅文件（URL 编码与中文两种形式都算）
 REQUIRED_ASSETS = [
-    "1.json", "tv8.json", "live.txt", "tvbox-compat.json",
+    "1.json", "tv8.json", "live.txt", "live-good.m3u", "tvbox-compat.json",
     "%E8%87%AA%E7%94%A8%E4%BB%93%E5%BA%93.txt",
 ]
 

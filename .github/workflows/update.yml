@@ -79,7 +79,8 @@ jobs:
         if: always()
         run: |
           for p in output/1.json output/tv8.json output/tvbox.json output/tvbox-current.json \
-                   output/tvbox-compat.json output/live.txt "%E8%87%AA%E7%94%A8%E4%BB%93%E5%BA%93.txt" \
+                   output/tvbox-compat.json output/live.txt output/live-good.m3u output/live-good.txt \
+                   "%E8%87%AA%E7%94%A8%E4%BB%93%E5%BA%93.txt" \
                    output/build-report.json output/index.html index.html assets/easy12.11.png assets/spider.jar; do
             curl -fsS "https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@${GITHUB_REF_NAME}/${p}" >/dev/null || true
           done

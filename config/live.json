@@ -7,8 +7,14 @@
     "output": "live.txt",
     "drop_groups": ["更新时间", "更新"],
     "min_channels": 100,
-    "mini": {
-      "enabled": true,
+   "good": {
+    "enabled": true,
+    "per_channel": 3,
+    "min_channels": 100,
+    "_comment": "高可用直播档：仅保留 m3u8 流、剔除 IPv6 与 UDP/数字流、每频道最多 3 条线路，保留全部分组。电视盒子点开即播成功率显著高于全量档，作为直播栏首推。"
+   },
+   "mini": {
+    "enabled": true,
       "output": "live-mini.txt",
       "groups": ["央视频道", "卫视频道"],
       "per_group": 20,

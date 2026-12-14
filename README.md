@@ -47,10 +47,15 @@ https://gh-proxy.org/https://raw.githubusercontent.com/huye0128/tvbox-subscripti
   https://gh-proxy.org/https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/%E8%87%AA%E7%94%A8%E4%BB%93%E5%BA%93.txt
   ```
 
-* **📺 独立电视直播**（[`live.txt`](./output/live.txt) · 1,999 条直播流 · 适用 TVBox / TiviMate / APTV / PotPlayer）
+* **📺 独立电视直播**（推荐高可用档 [`live-good.m3u`](./output/live-good.m3u) · 全 m3u8 / 每频道 3 条线路，兼容性最好）
   ```text
-  https://gh-proxy.org/https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/live.txt
+  https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live-good.m3u
   ```
+  * 全量档 [`live.txt`](./output/live.txt)（1,999 条流）备用：`https://gh-proxy.org/https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/live.txt`
+  * 适用 TVBox / TiviMate / APTV / PotPlayer
+
+> [!IMPORTANT]
+> **直播源只能填在播放器的「直播地址 / 自定义直播源」栏，不要填到「配置地址」栏**（那里只放 JSON 配置）。影视仓 / TVBox：设置 → 直播 → 自定义直播源 → 粘贴 M3U 地址。单个频道播放失败时，在同一频道的多条线路间切换即可。
 
 <details>
 <summary>🌐 备用加速节点与 GitHub 原始直连（主线超时或海外网络请点此展开）</summary>
