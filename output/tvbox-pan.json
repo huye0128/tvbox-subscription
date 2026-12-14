@@ -1,0 +1,367 @@
+{
+  "spider": "https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/assets/spider.jar;md5;9342b0261695fc0a11740edc6878c5ab",
+  "sites": [
+    {
+      "key": "fhapi9comce4dac67",
+      "name": "★废柴(直连)",
+      "type": 1,
+      "api": "http://fhapi9.com/api.php/provide/vod/?ac=list",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "changeSource": 1,
+      "filterable": 1,
+      "ext": "",
+      "group": "综合",
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "timeout": 8,
+      "hide": 0
+    },
+    {
+      "key": "panconfig",
+      "name": "🦁牛虎 ┃ 配置中心",
+      "type": 3,
+      "api": "csp_Config",
+      "searchable": 0,
+      "quickSearch": 0,
+      "filterable": 0,
+      "changeable": 0,
+      "changeSource": 0,
+      "indexs": 0,
+      "ext": "",
+      "group": "配置",
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "timeout": 8,
+      "hide": 0
+    },
+    {
+      "key": "quark",
+      "name": "夸克网盘",
+      "type": 3,
+      "api": "csp_PanQuark",
+      "searchable": 0,
+      "quickSearch": 0,
+      "filterable": 0,
+      "changeable": 0,
+      "changeSource": 0,
+      "ext": "",
+      "group": "网盘",
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "timeout": 8,
+      "hide": 0
+    },
+    {
+      "key": "uc",
+      "name": "UC网盘",
+      "type": 3,
+      "api": "csp_PanUC",
+      "searchable": 0,
+      "quickSearch": 0,
+      "filterable": 0,
+      "changeable": 0,
+      "changeSource": 0,
+      "ext": "",
+      "group": "网盘",
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "timeout": 8,
+      "hide": 0
+    },
+    {
+      "key": "ali",
+      "name": "阿里云盘",
+      "type": 3,
+      "api": "csp_PanAli",
+      "searchable": 0,
+      "quickSearch": 0,
+      "filterable": 0,
+      "changeable": 0,
+      "changeSource": 0,
+      "ext": "",
+      "group": "网盘",
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "timeout": 8,
+      "hide": 0
+    },
+    {
+      "key": "baidu",
+      "name": "百度网盘",
+      "type": 3,
+      "api": "csp_PanBaidu",
+      "searchable": 0,
+      "quickSearch": 0,
+      "filterable": 0,
+      "changeable": 0,
+      "changeSource": 0,
+      "ext": "",
+      "group": "网盘",
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "timeout": 8,
+      "hide": 0
+    },
+    {
+      "key": "xunlei",
+      "name": "迅雷云盘",
+      "type": 3,
+      "api": "csp_PanXunlei",
+      "searchable": 0,
+      "quickSearch": 0,
+      "filterable": 0,
+      "changeable": 0,
+      "changeSource": 0,
+      "ext": "",
+      "group": "网盘",
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "timeout": 8,
+      "hide": 0
+    },
+    {
+      "key": "gdlspcom5b27aee0",
+      "name": "香系源",
+      "type": 1,
+      "api": "https://www.gdlsp.com/api/json.php",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "changeSource": 1,
+      "filterable": 1,
+      "ext": "",
+      "group": "综合",
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "timeout": 8,
+      "hide": 0
+    },
+    {
+      "key": "xrbspcom6301d92b",
+      "name": "清水源",
+      "type": 1,
+      "api": "https://www.xrbsp.com/api/json.php",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "changeSource": 1,
+      "filterable": 1,
+      "ext": "",
+      "group": "综合",
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "timeout": 8,
+      "hide": 0
+    },
+    {
+      "key": "apiniuniuzyme4b5a61e3",
+      "name": "牛牛点播",
+      "type": 1,
+      "api": "https://api.niuniuzy.me/api.php/provide/vod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "changeSource": 1,
+      "filterable": 1,
+      "ext": "",
+      "group": "综合",
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "timeout": 8,
+      "hide": 0
+    },
+    {
+      "key": "apiapibdzycome5d4a3ed",
+      "name": "百度┃采集",
+      "type": 1,
+      "api": "https://api.apibdzy.com/api.php/provide/vod?ac=list",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "changeSource": 1,
+      "filterable": 1,
+      "ext": "",
+      "group": "综合",
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "timeout": 8,
+      "hide": 0
+    },
+    {
+      "key": "slapibfcom946b103a",
+      "name": "♥森林(直连)",
+      "type": 1,
+      "api": "https://slapibf.com/api.php/provide/vod/?ac=list",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "changeSource": 1,
+      "filterable": 1,
+      "ext": "",
+      "group": "综合",
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "timeout": 8,
+      "hide": 0
+    },
+    {
+      "key": "cjyayazynete33a4ccb",
+      "name": "丫丫点播",
+      "type": 1,
+      "api": "https://cj.yayazy.net/api.php/provide/vod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "changeSource": 1,
+      "filterable": 1,
+      "ext": "",
+      "group": "综合",
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "timeout": 8,
+      "hide": 0
+    },
+    {
+      "key": "apiyyzytvvip757506dc",
+      "name": "优质 | 采集",
+      "type": 1,
+      "api": "https://api.yyzy-tv.vip/inc/apijson.php",
+      "searchable": 1,
+      "quickSearch": 0,
+      "changeable": 1,
+      "changeSource": 1,
+      "filterable": 1,
+      "ext": "",
+      "group": "综合",
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "timeout": 8,
+      "hide": 0
+    },
+    {
+      "key": "apiyyzytvvip62129f35",
+      "name": "优质库1080zyk",
+      "type": 1,
+      "api": "https://api.yyzy-tv.vip/inc/api_mac10.php",
+      "searchable": 1,
+      "quickSearch": 0,
+      "changeable": 1,
+      "changeSource": 1,
+      "filterable": 1,
+      "ext": "",
+      "group": "综合",
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "timeout": 8,
+      "hide": 0
+    },
+    {
+      "key": "apijulianglive29c6eb14",
+      "name": "影视 • 巨量",
+      "type": 1,
+      "api": "https://api.juliang.live/api/provide/vod/",
+      "searchable": 1,
+      "quickSearch": 0,
+      "changeable": 1,
+      "changeSource": 1,
+      "filterable": 1,
+      "ext": "",
+      "group": "影视",
+      "style": {
+        "type": "rect",
+        "ratio": 0.75
+      },
+      "timeout": 8,
+      "hide": 0
+    }
+  ],
+  "lives": [
+    {
+      "name": "聚合直播(净化)",
+      "type": 0,
+      "url": "https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live.txt",
+      "playerType": 1
+    },
+    {
+      "name": "聚合直播(净化)·Fastly",
+      "type": 0,
+      "url": "https://fastly.jsdelivr.net/gh/huye0128/tvbox-subscription@main/output/live.txt",
+      "playerType": 1
+    },
+    {
+      "name": "聚合直播(净化)·镜像",
+      "type": 0,
+      "url": "https://cdn.jsdmirror.com/gh/huye0128/tvbox-subscription@main/output/live.txt",
+      "playerType": 1
+    },
+    {
+      "name": "聚合直播(净化)·直连",
+      "type": 0,
+      "url": "https://raw.githubusercontent.com/huye0128/tvbox-subscription/main/output/live.txt",
+      "playerType": 1
+    },
+    {
+      "name": "iptv-api 聚合(m3u)",
+      "type": 0,
+      "url": "https://cdn.jsdelivr.net/gh/Guovin/iptv-api@gd/output/result.m3u",
+      "playerType": 1
+    },
+    {
+      "name": "iptv-api 聚合(txt)",
+      "type": 0,
+      "url": "https://cdn.jsdelivr.net/gh/Guovin/iptv-api@gd/output/result.txt",
+      "playerType": 1
+    }
+  ],
+  "parses": [],
+  "flags": [
+    "youku",
+    "qq",
+    "iqiyi",
+    "qiyi",
+    "letv",
+    "sohu",
+    "tudou",
+    "pptv",
+    "mgtv",
+    "wasu",
+    "bilibili"
+  ],
+  "version": "1.0",
+  "build": "2026-12-14 02:10:47 UTC",
+  "_comment": "网盘增强档：第2位配置中心扫码授权自己的阿里/夸克/UC等网盘；spider 自托管并带 md5 指纹。",
+  "wallpaper": "https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/assets/wallpaper.jpg",
+  "logo": "https://cdn.jsdelivr.net/gh/huye0128/tvbox-subscription@main/assets/logo.png"
+}

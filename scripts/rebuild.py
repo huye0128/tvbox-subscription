@@ -306,9 +306,17 @@ def rebuild(apis, timeout, workers):
     time.sleep(1.5)  # 两轮之间留出间隔，避免瞬时缓存造成「假稳」
     r2 = probe_round(alive, timeout, True, workers, "4/6 次轮复核+播放实拉")
 
-    kept, dropped = [], {"unstable": 0, "slow": 0, "bad_play": 0, "adult": 0}
+    kept, dropped = [], {"unstable": 0, "slow": 0, "bad_play": 0,
+                         "adult_name": 0, "adult_category": 0}
     for a in apis:
         one, two = r1.get(a["api"], {}), r2.get(a["api"], {})
+        # 成人源双重判定：名称/域名 + 分类内容（后者识别「百花/番茄」这类伪装源）
+        if one.get("adult_cat") or two.get("adult_cat"):
+            dropped["adult_category"] += 1
+            continue
+        if is_adult(a.get("name", ""), a.get("api", "")):
+            dropped["adult_name"] += 1
+            continue
         if one.get("state") != "ok" or two.get("state") != "ok":
             dropped["unstable"] += 1
             continue

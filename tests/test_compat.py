@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""老设备兼容版订阅：字段净化与产物一致性。"""
+"""老设备兼容档：牛虎 12 根字段精简版与产物一致性。"""
 from __future__ import annotations
 
 import json
@@ -10,7 +10,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
-import aggregator as A  # noqa: E402
+import niubihu_builder as N  # noqa: E402
 
 
 def load(name):
@@ -24,37 +24,33 @@ class CompatConfigTest(unittest.TestCase):
         self.core = load("tvbox-current.json")
 
     def test_drops_diagnostic_root_fields(self):
-        out = A.make_compat_config(self.core)
-        for k in A.COMPAT_DROP_ROOT_KEYS:
+        out = N.build_compat(self.core)
+        for k in ("ijk", "danmaku", "rules", "ads"):
             self.assertNotIn(k, out, "根字段 %s 应被剔除" % k)
 
-    def test_drops_diagnostic_site_fields(self):
-        out = A.make_compat_config(self.core)
-        for s in out["sites"]:
-            for k in A.COMPAT_DROP_SITE_KEYS:
-                self.assertNotIn(k, s, "站点 %s 仍含诊断字段 %s" %
-                                 (s.get("name"), k))
-
-    def test_keeps_standard_root_fields(self):
-        out = A.make_compat_config(self.core)
-        for k in ("spider", "sites", "lives", "parses", "flags", "version"):
+    def test_keeps_core_root_fields(self):
+        out = N.build_compat(self.core)
+        for k in ("spider", "sites", "lives", "parses", "flags"):
             self.assertIn(k, out)
 
-    def test_sites_identical_to_core(self):
-        out = A.make_compat_config(self.core)
-        self.assertEqual([s["api"] for s in out["sites"]],
-                         [s["api"] for s in self.core["sites"]])
-        self.assertEqual(len(out["sites"]), len(self.core["sites"]))
-
-    def test_api_is_absolute_and_ascii(self):
-        out = A.make_compat_config(self.core)
+    def test_sites_are_subset_of_core(self):
+        out = N.build_compat(self.core)
+        self.assertLessEqual(len(out["sites"]), len(self.core["sites"]))
         for s in out["sites"]:
-            self.assertTrue(s["api"].startswith(("http://", "https://")))
-            self.assertTrue(s["api"].isascii())
+            self.assertIn(s["api"], [x["api"] for x in self.core["sites"]])
+
+    def test_front_contract_preserved(self):
+        out = N.build_compat(self.core)
+        self.assertEqual(out["sites"][0]["api"], "csp_Douban")
+        self.assertEqual(out["sites"][1]["api"], "csp_Config")
+
+    def test_spider_fingerprint_preserved(self):
+        out = N.build_compat(self.core)
+        self.assertTrue(out["spider"].endswith(";md5;" + N.SPIDER_MD5))
 
     def test_source_config_not_mutated(self):
         before = json.dumps(self.core, ensure_ascii=False, sort_keys=True)
-        A.make_compat_config(self.core)
+        N.build_compat(self.core)
         self.assertEqual(json.dumps(self.core, ensure_ascii=False,
                                     sort_keys=True), before)
 
@@ -62,7 +58,7 @@ class CompatConfigTest(unittest.TestCase):
         path = os.path.join(ROOT, "output", "tvbox-compat.json")
         self.assertTrue(os.path.isfile(path), "缺少 tvbox-compat.json 产物")
         artifact = load("tvbox-compat.json")
-        expected = A.make_compat_config(self.core)
+        expected = N.build_compat(self.core)
         self.assertEqual(artifact["sites"], expected["sites"])
 
 

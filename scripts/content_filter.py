@@ -42,6 +42,34 @@ ADULT_HOST_RE = re.compile(
 )
 
 
+# 分类级别的强成人信号。分类名通常短而明确，命中任一即判成人；
+# 刻意避开「精品/伦理剧/性感/福利」等会误杀正常影视分类的泛词。
+# 用于识别「站点名正常但分类全是色情」的伪装源（实测百花/番茄/155 等即此类）。
+ADULT_CATEGORY_RE = re.compile(
+    r"无码|有码|马赛克|番号|麻豆|偷拍|乱伦|强奸|迷奸|轮奸|性侵|嫖妓|援交|卖淫"
+    r"|做爱|性爱|自慰|口交|肛交|淫乱|淫秽|人妻|熟女|少妇|萝莉|艳照|裸照|全裸"
+    # 注意：「伦理片 / 伦理剧」是正规影视分类，不能作为成人信号（会误杀
+    # 速播/360/非凡等主流采集站）；成人判定只保留无歧义的强信号。
+    r"|成人片|成人视频|三级片|经典三级|制服诱惑|丝袜诱惑|国产自拍"
+    r"|(?<![a-z0-9])(?:jav|gav|av|porn|xxx)(?![a-z0-9])",
+    re.I,
+)
+
+
+def is_adult_categories(names):
+    """判断一组分类名是否含成人内容信号。
+
+    任一分类命中强信号即返回 True。分类拉取失败（空列表/None）返回 False，
+    避免因网络抖动误杀正常源——宁可放过也不能错杀。
+    """
+    if not names:
+        return False
+    for n in names:
+        if n and ADULT_CATEGORY_RE.search(str(n)):
+            return True
+    return False
+
+
 def is_adult(name="", url=""):
     """判断一个站点/上游是否含成人内容信号。name 与 url 任一命中即为 True。"""
     if name and ADULT_RE.search(str(name)):

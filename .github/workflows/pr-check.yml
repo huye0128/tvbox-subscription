@@ -1,7 +1,6 @@
 name: PR Check
 
-# 借鉴 iptv-org/iptv 的 PR 增量校验：配置/脚本变更先过测试 + 门禁再合并。
-# 只监听会影响订阅产物的路径，避免无关 PR 空跑。
+# 借鉴 niubihu1/tvbox 的硬门禁思路：配置/脚本变更先过测试 + 10 项门禁再合并。
 
 on:
   pull_request:
@@ -10,6 +9,7 @@ on:
       - 'config/**'
       - 'scripts/**'
       - 'tests/**'
+      - 'assets/**'
       - '.github/workflows/**'
 
 permissions:
@@ -22,7 +22,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 12
     steps:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -38,5 +38,8 @@ jobs:
       - name: Unit tests
         run: python -m unittest discover -s tests -v
 
-      - name: Gatekeeper (current outputs)
-        run: python scripts/gatekeeper.py
+      - name: Build check (no network)
+        run: python scripts/niubihu_builder.py --dry-run
+
+      - name: Gatekeeper v3 (10 hard rules)
+        run: python scripts/gatekeeper_v3.py output/1.json

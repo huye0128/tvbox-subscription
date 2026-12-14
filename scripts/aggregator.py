@@ -47,11 +47,12 @@ CONFIG_DIR = os.path.join(ROOT, "config")
 OUTPUT_DIR = os.path.join(ROOT, "output")
 SNAPSHOT_DIR = os.path.join(OUTPUT_DIR, "snapshots")
 
-from content_filter import is_adult  # noqa: E402  (同目录模块，脚本方式运行时可直接导入)
+from content_filter import is_adult, is_adult_categories  # noqa: E402  (同目录模块，脚本方式运行时可直接导入)
 import history as hist  # noqa: E402  (连续失败/历史快照/广告降权/失败域名建议)
 import repo_info  # noqa: E402  (仓库信息推断 + 配置占位符展开，全项目共用)
 import quality as Q  # noqa: E402  (稳定/高速准入阈值，与 rebuild.py、gatekeeper.py 共用)
 import gatekeeper  # noqa: E402  (发布前硬门禁，模块顶层导入便于测试隔离)
+import pan_tier  # noqa: E402  (网盘增强档：配置中心 + 网盘扫码授权入口)
 
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/120.0 Safari/537.36")
@@ -435,13 +436,77 @@ def judge_body(text):
     return "ok", len(items), ""
 
 
-def probe_api(api, timeout=8, check_playback=False):
+def extract_categories(text):
+    """从 CMS 响应正文中提取分类名，零额外网络请求。
+
+    优先取标准 class 数组；缺失时退回 list[*].type_name（很多伪装源的
+    分类只体现在列表条目上）。返回去重、保序的分类名列表。
+    """
+    names = []
+    if not text or text[0] not in "{[":
+        return names
+    try:
+        data = json.loads(text.lstrip("\ufeff"))
+    except Exception:
+        return names
+    if isinstance(data, dict):
+        cl = data.get("class")
+        if isinstance(cl, list):
+            for c in cl[:120]:
+                nm = (c.get("type_name") or c.get("name") or "") if isinstance(c, dict) else str(c)
+                if nm and str(nm) not in names:
+                    names.append(str(nm))
+        if not names:
+            inner = data.get("data")
+            lst = data.get("list") or (inner.get("list") if isinstance(inner, dict) else None)
+            if isinstance(lst, list):
+                for c in lst[:120]:
+                    if isinstance(c, dict):
+                        nm = c.get("type_name") or c.get("name") or ""
+                        if nm and str(nm) not in names:
+                            names.append(str(nm))
+    elif isinstance(data, list):
+        for c in data[:120]:
+            if isinstance(c, dict):
+                nm = c.get("type_name") or c.get("name") or ""
+                if nm and str(nm) not in names:
+                    names.append(str(nm))
+    return names
+
+
+def probe_categories(api, timeout=8, body_text=None):
+    """取 CMS 分类名供成人识别。
+
+    优先复用探活已下载的主响应正文（body_text）——零网络、最可靠，
+    能抓到"分类只体现在 list[*].type_name"的伪装源；只有正文不可用
+    时才回退到 ?ac=class 请求。失败一律返回 (False, [])，绝不误杀源。
+    """
+    # 先取 ?ac=class 的完整分类数组（伪装源成人信号往往只在这个数组里），
+    # 失败再回退主响应正文的 list[*].type_name（仅当前页，覆盖有限）。
+    names = []
+    try:
+        sep = "&" if "?" in api else "?"
+        url = strip_probe_params(api).rstrip("/") + sep + "ac=class"
+        status, text, _ms, _err = http_get(url, timeout=min(timeout, 6))
+        if status == 200 and text and text[0] in "{[":
+            names = extract_categories(text)
+    except Exception:
+        pass
+    if not names and body_text:
+        names = extract_categories(body_text)
+    if not names:
+        return False, []
+    return is_adult_categories(names), names
+
+
+def probe_api(api, timeout=8, check_playback=False, enable_category_check=True):
     if not api.strip():
         return {"state": "limited", "reason": "bad_url", "ms": 0, "vods": 0,
                 "searchable": False, "play_state": "unknown", "play_checked": 0}
     rank_map = {"unreachable": 1, "notfound": 2, "server": 2, "limited": 3, "ok": 6}
     best = {"kind": "unreachable", "reason": "unreachable", "rank": 1, "ms": 0,
             "vods": 0, "search": 0, "play_state": "unknown", "play_checked": 0}
+    best_body = ""  # 复用最佳响应的正文做分类/成人检测，零额外网络
     cap = time.time() + min(timeout * 3, 20)
     for target in candidate_urls(api):
         if time.time() > cap:
@@ -469,14 +534,23 @@ def probe_api(api, timeout=8, check_playback=False):
                 o["play_checked"] = len(checks)
         if o["rank"] > best["rank"]:
             best = o
+            if status == 200 and text and text[0] in "{[<":
+                best_body = text
         if best["kind"] == "ok":
             break
     state = "ok" if best["kind"] == "ok" else "limited"
+    # 成人源识别（分类内容层）：站点名正常但分类全是色情的伪装源，
+    # 单查名称/域名会漏网。优先复用探活已下载的主响应正文取分类，
+    # 抓不到才回退 ?ac=class；交给 is_adult_categories 判定写入 adult_cat。
+    adult_cat, categories = False, []
+    if state == "ok" and enable_category_check:
+        adult_cat, categories = probe_categories(api, timeout, body_text=best_body)
     return {"state": state, "reason": "" if state == "ok" else best.get("reason", "unreachable"),
             "ms": best.get("ms", 0), "vods": best.get("vods", 0),
             "searchable": bool(best.get("search", 0)),
             "play_state": best.get("play_state", "unknown"),
-            "play_checked": best.get("play_checked", 0)}
+            "play_checked": best.get("play_checked", 0),
+            "adult_cat": adult_cat, "categories": categories}
 
 
 # --------------------------------------------------------------------------- #
@@ -866,6 +940,45 @@ def run_probe(sites, workers=16, timeout=6, check_playback=False):
     return sites
 
 
+def reprobe_unstable(sites, workers=8, timeout=8, check_playback=True):
+    """对「本轮探活不达标」的源做低并发复探，取两轮较优结果。
+
+    网络抖动会让一批源在同一时刻集体虚高延迟 / 播放实拉失败（曾出现 18 站
+    骤降到 8 站）。这些源往往几秒后即可恢复。低并发复探可显著降低误杀，
+    只有当两轮都不达标时才真正淘汰——与重建脚本的「双轮实测」理念一致。
+
+    只复探 reachable（state=ok 或 limited）的源；完全 unreachable 的域名不浪费请求。
+    """
+    def _grade(p):
+        return Q.classify(p.get("ms", 0), p.get("play_state", "unknown"))
+
+    targets = [s for s in sites
+                if s.get("probe", {}).get("state") in ("ok", "limited")
+                and _grade(s.get("probe", {})) is None]
+    if not targets:
+        return 0
+    print("  复探 %d 个本轮不达标源（低并发 %d）..." % (len(targets), workers))
+    recovered = 0
+    with concurrent.futures.ThreadPoolExecutor(workers) as ex:
+        futs = {ex.submit(probe_api, s["api"], timeout, check_playback): s for s in targets}
+        for fut in concurrent.futures.as_completed(futs):
+            s = futs[fut]
+            try:
+                p2 = fut.result()
+            except Exception:
+                continue
+            p1 = s.get("probe", {})
+            # 取较优：能达标的一方；都达标取延迟更低者
+            g1, g2 = _grade(p1), _grade(p2)
+            if g2 and not g1:
+                s["probe"] = p2
+                recovered += 1
+            elif g1 and g2 and p2.get("ms", 0) < p1.get("ms", 0):
+                s["probe"] = p2
+    print("  复探恢复 %d 个源" % recovered)
+    return recovered
+
+
 def count_live_channels(text):
     """统计直播列表里的频道数；0 表示该地址不是有效直播列表。
 
@@ -1180,14 +1293,21 @@ def build_upstream_card(tvbox, multi, report, stamp):
 
 
 def split_quarantine(ok_sites):
-    """把播放实拉判 bad 的源隔离出去：不进入任何订阅档位与可用清单。
+    """把不可用的源隔离出去：不进入任何订阅档位与可用清单。
 
-    bad 表示抽样播放地址全部硬失败（404/5xx/落地页），客户端点了也放不出来。
-    与 unknown（未验证、可能因网络差异抽不到）区别对待：unknown 保留，bad 隔离。
+    两类隔离原因：
+      - bad：抽样播放地址全部硬失败（404/5xx/落地页），点了也放不出来。
+      - adult_cat：站点名正常但分类数据含明确成人信号（无码/乱伦/嫖妓等），
+        这类伪装源单查名称会漏网，必须按分类内容隔离。
+    unknown（未验证、可能因网络差异抽不到）保留，不隔离。
     """
     active, quarantined = [], []
     for s in ok_sites:
-        if (s.get("probe") or {}).get("play_state") == "bad":
+        pr = s.get("probe") or {}
+        reason = "bad_play" if pr.get("play_state") == "bad" else (
+            "adult_category" if pr.get("adult_cat") else "")
+        if reason:
+            s["quarantine_reason"] = reason
             quarantined.append(s)
         else:
             active.append(s)
@@ -1196,7 +1316,8 @@ def split_quarantine(ok_sites):
 
 # 老设备兼容版：剔除本项目新增的诊断字段与外链视觉资源，只保留 TVBox 标准字段。
 COMPAT_DROP_ROOT_KEYS = ("build", "wallpaper", "logo")
-COMPAT_DROP_SITE_KEYS = ("grade", "latency_ms", "play_state", "quality", "timeout")
+COMPAT_DROP_SITE_KEYS = ("grade", "latency_ms", "play_state", "quality",
+                         "timeout", "categories")
 
 
 def make_compat_config(tvbox):
@@ -1308,6 +1429,9 @@ def build_outputs(sites, upstream_status, live_cfg, dry_run=False, upstream_cfg=
             "latency_ms": latency_ms,
             "play_state": play_state,
             "grade": grade,
+            # 分类内容快照：供 Gatekeeper G18 独立校验「名正常但分类色情」的伪装源。
+            # TVBox 客户端忽略未知字段；compat 版会剔除。
+            "categories": sr.get("categories", [])[:40],
         })
     FLAGS = ["youku", "qq", "iqiyi", "qiyi", "letv", "sohu", "tudou",
              "pptv", "mgtv", "wasu", "bilibili"]
@@ -1378,13 +1502,14 @@ def build_outputs(sites, upstream_status, live_cfg, dry_run=False, upstream_cfg=
                 "latency_ms": s["probe"].get("ms", 0), "vods": s["probe"].get("vods", 0),
                 "searchable": bool(s["probe"].get("searchable")), "origin": s["origin"],
                 "play_state": s["probe"].get("play_state", "unknown"),
+                "categories": (s["probe"].get("categories") or [])[:40],
                 "consecutive_failures": s.get("consecutive_failures", 0)}
 
     healthy = {"updated": stamp, "total": len(active_sites),
                "sites": [_site_row(s) for s in active_sites]}
     # 禁播隔离清单：单独产物，不进入任何订阅档位，供人工核对/复核恢复。
     quarantine = {"updated": stamp, "total": len(quarantined_sites),
-                  "reason": "播放地址实拉抽检全部硬失败（404/5xx/落地页），已从订阅中隔离",
+                  "reason": "bad_play=播放地址实拉全部硬失败；adult_category=分类含成人内容的伪装源。均已从所有订阅档位隔离",
                   "sites": [_site_row(s) for s in quarantined_sites]}
 
     counts, reasons = {}, {}
@@ -1474,6 +1599,16 @@ def build_outputs(sites, upstream_status, live_cfg, dry_run=False, upstream_cfg=
         raise RuntimeError("Gatekeeper 门禁未通过，拒绝发布: %s" %
                            [f["rule"] for f in gate_report["failures"]])
 
+    # 网盘增强档独立门禁：CSP 架构与主档 CMS 规则不同（api=csp_* 非 URL），
+    # 单独校验 spider 指纹、配置中心第2位、网盘入口齐全，失败同样拒绝发布。
+    pan = pan_tier.build_pan_config(tvbox, stamp)
+    pan_ok, pan_report = pan_tier.validate_pan(pan)
+    print(pan_tier.format_report(pan_report))
+    report["pan_gatekeeper"] = pan_report
+    if not pan_ok and not skip_gate:
+        raise RuntimeError("网盘档门禁未通过，拒绝发布: %s" %
+                           [f["rule"] for f in pan_report["failures"]])
+
     if suggestions:
         print("  失败域名建议(可加入黑名单): %s" %
               ", ".join("%s(%d)" % (h, c) for h, c in suggestions[:5]))
@@ -1489,6 +1624,8 @@ def build_outputs(sites, upstream_status, live_cfg, dry_run=False, upstream_cfg=
     # 老设备兼容版：与精选档同源、每天同步，供「解析配置失败」/旧内核兜底
     atomic_write_json(os.path.join(OUTPUT_DIR, "tvbox-compat.json"),
                       make_compat_config(tvbox))
+    # 网盘增强档：第2位配置中心，扫码授权阿里/夸克/UC 网盘（与主档隔离）
+    atomic_write_json(os.path.join(OUTPUT_DIR, "tvbox-pan.json"), pan)
     atomic_write_json(os.path.join(OUTPUT_DIR, "tvbox-full.json"), tvbox_full)
     atomic_write_json(os.path.join(OUTPUT_DIR, "multi.json"), multi)
     atomic_write_json(os.path.join(OUTPUT_DIR, "multi-manual.json"), multi_manual)
@@ -1554,6 +1691,13 @@ def main():
     if not args.skip_probe:
         sites = run_probe(sites, args.workers, args.timeout,
                           check_playback=not args.skip_playback)
+        # 网络抖动会让一批源集体虚高/实拉失败，低并发复探一次取较优结果，
+        # 避免门禁因偶发波动把达标源误杀到下限以下导致整天不发布。
+        try:
+            reprobe_unstable(sites, workers=8, timeout=max(args.timeout, 8),
+                             check_playback=not args.skip_playback)
+        except Exception as e:
+            print("  [warn] 复探失败，沿用首轮结果: %s" % e)
 
     # 直播源单独探活：raw 与全部 CDN 镜像实测后选路，避免盒子直连 raw 超时导致频道为空
     if not args.skip_probe:

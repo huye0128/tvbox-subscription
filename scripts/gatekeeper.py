@@ -37,7 +37,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from content_filter import is_adult  # noqa: E402
+from content_filter import is_adult, is_adult_categories  # noqa: E402
 import quality as Q  # noqa: E402
 
 # ---- 常量（集中在此，不再散落） ----
@@ -206,10 +206,13 @@ def validate_content(tiers, sites, rules):
         if not isinstance(cfg, dict):
             continue
         for s in cfg.get("sites", []):
-            if is_adult(s.get("name", ""), s.get("api", "")):
+            # 三重判定：站点名 + 域名/路径 + 分类内容快照。
+            # 第三项识别「名称正常但分类全是色情」的伪装源（G18 历史盲区）。
+            if (is_adult(s.get("name", ""), s.get("api", ""))
+                    or is_adult_categories(s.get("categories") or [])):
                 adult.append("%s:%s" % (label, s.get("name")))
     _check(rules, "G18_NO_ADULT", not adult,
-           "成人源残留: %s" % adult[:5] if adult else "")
+           "成人源残留(含分类伪装): %s" % adult[:5] if adult else "")
 
 
 # --------------------------------------------------------------------------- #
@@ -344,9 +347,10 @@ def validate_quality(tiers, healthy, status, quarantine, rules):
            if mismatch else "")
 
     bad_h = [s.get("name") for s in h_sites
-             if is_adult(s.get("name", ""), s.get("api", ""))]
+             if (is_adult(s.get("name", ""), s.get("api", ""))
+                 or is_adult_categories(s.get("categories") or []))]
     _check(rules, "G30_HEALTHY_CLEAN", not bad_h,
-           "healthy 含成人源: %s" % bad_h[:5] if bad_h else "")
+           "healthy 含成人源(含分类伪装): %s" % bad_h[:5] if bad_h else "")
 
     build = (tiers.get("tvbox") or {}).get("build")
     stamp = (status or {}).get("updated")
