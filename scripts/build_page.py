@@ -100,12 +100,12 @@ def _feed_row(title, desc, url, tag="", tag_cls=""):
         </div>""" % (tag_html, esc(title), esc(desc), safe_url, safe_url, safe_url)
 
 
-def _upstream_feed_rows(cdn_base, raw_base, proxy_base, own_txt):
+def _upstream_feed_rows(cdn_base, raw_base, proxy_base, own_txt, tv8_lines=0, tianti_lines=0):
     """上游分发 Tab：只展示当前牛虎架构产物，不再暴露旧架构的 fast/pan 等地址。"""
     rows = [
         _feed_row("主力单仓 1.json", "给上游聚合器读取的单仓配置", cdn_base + "1.json", "推荐", "ok"),
-        _feed_row("多仓聚合 tv8.json", "16 线多仓，供影视仓类客户端加载", cdn_base + "tv8.json"),
-        _feed_row("大仓天梯 自用仓库.txt", "22 线，一键切换一线大仓", proxy_base + own_txt),
+        _feed_row("多仓聚合 tv8.json", "%s 线多仓，供影视仓类客户端加载" % tv8_lines, cdn_base + "tv8.json"),
+        _feed_row("大仓天梯 自用仓库.txt", "%s 线，一键切换一线大仓" % tianti_lines, proxy_base + own_txt),
         _feed_row("多仓兼容 multi.json", "旧版多仓格式，仅兼容历史聚合器", cdn_base + "multi.json"),
         _feed_row("多仓兼容 · raw", "实时无缓存，更新即时", raw_base + "multi.json", "raw"),
     ]
@@ -143,7 +143,7 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="虎爺 TVBox 全功能精选订阅：230 站全网聚搜、10 项硬门禁、免登秒播置顶，地址固定，每日自动测活剔死链。">
+<meta name="description" content="虎爺 TVBox 全功能精选订阅：{{stat_sites}} 站全网聚搜、{{stat_gate_raw}} 项硬门禁、免登秒播置顶，地址固定，每日自动测活剔死链。">
 <title>🐯 虎爺 ┃ TVBox 全功能精选订阅</title>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('tvbox-theme')||''}catch(e){}</script>
 <style>
@@ -175,12 +175,12 @@ footer{padding:34px 0 60px;color:var(--muted);font-size:12px;text-align:center;b
   <div>
     <span class="eyebrow">🐯 虎爺 · 免登秒播 · 全网聚搜</span>
     <h1>一个地址，<br><span>搞定 TVBox。</span></h1>
-    <p>以牛虎架构为骨架，融合社区优秀项目与本仓库双轮实测接口。230 站全网聚搜、10 项硬门禁自动剔死链，地址固定，配一次长期可用。</p>
+    <p>以牛虎架构为骨架，融合社区优秀项目与本仓库双轮实测接口。{{stat_sites}} 站全网聚搜、{{stat_gate_raw}} 项硬门禁自动剔死链，地址固定，配一次长期可用。</p>
     <div class="hero-actions">
       <button class="btn primary" type="button" data-copy="{{primary_url}}">复制主订阅地址</button>
       <a class="btn ghost" href="#sub">查看全部订阅</a>
     </div>
-    <div class="hero-tags"><span>230 站聚搜</span><span>10 项硬门禁</span><span>免登秒播置顶</span><span>单 Spider 自托管</span></div>
+    <div class="hero-tags"><span>{{stat_sites}} 站聚搜</span><span>{{stat_gate_raw}} 项硬门禁</span><span>免登秒播置顶</span><span>单 Spider 自托管</span></div>
   </div>
   <aside class="hero-panel">
     <div class="panel-head"><span class="panel-title">实时运行状态</span><span class="live-pill"><i></i>LIVE</span></div>
@@ -197,7 +197,7 @@ footer{padding:34px 0 60px;color:var(--muted);font-size:12px;text-align:center;b
 <section id="start"><div class="wrap">
   <div class="section-head"><div><div class="section-kicker">QUICK START</div><h2>三步开始使用</h2><p>不需要注册，不需要额外配置。</p></div></div>
   <div class="steps">
-    <div class="step"><div class="step-no">1</div><h3>复制订阅地址</h3><p>推荐使用「主力单仓」，一次加载 230 站聚搜与内置直播。点击上方按钮即可复制。</p></div>
+    <div class="step"><div class="step-no">1</div><h3>复制订阅地址</h3><p>推荐使用「主力单仓」，一次加载 {{stat_sites}} 站聚搜与内置直播。点击上方按钮即可复制。</p></div>
     <div class="step"><div class="step-no">2</div><h3>粘贴到配置地址</h3><p>打开 TVBox / 影视仓 / FongMi，进入「设置 → 配置地址」，粘贴并保存。</p></div>
     <div class="step"><div class="step-no">3</div><h3>打开即用</h3><p>点播、4K 网盘与直播均已内置。之后每天自动更新，地址不用再改。</p></div>
   </div>
@@ -238,18 +238,17 @@ footer{padding:34px 0 60px;color:var(--muted);font-size:12px;text-align:center;b
     <div class="card"><h3>点播站源 {{stat_sites}} 站</h3><p>{{stat_search}} 可搜 / {{stat_quick}} 聚搜 / {{stat_change}} 换源；原生 DEX {{stat_dex}} 站 + CMS 采集 {{stat_cms}} 站。</p></div>
     <div class="card"><h3>首屏排位</h3><p>#0 豆瓣热播、#1 配置中心、#2–#20 免扫码即点即播。</p></div>
     <div class="card"><h3>Spider 核心</h3><p>单 Spider + md5 指纹（0 外挂 Jar），DEX 类名逐站校验，免疫反代屏蔽。</p></div>
-    <div class="card"><h3>视频解析与直播</h3><p>15 路解析（通用 Web 聚合 + 14 路优选）；14 路直播，含公网与本地飞羊。</p></div>
+    <div class="card"><h3>视频解析与直播</h3><p>{{stat_parse}} 路解析（通用 Web 聚合 + {{stat_parse_more}} 路优选）；{{stat_live_routes}} 路直播，含公网与本地飞羊。</p></div>
   </div>
   <h3 style="margin:22px 0 0;font-size:16px">工作原理</h3>
   <div style="margin-top:12px" class="flow">
     <div class="flow-step"><b>① 基线 + 社区</b><br>牛虎基线融合优秀项目</div>
     <div class="flow-step"><b>② 并发探活</b><br>死链清零 · 延迟排序</div>
-    <div class="flow-step"><b>③ 10 项门禁</b><br>DEX 类名 · 指纹一致</div>
+    <div class="flow-step"><b>③ {{stat_gate_raw}} 项门禁</b><br>DEX 类名 · 指纹一致</div>
     <div class="flow-step"><b>④ 同步交付</b><br>1.json · tv8.json · live.txt</div>
   </div>
-  <details><summary>🔒 Gatekeeper 10 项硬门禁明细</summary>
-    <p>R01 JSON 与唯一 Key ｜ R02 首页导航与配置中心 ｜ R03 直播源完整性 ｜ R04 免登秒播置顶 ｜ R05 4K 网盘防越界<br>
-    R06 纯单 Spider 与聚搜率 ｜ R07 DEX 字节码零缺失 ｜ R08 Spider 指纹校验 ｜ R09 纯净链路与编码 ｜ R10 防闪退根结构</p>
+  <details><summary>🔒 Gatekeeper {{stat_gate_raw}} 项硬门禁明细</summary>
+    <p>{{gate_rules}}</p>
   </details>
 </div></section>
 
@@ -307,7 +306,12 @@ footer{padding:34px 0 60px;color:var(--muted);font-size:12px;text-align:center;b
 """
 
 
-def main():
+def collect_context():
+    """从当前产物收集全部渲染数据。
+
+    返回 (render_mapping, shield, log_stats)。拆出来供自检脚本独立重渲染，
+    用于检测「产物已更新但页面没重建」的情况。
+    """
     report = load("build-report.json", {})
     status = load("status.json", {"summary": {}, "updated": ""})
     card = load("upstream.json", {})
@@ -329,6 +333,33 @@ def main():
     stat_cms = report.get("cms_sites", 0)
     stat_dex = report.get("type3", 0)
 
+    # 门禁数从门禁脚本 RULES 实时读取，规则增减时页面自动跟随，不再写死
+    try:
+        import gatekeeper_v3
+        gate_pairs = [(rid, name) for rid, name, _ in gatekeeper_v3.RULES]
+    except Exception:
+        gate_pairs = []
+    stat_gate_total = len(gate_pairs)
+    stat_gate = "%d / %d" % (stat_gate_total, stat_gate_total) if stat_gate_total else "—"
+    stat_gate_raw = stat_gate_total
+    # 每 5 条一行，自动适配未来规则增减
+    gate_rules = "<br>".join(
+        " ｜ ".join("%s %s" % (rid, name) for rid, name in gate_pairs[i:i + 5])
+        for i in range(0, len(gate_pairs), 5)) or "暂无门禁规则"
+
+    # 解析路数 / 直播路数从主配置 1.json 读取
+    stat_parse = len(cfg.get("parses", [])) if isinstance(cfg, dict) else 0
+    stat_live_routes = len(cfg.get("lives", [])) if isinstance(cfg, dict) else 0
+
+    # 多仓线路数从 tv8.json 读取，天梯线路数从自用仓库.txt 统计
+    tv8 = load("tv8.json", {})
+    stat_tv8_lines = len(tv8.get("urls", [])) if isinstance(tv8, dict) else 0
+    own_path = os.path.join(OUT, "自用仓库.txt")
+    stat_tianti_lines = 0
+    if os.path.exists(own_path):
+        with open(own_path, "r", encoding="utf-8", errors="replace") as f:
+            stat_tianti_lines = sum(1 for line in f if "http" in line)
+
     live_path = os.path.join(OUT, "live.txt")
     live_count = 0
     if os.path.exists(live_path):
@@ -349,11 +380,11 @@ def main():
     own_txt = "%E8%87%AA%E7%94%A8%E4%BB%93%E5%BA%93.txt"
     primary = proxy_base + "1.json"
     config_rows = "".join([
-        _feed_row("🐯 主力单仓（推荐）", "230 站全网聚搜 · 免登秒播 · 内置 4K 网盘与直播", primary, "推荐", "ok"),
+        _feed_row("🐯 主力单仓（推荐）", "%s 站全网聚搜 · 免登秒播 · 内置 4K 网盘与直播" % stat_sites, primary, "推荐", "ok"),
         _feed_row("主力单仓 · jsDelivr", "备用加速线路，国内可达性更好", cdn_base + "1.json", "备用"),
         _feed_row("主力单仓 · raw", "GitHub 原始直连，无缓存更新即时", raw_base + "1.json", "直连"),
-        _feed_row("精选多仓聚合 tv8.json", "16 线 · 适用影视仓 TV / 月光宝盒 / FongMi 多仓", proxy_base + "tv8.json", "多仓"),
-        _feed_row("主流大仓天梯 自用仓库.txt", "22 线 · 一键切换一线大仓", proxy_base + own_txt, "天梯"),
+        _feed_row("精选多仓聚合 tv8.json", "%s 线 · 适用影视仓 TV / 月光宝盒 / FongMi 多仓" % stat_tv8_lines, proxy_base + "tv8.json", "多仓"),
+        _feed_row("主流大仓天梯 自用仓库.txt", "%s 线 · 一键切换一线大仓" % stat_tianti_lines, proxy_base + own_txt, "天梯"),
         _feed_row("老盒子兼容档 tvbox-compat.json", "精简根字段，兼容旧内核 / SSL 报错", proxy_base + "tvbox-compat.json", "兼容"),
     ])
     live_rows = "".join([
@@ -362,20 +393,26 @@ def main():
         _feed_row("极简 TXT", "约 40 频道，排障首选", cdn_base + "live-mini.txt", "排障", "warn"),
         _feed_row("极简 M3U", "约 5 KB / 40 频道，排障首选", cdn_base + "live-mini.m3u", "排障", "warn"),
     ])
-    upstream_rows = _upstream_feed_rows(cdn_base, raw_base, proxy_base, own_txt)
+    upstream_rows = _upstream_feed_rows(cdn_base, raw_base, proxy_base, own_txt,
+                                        stat_tv8_lines, stat_tianti_lines)
 
-    page = _render(PAGE_TEMPLATE, {
+    mapping = {
         "repo_button": repo_button,
         "updated": esc(updated), "updated_display": esc(updated_display),
         "primary_url": esc(primary),
         "stat_sites": stat_sites, "stat_search": stat_search,
         "stat_quick": stat_quick, "stat_change": stat_change,
         "stat_cms": stat_cms, "stat_dex": stat_dex,
-        "stat_gate": "10 / 10", "stat_live": live_count,
+        "stat_gate": stat_gate, "stat_gate_raw": stat_gate_raw,
+        "gate_rules": gate_rules, "stat_live": live_count,
+        "stat_parse": stat_parse,
+        "stat_parse_more": max(stat_parse - 1, 0),
+        "stat_live_routes": stat_live_routes,
+        "stat_tv8_lines": stat_tv8_lines, "stat_tianti_lines": stat_tianti_lines,
         "config_rows": config_rows, "live_rows": live_rows,
         "upstream_rows": upstream_rows,
         "site_table_rows": _site_rows(sites),
-    })
+    }
 
     s = status.get("summary", {}) if isinstance(status.get("summary", {}), dict) else {}
     if report.get("generator") == "niubihu_builder" and stat_sites:
@@ -395,6 +432,23 @@ def main():
         "color": "brightgreen" if up_total and up_ok >= up_total * 0.8 else
                  ("orange" if up_total and up_ok >= up_total * 0.5 else "red"),
     }
+    log_stats = {
+        "sites": stat_sites, "searchable": stat_search, "gate": stat_gate,
+        "live": live_count, "parse": stat_parse,
+    }
+    return mapping, shield, log_stats
+
+
+def render_page():
+    """用当前产物渲染页面 HTML（不写盘），供自检复算。"""
+    mapping, _, _ = collect_context()
+    return _render(PAGE_TEMPLATE, mapping)
+
+
+def main():
+    mapping, shield, log_stats = collect_context()
+    page = _render(PAGE_TEMPLATE, mapping)
+
     shield_path = os.path.join(OUT, "shield.json")
     with open(shield_path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(shield, f, ensure_ascii=False, indent=2)
@@ -404,8 +458,9 @@ def main():
         with open(path, "w", encoding="utf-8", newline="\n") as f:
             f.write(page)
     print("written: output/index.html, index.html")
-    print("stats: sites=%s searchable=%s gate=10/10 live=%s" %
-          (stat_sites, stat_search, live_count))
+    print("stats: sites=%s searchable=%s gate=%s live=%s parse=%s" %
+          (log_stats["sites"], log_stats["searchable"], log_stats["gate"],
+           log_stats["live"], log_stats["parse"]))
 
 
 if __name__ == "__main__":

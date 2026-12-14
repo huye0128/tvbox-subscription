@@ -53,6 +53,9 @@ jobs:
       - name: Rebuild status page
         run: python scripts/build_page.py
 
+      - name: Page freshness check
+        run: python scripts/check_page.py
+
       - name: Commit and push
         run: |
           git config --local user.name "github-actions[bot]"
