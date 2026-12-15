@@ -56,6 +56,9 @@ jobs:
       - name: Page freshness check
         run: python scripts/check_page.py
 
+      - name: Daily freshness (保活自检)
+        run: python scripts/check_freshness.py --tolerance-days 0
+
       - name: Commit and push
         run: |
           git config --local user.name "github-actions[bot]"

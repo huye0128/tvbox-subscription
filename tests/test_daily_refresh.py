@@ -23,7 +23,9 @@ class DailyRefreshWorkflowTest(unittest.TestCase):
 
     def test_has_idempotent_guard_and_dispatch(self):
         self.assertIn("Skip if refreshed today", self.text)
-        self.assertIn("chore: 刷新 TVBox 订阅", self.text)
+        # 幂等判据改为线上产物 build 日期（而非"最新提交信息"，避免代码提交误判）
+        self.assertIn("output/build-report.json", self.text)
+        self.assertIn("date -u +%Y%m%d", self.text)
         self.assertIn("gh workflow run update.yml", self.text)
         self.assertIn("workflow_dispatch", self.text)
 

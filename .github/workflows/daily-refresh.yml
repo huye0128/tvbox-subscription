@@ -39,16 +39,18 @@ jobs:
             echo "skip=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          today=$(date -u +%Y-%m-%d)
-          last=$(gh api "repos/$GH_REPO/commits/main" --jq '.commit.committer.date[0:10]')
-          msg=$(gh api "repos/$GH_REPO/commits/main" --jq '.commit.message | split("\n")[0]')
-          echo "最近提交日期(UTC): $last / 今天(UTC): $today"
-          echo "最近提交说明: $msg"
-          if [ "$last" = "$today" ] && printf '%s' "$msg" | grep -q '^chore: 刷新 TVBox 订阅'; then
+          # 判据用产物 build 日期（CI 里 build 与 date -u 同为 UTC），
+          # 不再看"最新提交信息"——刷新后若有代码提交，旧逻辑会误判为未刷新而重复触发。
+          today=$(date -u +%Y%m%d)
+          remote_build=$(curl -fsSL --max-time 20 \
+            "https://raw.githubusercontent.com/$GH_REPO/main/output/build-report.json" \
+            | python3 -c "import sys,json; print(json.load(sys.stdin).get('build',''))" 2>/dev/null || echo "")
+          echo "线上产物 build=${remote_build:-<无>} / 今天(UTC)=$today"
+          if [ "$remote_build" = "$today" ]; then
             echo "今天已完成刷新，跳过本次触发"
             echo "skip=true" >> "$GITHUB_OUTPUT"
           else
-            echo "今天尚未刷新，准备触发"
+            echo "今天尚未刷新（或产物陈旧），准备触发"
             echo "skip=false" >> "$GITHUB_OUTPUT"
           fi
 

@@ -229,7 +229,7 @@ footer{padding:34px 0 60px;color:var(--muted);font-size:12px;text-align:center;b
     <div class="card"><h3>免登秒播置顶</h3><p>前 20 席位锁定免扫码在线即开即播站；#1 配置中心一码授权即可看 4K 原画。</p></div>
     <div class="card"><h3>全网聚搜大满贯</h3><p>{{stat_quick}} 站开启聚搜换源、{{stat_search}} 站可搜索，叠加 {{stat_cms}} 条实测 CMS 采集站兜底。</p></div>
     <div class="card"><h3>本地基线 + 自托管 Spider</h3><p>主 Spider 与 md5 指纹物理落库，不受外部域名单点失效影响；配置严格 12 根字段。</p></div>
-    <div class="card"><h3>云端日更保活</h3><p>GitHub Actions 每天并发探活，自动剔除 404/500 死链，按实测延迟重排首屏。</p></div>
+    <div class="card"><h3>云端日更保活</h3><p>双 cron 错峰冗余每天自动刷新，剔除死链并按延迟重排；每天自动提交保持仓库活跃，永不被停用。新鲜度闸门 + 门禁 + 页面三重自检，陈旧即拦截，杜绝假绿。</p></div>
     <div class="card"><h3>老盒子兼容档</h3><p><code>tvbox-compat.json</code> 精简根字段，配合局域网 HTTP 服务绕开老内核 TLS 限制。</p></div>
     <div class="card"><h3>工程纯净</h3><p>零重复 Key、零相对路径、全 ASCII URL，老旧盒子 OkHttp 稳定加载不崩溃。</p></div>
   </div>
