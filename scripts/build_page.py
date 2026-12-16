@@ -323,7 +323,9 @@ def collect_context():
 
     cfg = load("1.json", {"sites": []})
     sites = cfg.get("sites", []) if isinstance(cfg, dict) else []
-    updated = status.get("updated") or report.get("generated_at", "")
+    # 更新时间一律以 build-report.json 为准：牛虎架构下 status.json 是遗留文件，
+    # 其 updated 冻结在旧架构最后一次运行，读了它会导致页面日期永远不变。
+    updated = report.get("generated_at", "")
     if updated and "UTC" not in updated:
         updated = updated + " UTC"
     updated_local, converted = beijing_time(updated)

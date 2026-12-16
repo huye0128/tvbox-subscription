@@ -53,7 +53,15 @@ class BuildPageOptimizedTest(unittest.TestCase):
                           "format": "tvbox-multi", "fill_into": "配置地址(多仓)", "desc": "test"},
             },
         }
+        # build-report.json 是页面更新时间的唯一权威来源（status.json 已遗留）
+        self.report = {
+            "build": "20261202",
+            # 故意与 status.json 的 updated(08:00 UTC) 不同，验证页面只认 build-report
+            "generated_at": "2026-12-02 10:00:00",
+            "total_sites": 2, "searchable": 2, "quick_search": 2,
+        }
         self._write("status.json", self.status)
+        self._write("build-report.json", self.report)
         self._write("healthy.json", self.healthy)
         self._write("upstream.json", self.card)
 
@@ -136,15 +144,19 @@ class BeijingTimeTest(unittest.TestCase):
         self.assertEqual(B.beijing_time("yesterday"), ("yesterday", False))
         self.assertEqual(B.beijing_time(""), ("", False))
 
-    def test_page_renders_beijing_time_and_keeps_utc_tooltip(self):
+    def test_page_uses_build_report_time_not_stale_status(self):
+        """页面更新时间必须来自 build-report，不能是遗留 status.json 的冻结时间。"""
         case = BuildPageOptimizedTest("test_page_has_new_sections_and_interactions")
         case.setUp()
         try:
             page = case._run()
-            self.assertIn("更新：2026-12-02 16:00（北京时间）", page)
-            self.assertIn('title="UTC 2026-12-02 08:00 UTC"', page)
-            self.assertIn("最近更新 2026-12-02 16:00（北京时间）", page)
-            self.assertNotIn("更新：2026-12-02 08:00 UTC", page)
+            # build-report.generated_at = 2026-12-02 10:00 UTC -> 北京 18:00
+            self.assertIn("更新：2026-12-02 18:00（北京时间）", page)
+            self.assertIn('title="UTC 2026-12-02 10:00:00 UTC"', page)
+            self.assertIn("最近更新 2026-12-02 18:00（北京时间）", page)
+            # status.json 的 08:00 UTC / 北京 16:00 绝不能出现
+            self.assertNotIn("16:00（北京时间）", page)
+            self.assertNotIn("08:00 UTC", page)
         finally:
             case.tearDown()
 
