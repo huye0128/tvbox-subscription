@@ -50,7 +50,7 @@ footer{padding:34px 0 60px;color:var(--muted);font-size:12px;text-align:center;b
       <div class="metric"><b>10 / 10</b><span>门禁全过</span></div>
       <div class="metric"><b>2010</b><span>直播频道</span></div>
     </div>
-    <div class="panel-foot"><span>更新：2026-12-22 14:44（北京时间）</span><span title="UTC 2026-12-22 06:44:08 UTC">最近更新 2026-12-22 14:44（北京时间）</span></div>
+    <div class="panel-foot"><span>更新：2026-12-22 14:52（北京时间）</span><span title="UTC 2026-12-22 06:52:07 UTC">最近更新 2026-12-22 14:52（北京时间）</span></div>
   </aside>
 </div></section>
 
@@ -155,7 +155,7 @@ footer{padding:34px 0 60px;color:var(--muted);font-size:12px;text-align:center;b
   <div class="section-head"><div><div class="section-kicker">WHY IT WORKS</div><h2>为什么用它</h2><p>从发现、探活到发布，每一步都有保护。</p></div></div>
   <div class="grid-2">
     <div class="card"><h3>免登秒播置顶</h3><p>前 20 席位锁定免扫码在线即开即播站；#1 配置中心一码授权即可看 4K 原画。</p></div>
-    <div class="card"><h3>全网聚搜大满贯</h3><p>163 站开启聚搜换源、208 站可搜索，叠加 33 条实测 CMS 采集站兜底。</p></div>
+    <div class="card"><h3>全网聚搜大满贯</h3><p>161 站开启聚搜换源、208 站可搜索，叠加 33 条实测 CMS 采集站兜底。</p></div>
     <div class="card"><h3>本地基线 + 自托管 Spider</h3><p>主 Spider 与 md5 指纹物理落库，不受外部域名单点失效影响；配置严格 12 根字段。</p></div>
     <div class="card"><h3>云端日更保活</h3><p>双 cron 错峰冗余每天自动刷新，剔除死链并按延迟重排；每天自动提交保持仓库活跃，永不被停用。新鲜度闸门 + 门禁 + 页面三重自检，陈旧即拦截，杜绝假绿。</p></div>
     <div class="card"><h3>老盒子兼容档</h3><p><code>tvbox-compat.json</code> 精简根字段，配合局域网 HTTP 服务绕开老内核 TLS 限制。</p></div>
@@ -166,7 +166,7 @@ footer{padding:34px 0 60px;color:var(--muted);font-size:12px;text-align:center;b
 <section id="arch"><div class="wrap">
   <div class="section-head"><div><div class="section-kicker">ARCHITECTURE</div><h2>接口构成</h2><p>纯单 Spider 原生 DEX 架构，测活去重后组装。</p></div></div>
   <div class="grid-2">
-    <div class="card"><h3>点播站源 230 站</h3><p>208 可搜 / 163 聚搜 / 176 换源；原生 DEX 175 站 + CMS 采集 33 站。</p></div>
+    <div class="card"><h3>点播站源 230 站</h3><p>208 可搜 / 161 聚搜 / 176 换源；原生 DEX 175 站 + CMS 采集 33 站。</p></div>
     <div class="card"><h3>首屏排位</h3><p>#0 豆瓣热播、#1 配置中心、#2–#20 免扫码即点即播。</p></div>
     <div class="card"><h3>Spider 核心</h3><p>单 Spider + md5 指纹（0 外挂 Jar），DEX 类名逐站校验，免疫反代屏蔽。</p></div>
     <div class="card"><h3>视频解析与直播</h3><p>15 路解析（通用 Web 聚合 + 14 路优选）；15 路直播，含公网与本地飞羊。</p></div>
@@ -208,25 +208,23 @@ footer{padding:34px 0 60px;color:var(--muted);font-size:12px;text-align:center;b
           <tr data-search="橘浆 | 免扫4k  csp_appjz"><td>橘浆 | 免扫4K</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_AppJZ</td></tr>
           <tr data-search="苍鹰 | 免扫4k  csp_appqi"><td>苍鹰 | 免扫4K</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_AppQi</td></tr>
           <tr data-search="幻方 | 免扫4k  csp_appget"><td>幻方 | 免扫4K</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_AppGet</td></tr>
-          <tr data-search="[138ms|fast] 金鹰 综合 https://jyzyapi.com/provide/vod"><td>[138ms|fast] 金鹰</td><td>综合</td><td>是</td><td>CMS</td><td class="mono url">https://jyzyapi.com/provide/vod</td></tr>
-          <tr data-search="[170ms|fast] ck资源 综合 https://ckzy.me/api.php/provide/vod"><td>[170ms|fast] CK资源</td><td>综合</td><td>是</td><td>CMS</td><td class="mono url">https://ckzy.me/api.php/provide/vod</td></tr>
-          <tr data-search="[173ms|fast] 红牛资源(切) 综合 https://www.hongniuzy2.com/api.php/provide/vod/"><td>[173ms|fast] 红牛资源(切)</td><td>综合</td><td>是</td><td>CMS</td><td class="mono url">https://www.hongniuzy2.com/api.php/provide/vod/</td></tr>
-          <tr data-search="[187ms|fast] 魔都资源 综合 https://www.mdzyapi.com/api.php/provide/vod"><td>[187ms|fast] 魔都资源</td><td>综合</td><td>是</td><td>CMS</td><td class="mono url">https://www.mdzyapi.com/api.php/provide/vod</td></tr>
-          <tr data-search="[192ms|fast] 金鹰点播 综合 https://jinyingzy.com/api.php/provide/vod"><td>[192ms|fast] 金鹰点播</td><td>综合</td><td>是</td><td>CMS</td><td class="mono url">https://jinyingzy.com/api.php/provide/vod</td></tr>
-          <tr data-search="[206ms|fast] ♥155(直连) 综合 https://155api.com/api.php/provide/vod/?ac=list"><td>[206ms|fast] ♥155(直连)</td><td>综合</td><td>是</td><td>CMS</td><td class="mono url">https://155api.com/api.php/provide/vod/?ac=list</td></tr>
-          <tr data-search="[225ms|fast] ♥森林(直连) 综合 https://slapibf.com/api.php/provide/vod/?ac=list"><td>[225ms|fast] ♥森林(直连)</td><td>综合</td><td>是</td><td>CMS</td><td class="mono url">https://slapibf.com/api.php/provide/vod/?ac=list</td></tr>
-          <tr data-search="[245ms|fast] 奥斯卡 综合 https://aosikazy.com/api.php/provide/vod/"><td>[245ms|fast] 奥斯卡</td><td>综合</td><td>是</td><td>CMS</td><td class="mono url">https://aosikazy.com/api.php/provide/vod/</td></tr>
-          <tr data-search="[253ms|fast] 香系源 综合 https://www.gdlsp.com/api/json.php"><td>[253ms|fast] 香系源</td><td>综合</td><td>是</td><td>CMS</td><td class="mono url">https://www.gdlsp.com/api/json.php</td></tr>
-          <tr data-search="[262ms|fast] 金鹰资源 综合 https://jyzyapi.com/api.php/provide/vod"><td>[262ms|fast] 金鹰资源</td><td>综合</td><td>是</td><td>CMS</td><td class="mono url">https://jyzyapi.com/api.php/provide/vod</td></tr>
-          <tr data-search="[294ms|fast] 清水源 综合 https://www.xrbsp.com/api/json.php"><td>[294ms|fast] 清水源</td><td>综合</td><td>是</td><td>CMS</td><td class="mono url">https://www.xrbsp.com/api/json.php</td></tr>
-          <tr data-search="[442ms|fast] ★废柴(直连) 综合 http://fhapi9.com/api.php/provide/vod/?ac=list"><td>[442ms|fast] ★废柴(直连)</td><td>综合</td><td>是</td><td>CMS</td><td class="mono url">http://fhapi9.com/api.php/provide/vod/?ac=list</td></tr>
-          <tr data-search="[666ms|fast] 百花 综合 https://bhziyuan.com/api.php/provide/vod"><td>[666ms|fast] 百花</td><td>综合</td><td>是</td><td>CMS</td><td class="mono url">https://bhziyuan.com/api.php/provide/vod</td></tr>
-          <tr data-search="[748ms|fast] 优质库1080zyk 综合 https://api.yyzy-tv.vip/inc/api_mac10.php"><td>[748ms|fast] 优质库1080zyk</td><td>综合</td><td>是</td><td>CMS</td><td class="mono url">https://api.yyzy-tv.vip/inc/api_mac10.php</td></tr>
-          <tr data-search="[778ms|fast] 360 (360zyzz.com 2) 综合 https://360zyzz.com/api.php/provide/vod"><td>[778ms|fast] 360 (360zyzz.com 2)</td><td>综合</td><td>是</td><td>CMS</td><td class="mono url">https://360zyzz.com/api.php/provide/vod</td></tr>
-          <tr data-search="[869ms|fast] 优质 | 采集 综合 https://api.yyzy-tv.vip/inc/apijson.php"><td>[869ms|fast] 优质 | 采集</td><td>综合</td><td>是</td><td>CMS</td><td class="mono url">https://api.yyzy-tv.vip/inc/apijson.php</td></tr>
-          <tr data-search="[1253ms|fast] ★精品下(直连) 综合 http://www.jingpinx.com/api.php/provide/vod/?ac=list"><td>[1253ms|fast] ★精品下(直连)</td><td>综合</td><td>是</td><td>CMS</td><td class="mono url">http://www.jingpinx.com/api.php/provide/vod/?ac=list</td></tr>
-          <tr data-search="[1764ms|core] 茅台 综合 https://mtzy5.com/api.php/provide/vod"><td>[1764ms|core] 茅台</td><td>综合</td><td>是</td><td>CMS</td><td class="mono url">https://mtzy5.com/api.php/provide/vod</td></tr>
-          <tr data-search="[1824ms|core] 番茄 动漫 https://fqzy.me/api.php/provide/vod"><td>[1824ms|core] 番茄</td><td>动漫</td><td>是</td><td>CMS</td><td class="mono url">https://fqzy.me/api.php/provide/vod</td></tr>
+          <tr data-search="[109ms|fast] 金鹰 综合 https://jyzyapi.com/provide/vod"><td>[109ms|fast] 金鹰</td><td>综合</td><td>是</td><td>CMS</td><td class="mono url">https://jyzyapi.com/provide/vod</td></tr>
+          <tr data-search="[154ms|fast] 金鹰资源 综合 https://jyzyapi.com/api.php/provide/vod"><td>[154ms|fast] 金鹰资源</td><td>综合</td><td>是</td><td>CMS</td><td class="mono url">https://jyzyapi.com/api.php/provide/vod</td></tr>
+          <tr data-search="[198ms|fast] ♥森林(直连) 综合 https://slapibf.com/api.php/provide/vod/?ac=list"><td>[198ms|fast] ♥森林(直连)</td><td>综合</td><td>是</td><td>CMS</td><td class="mono url">https://slapibf.com/api.php/provide/vod/?ac=list</td></tr>
+          <tr data-search="[220ms|fast] ck资源 综合 https://ckzy.me/api.php/provide/vod"><td>[220ms|fast] CK资源</td><td>综合</td><td>是</td><td>CMS</td><td class="mono url">https://ckzy.me/api.php/provide/vod</td></tr>
+          <tr data-search="[227ms|fast] 红牛资源(切) 综合 https://www.hongniuzy2.com/api.php/provide/vod/"><td>[227ms|fast] 红牛资源(切)</td><td>综合</td><td>是</td><td>CMS</td><td class="mono url">https://www.hongniuzy2.com/api.php/provide/vod/</td></tr>
+          <tr data-search="[258ms|fast] ♥155(直连) 综合 https://155api.com/api.php/provide/vod/?ac=list"><td>[258ms|fast] ♥155(直连)</td><td>综合</td><td>是</td><td>CMS</td><td class="mono url">https://155api.com/api.php/provide/vod/?ac=list</td></tr>
+          <tr data-search="[357ms|fast] 香系源 综合 https://www.gdlsp.com/api/json.php"><td>[357ms|fast] 香系源</td><td>综合</td><td>是</td><td>CMS</td><td class="mono url">https://www.gdlsp.com/api/json.php</td></tr>
+          <tr data-search="[428ms|fast] 魔都资源 综合 https://www.mdzyapi.com/api.php/provide/vod"><td>[428ms|fast] 魔都资源</td><td>综合</td><td>是</td><td>CMS</td><td class="mono url">https://www.mdzyapi.com/api.php/provide/vod</td></tr>
+          <tr data-search="[474ms|fast] ★废柴(直连) 综合 http://fhapi9.com/api.php/provide/vod/?ac=list"><td>[474ms|fast] ★废柴(直连)</td><td>综合</td><td>是</td><td>CMS</td><td class="mono url">http://fhapi9.com/api.php/provide/vod/?ac=list</td></tr>
+          <tr data-search="[478ms|fast] 金鹰点播 综合 https://jinyingzy.com/api.php/provide/vod"><td>[478ms|fast] 金鹰点播</td><td>综合</td><td>是</td><td>CMS</td><td class="mono url">https://jinyingzy.com/api.php/provide/vod</td></tr>
+          <tr data-search="[501ms|fast] 奥斯卡 综合 https://aosikazy.com/api.php/provide/vod/"><td>[501ms|fast] 奥斯卡</td><td>综合</td><td>是</td><td>CMS</td><td class="mono url">https://aosikazy.com/api.php/provide/vod/</td></tr>
+          <tr data-search="[740ms|fast] 百花 综合 https://bhziyuan.com/api.php/provide/vod"><td>[740ms|fast] 百花</td><td>综合</td><td>是</td><td>CMS</td><td class="mono url">https://bhziyuan.com/api.php/provide/vod</td></tr>
+          <tr data-search="[865ms|fast] 360 (360zyzz.com 2) 综合 https://360zyzz.com/api.php/provide/vod"><td>[865ms|fast] 360 (360zyzz.com 2)</td><td>综合</td><td>是</td><td>CMS</td><td class="mono url">https://360zyzz.com/api.php/provide/vod</td></tr>
+          <tr data-search="[1058ms|fast] ★精品下(直连) 综合 http://www.jingpinx.com/api.php/provide/vod/?ac=list"><td>[1058ms|fast] ★精品下(直连)</td><td>综合</td><td>是</td><td>CMS</td><td class="mono url">http://www.jingpinx.com/api.php/provide/vod/?ac=list</td></tr>
+          <tr data-search="[1067ms|fast] 清水源 综合 https://www.xrbsp.com/api/json.php"><td>[1067ms|fast] 清水源</td><td>综合</td><td>是</td><td>CMS</td><td class="mono url">https://www.xrbsp.com/api/json.php</td></tr>
+          <tr data-search="[1307ms|fast] 茅台 综合 https://mtzy5.com/api.php/provide/vod"><td>[1307ms|fast] 茅台</td><td>综合</td><td>是</td><td>CMS</td><td class="mono url">https://mtzy5.com/api.php/provide/vod</td></tr>
+          <tr data-search="[1585ms|core] 番茄 动漫 https://fqzy.me/api.php/provide/vod"><td>[1585ms|core] 番茄</td><td>动漫</td><td>是</td><td>CMS</td><td class="mono url">https://fqzy.me/api.php/provide/vod</td></tr>
           <tr data-search="🏭┆厂长┆影视  csp_czsapp"><td>🏭┆厂长┆影视</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_Czsapp</td></tr>
           <tr data-search="🌙咸鱼[影视]  csp_appv7"><td>🌙咸鱼[影视]</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_AppV7</td></tr>
           <tr data-search="📺小柠檬[影视]  csp_appv7"><td>📺小柠檬[影视]</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_AppV7</td></tr>
@@ -307,7 +305,9 @@ footer{padding:34px 0 60px;color:var(--muted);font-size:12px;text-align:center;b
           <tr data-search="新片 | 预告  csp_ygp"><td>新片 | 预告</td><td></td><td>否</td><td>原生DEX</td><td class="mono url">csp_YGP</td></tr>
           <tr data-search="玩偶 | 4k  csp_wogg"><td>玩偶 | 4K</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_Wogg</td></tr>
           <tr data-search="快映 | 4k  csp_panwebshare"><td>快映 | 4K</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_PanWebShare</td></tr>
-          <tr data-search="木偶 | 4k  csp_panwebshare"><td>木偶 | 4K</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_PanWebShare</td></tr></tbody>
+          <tr data-search="木偶 | 4k  csp_panwebshare"><td>木偶 | 4K</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_PanWebShare</td></tr>
+          <tr data-search="闪电 | 4k  csp_panwebshare"><td>闪电 | 4K</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_PanWebShare</td></tr>
+          <tr data-search="蜡笔 | 4k  csp_panwebshare"><td>蜡笔 | 4K</td><td></td><td>是</td><td>原生DEX</td><td class="mono url">csp_PanWebShare</td></tr></tbody>
   </table></div>
 </div></section>
 
@@ -317,7 +317,7 @@ footer{padding:34px 0 60px;color:var(--muted);font-size:12px;text-align:center;b
     <details><summary>Q1：播放卡顿、只有声音没画面或解码失败？</summary><p>在播放器「设置 → 解码设置」中，将解码模式在 IJK 硬解 / EXO 之间切换；4K 高码率建议优先硬解。</p></details>
     <details><summary>Q2：如何使用 4K 原画网盘源（阿里 / 夸克 / UC）？</summary><p>切到首页第 2 位「🐯 虎爺 ┃ 配置中心」，用对应网盘客户端扫码授权一次即可全盘通用。</p></details>
     <details><summary>Q3：提示无法获取配置或下载超时？</summary><p>可将电视 Wi-Fi 的 DNS 改为 223.5.5.5 或 119.29.29.29；也可切换 jsDelivr 备用线路。老盒子报 SSL handshake aborted 时改用兼容档或局域网 HTTP 服务。</p></details>
-    <details><summary>Q4：找不到极冷门老剧？</summary><p>默认已有 163 个聚搜站点；前排未命中可向下滚动到实测 CMS 采集专区，或切至多仓天梯的其他线路补充。</p></details>
+    <details><summary>Q4：找不到极冷门老剧？</summary><p>默认已有 161 个聚搜站点；前排未命中可向下滚动到实测 CMS 采集专区，或切至多仓天梯的其他线路补充。</p></details>
     <details><summary>Q5：站源失效或想加片源怎么反馈？</summary><p>前往 GitHub Issues 留言，自动化探针会结合反馈及时排查修复。</p></details>
   </div>
 </div></section>
